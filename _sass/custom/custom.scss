@@ -1,0 +1,96 @@
+// Site addition: "on this page" index in the sidebar (enabled per page with sidebar_toc: true).
+
+.page-toc {
+  display: none;
+  width: 100%;
+  padding: $sp-2 $gutter-spacing-sm $gutter-spacing-sm;
+  border-top: $border $border-color;
+
+  &.nav-open {
+    display: block;
+  }
+
+  @include mq(md) {
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-left: $gutter-spacing;
+    padding-right: $sp-3;
+  }
+
+  @include mq(lg) {
+    width: $nav-width;
+  }
+}
+
+// Keep the site navigation compact when a page index is shown, so the index gets the remaining height.
+.side-bar:has(.page-toc) .site-nav {
+  @include mq(md) {
+    flex: 0 1 auto;
+  }
+}
+
+.page-toc-title {
+  margin: $sp-2 0 $sp-1;
+  font-weight: 600;
+  color: $body-heading-color;
+  @include fs-3;
+}
+
+.page-toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-toc-item {
+  margin: 0;
+}
+
+.page-toc-link {
+  display: block;
+  padding: $sp-1 $sp-2;
+  border-left: 2px solid transparent;
+  color: $body-text-color;
+  line-height: 1.35;
+  text-decoration: none;
+  @include fs-2;
+
+  &:hover {
+    color: $link-color;
+    text-decoration: none;
+  }
+
+  &.active {
+    border-left-color: $link-color;
+    color: $link-color;
+    font-weight: 600;
+  }
+}
+
+.page-toc-h3 .page-toc-link {
+  padding-left: $sp-4;
+}
+
+.page-toc-h4 .page-toc-link {
+  padding-left: $sp-6;
+  color: $grey-dk-100;
+}
+
+// Leave a little breathing room above headings reached by in-page links.
+.main-content :target,
+.main-content h2[id],
+.main-content h3[id],
+.main-content h4[id] {
+  scroll-margin-top: $sp-4;
+}
+
+// Homepage "latest articles" buttons: let long titles wrap on narrow phone screens instead of being cut off.
+.btn.btn-wrap {
+  max-width: 100%;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  text-align: left;
+}

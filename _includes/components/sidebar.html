@@ -1,0 +1,116 @@
+{%- comment -%}
+  Include as: {%- include components/sidebar.html -%}
+  Depends on: page(?), site.
+  Results in: HTML for the side bar.
+  Includes:
+    title.html, components/site_nav.html, nav_footer_custom.html
+  Overwrites:
+    nav_footer_custom.
+  Should not be cached, because nav_footer_custom.html might depend on page.
+{%- endcomment -%}
+
+<header class="side-bar">
+  <div class="site-header">
+    <a href="{{ '/' | relative_url }}" class="site-title lh-tight">{% include title.html %}</a>
+    <button id="menu-button" class="site-button btn-reset" aria-label="Menu" aria-expanded="false">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use xlink:href="#svg-menu"></use></svg>
+    </button>
+  </div>
+
+  {% include_cached components/site_nav.html %}
+
+  {%- comment -%}
+    Site addition: optional "on this page" index in the sidebar.
+    Enabled per page with front matter  sidebar_toc: true  (optionally sidebar_toc_title, sidebar_toc_levels).
+    Lists the page's h2-h4 headings (configurable) and links to their ids. Pages without the flag are unchanged.
+  {%- endcomment -%}
+  {%- if page.sidebar_toc == true -%}
+    {%- assign toc_levels = page.sidebar_toc_levels | default: "2,3,4" | split: "," -%}
+    {%- assign toc_nodes = content | split: "<h" -%}
+    {%- capture page_toc_items -%}
+      {%- for toc_node in toc_nodes -%}
+        {%- assign toc_level = toc_node | slice: 0, 1 -%}
+        {%- if toc_levels contains toc_level -%}
+          {%- assign toc_open_tag = toc_node | split: ">" | first -%}
+          {%- if toc_open_tag contains 'id="' -%}
+            {%- assign toc_id = toc_open_tag | split: 'id="' | last | split: '"' | first -%}
+            {%- assign toc_text = toc_node | split: ">" | slice: 1 | first | split: "</h" | first | strip_html | strip -%}
+            {%- if toc_text != "" -%}
+    <li class="page-toc-item page-toc-h{{ toc_level }}"><a href="#{{ toc_id }}" class="page-toc-link" data-toc-target="{{ toc_id }}">{{ toc_text | escape }}</a></li>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if page_toc_items contains "page-toc-item" -%}
+  <nav id="page-toc" class="page-toc" aria-label="{{ page.sidebar_toc_title | default: '本頁目錄' }}">
+    <div class="page-toc-title">{{ page.sidebar_toc_title | default: "本頁目錄" }}</div>
+    <ul class="page-toc-list">{{ page_toc_items }}
+    </ul>
+  </nav>
+  <script>
+  (function () {
+    var toc = document.getElementById('page-toc');
+    var nav = document.getElementById('site-nav');
+    var btn = document.getElementById('menu-button');
+    if (!toc) return;
+    // Mobile: show the page index together with the site navigation when the menu is opened.
+    // Mirror the site navigation's open state (menu button, search, etc.).
+    if (nav) {
+      var sync = function () { toc.classList.toggle('nav-open', nav.classList.contains('nav-open')); };
+      new MutationObserver(sync).observe(nav, { attributes: true, attributeFilter: ['class'] });
+      sync();
+    }
+    var links = Array.prototype.slice.call(toc.querySelectorAll('.page-toc-link'));
+    function closeMobileMenu() {
+      if (window.matchMedia('(max-width: 49.99rem)').matches && nav && nav.classList.contains('nav-open')) {
+        if (btn) btn.click();
+      }
+    }
+    links.forEach(function (a) { a.addEventListener('click', closeMobileMenu); });
+    // Highlight the section currently in view.
+    var targets = [];
+    // The article comes after the sidebar in the DOM, so resolve heading targets once the page has loaded.
+    function resolveTargets() { targets = links.map(function (a) { return document.getElementById(a.getAttribute('data-toc-target')); }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { resolveTargets(); update(); }); else resolveTargets();
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var current = -1;
+      for (var i = 0; i < targets.length; i++) {
+        if (targets[i] && targets[i].getBoundingClientRect().top <= 120) current = i;
+      }
+      links.forEach(function (a, i) {
+        a.classList.toggle('active', i === current);
+        if (i === current) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+      });
+      if (current >= 0 && toc.scrollHeight > toc.clientHeight) {
+        var el = links[current], top = el.offsetTop - toc.offsetTop;
+        if (top < toc.scrollTop || top + el.offsetHeight > toc.scrollTop + toc.clientHeight) {
+          toc.scrollTop = top - toc.clientHeight / 2;
+        }
+      }
+    }
+    window.addEventListener('scroll', function () { if (!ticking) { ticking = true; window.requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('hashchange', function () { window.requestAnimationFrame(update); });
+    update();
+  })();
+  </script>
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- comment -%}
+    note: nav_footer_custom and/or this "site footer" appear in components/footer.html for the mobile view.
+  {%- endcomment -%}
+
+  <div class="d-md-block d-none site-footer">
+  {% capture nav_footer_custom %}
+    {%- include nav_footer_custom.html -%}
+  {% endcapture %}
+  {% if nav_footer_custom != "" %}
+    {{ nav_footer_custom }}
+  {% else %}
+    This site uses <a href="https://github.com/just-the-docs/just-the-docs">Just the Docs</a>, a documentation theme for Jekyll.
+  {% endif %}
+  </div>
+</header>

@@ -14,6 +14,10 @@ nav_order: 1
 
 ## 最新文章
 
+[Agentic EDA 與類比佈局論文讀書心得（2025–2026）]({{ '/notes/eda-analog-layout-papers-2025-2026/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
+
+核實 Agentic EDA 常見引用的論文說法，並補讀 2025–2026 年類比／混合訊號佈局的重點論文。
+
 [2026 年底 Agentic AI 前線工程技術手冊]({{ '/tech/agentic-ai-handbook-2026/' | relative_url }}){: .btn .btn-primary .fs-5 .mb-2 }
 
 pstack 拆解、有界 Harness-RSI 藍圖與 KOL 雷達的互動式技術手冊。
