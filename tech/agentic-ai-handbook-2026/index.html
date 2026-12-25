@@ -807,6 +807,36 @@
       .tab-panel, .subtab-panel { display: block !important; }
       .content { padding: 0 !important; }
     }
+  
+    /* 2026-12-25 Baseline Fact-Check Additions */
+    .verify-badge {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 1px 6px;
+      font-size: 0.72em;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #9a3412;
+      background: #ffedd5;
+      border: 1px solid #fdba74;
+      border-radius: 999px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .audit-banner {
+      margin: 14px 0 20px;
+      padding: 12px 16px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-left: 4px solid #d97706;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #78350f;
+    }
+    .audit-banner strong { color: #92400e; }
+
+      .xref { border-bottom: 1px dashed currentColor; text-decoration: none; }
   </style>
 </head>
 <body>
@@ -815,6 +845,7 @@
     <button type="button" id="sidebarToggleBtn" class="sidebar-toggle" aria-label="切換左側索引目錄">☰ 索引</button>
     <nav class="primary-tabs" id="primaryTabs" role="tablist" aria-label="報告章節分頁">
       <button type="button" class="tab-btn" data-tab="overview" role="tab">總覽與核查</button>
+      <button type="button" class="tab-btn" data-tab="harness" role="tab">Agent Harness 工程<span class="tab-badge">新增</span></button>
       <button type="button" class="tab-btn active" data-tab="pstack" role="tab">pstack 拆解<span class="tab-badge">詳解</span></button>
       <button type="button" class="tab-btn" data-tab="workflows" role="tab">工作流與 HarnessTax</button>
       <button type="button" class="tab-btn" data-tab="rsi" role="tab">有界 Harness-RSI 藍圖<span class="tab-badge">詳解</span></button>
@@ -834,7 +865,7 @@
       </div>
       <div class="index-title">
         <span>DOCUMENT INDEX</span>
-        <span id="indexCount">7 大章節</span>
+        <span id="indexCount">8 大章節</span>
       </div>
       <div id="indexTree"></div>
       <div id="indexEmpty" class="index-empty">找不到符合的章節或關鍵字。</div>
@@ -849,6 +880,10 @@
           <div>
             <h1 id="sec-overview">從 pstack 到有界 RSI：2026 自主開發與代理工程深水區</h1>
             <p class="deck">截至 2026 年 12 月 20 日的時效核查版：前線工程團隊已淘汰手動 Bash 迴圈與破壞快取的逐輪遮罩，戰場收斂至四大核心——<strong><code>pstack</code> 倒金字塔確定性驗證</strong>、<strong>有界 Harness 級 RSI（含完整七階段隔離藍圖與 Datadog BitsEvolve）</strong>、<strong>前綴保留壓縮與新型代理堆疊</strong>，以及 <strong>2026 下半年 14 位 KOL 的四大路線論戰</strong>。</p>
+
+      <div class="audit-banner">
+        <strong>核查說明（基準核查日：2026-12-25）</strong>：本次基準核查涵蓋原有 7 個分頁、100 個外部連結與 58 項關鍵事實之逐一查證（<strong>已證實 45 項、有出入 10 項、查無出處 3 項</strong>）。已修正過時之 GitHub 星數與版本號（<code>cursor/plugins</code> 27.7k★、<code>backnotprop/pstack</code> 9.2k★、<code>OpenViking</code> 44.1k★ / v0.6.0）、替換失效連結（ObsDrop 404 → Figshare、Kilo Code 停放頁 → Anaconda 官方新聞稿）、修正 Mario Zechner 帳號（<code>@badlogicgames</code>）、Geoffrey Huntley 加入 Shopify 日期（<code>2026/11/30</code>）與 <code>/setup-pstack</code> 路徑細節；凡目前缺乏可驗證原始出處或來源錯配之數據，均以 <span class="verify-badge">待查證</span> 標示。另於「總覽與核查」之後新增 <strong>Agent Harness 工程</strong> 分頁，整理產品內建 AI Agent 的 Harness 實戰要點，內容皆附已開啟核實的來源。
+      </div>
           </div>
           <div class="hero-metric">
             <span class="hero-num">0.5%</span>
@@ -859,7 +894,7 @@
         <div class="grid-3">
           <div class="hair-col">
             <h3 id="ov-audit">顯性閉環與 2025 技術時效汰換</h3>
-            <p>手動 Ralph Bash 腳本已於 2026 年中由原生 <code>/goal</code> 與 <code>/loop</code> 吸收（團隊多於 10 月刪除舊腳本）；2025 逐輪 Observation Masking 因讓 Prompt Cache 命中率從 99% 暴跌至 27%，已由 11 月的批次遮罩、<code>ObsDrop</code> 與原生 Compaction API 取代。</p>
+            <p>手動 Ralph Bash 腳本已於 2026 年中由原生 <code>/goal</code> 與 <code>/loop</code> 吸收（團隊多於 10 月刪除舊腳本）；2025 逐輪 Observation Masking 因讓 Prompt Cache 命中率從 99% 暴跌至 27%<span class="verify-badge">待查證</span>，已由 11 月的批次遮罩、<code>ObsDrop</code> 與原生 Compaction API 取代。</p>
           </div>
           <div class="hair-col">
             <h3 id="ov-rsi">Harness 成為新的可訓練參數</h3>
@@ -890,7 +925,7 @@
               <tr>
                 <td>逐輪 Observation Masking</td>
                 <td>2025/12 JetBrains（<strong>快取反效果，已升級</strong>）</td>
-                <td>逐輪重寫歷史讓 Prompt Cache 從 99% 跌至 27%；已由 11 月批次遮罩 + <code>ObsDrop</code>（95–98% 前綴重用、2.45×–5.37× 吞吐）與 OpenAI/Anthropic 原生 Compaction API 取代。</td>
+                <td>逐輪重寫歷史讓 Prompt Cache 從 99% 跌至 27%<span class="verify-badge">待查證</span>；已由 11 月批次遮罩 + <code>ObsDrop</code>（95–98% 前綴重用、2.45×–5.37× 吞吐<span class="verify-badge">待查證</span>）與 OpenAI/Anthropic 原生 Compaction API 取代。</td>
               </tr>
               <tr>
                 <td>GEPA / RLM / ACE / OWASP 2026</td>
@@ -900,8 +935,128 @@
               <tr>
                 <td>OpenAI Evals API / HumanLayer 託管</td>
                 <td>2025–2026 上半年（<strong>11 月退場/併購</strong>）</td>
-                <td>OpenAI 於 11/30 關閉 Evals API/Dashboard 與 <code>/v1/prompts</code>，導向開源 <strong>Promptfoo</strong>；HumanLayer 於 11/04 併入 <strong>Factory</strong>（Droid v1.32.0）。</td>
+                <td>OpenAI 於 11/30 關閉 Evals API/Dashboard 與 <code>/v1/prompts</code><span class="verify-badge">待查證</span>，導向開源 <strong>Promptfoo</strong>；HumanLayer 於 11/04 併入 <strong>Factory</strong>（Droid v1.32.0）。</td>
               </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+
+      <!-- TAB: Agent Harness 工程 (added 2026-12-25) -->
+      <section class="tab-panel" id="tab-harness" data-tab-panel="harness">
+        <h2 id="sec-harness">Agent Harness 工程實戰指南：從代理迴圈、工具與脈絡，到評測、護欄與成本</h2>
+        <p>本分頁於 <strong>2026-12-25</strong> 新增，面向<strong>在公司產品內打造 AI Agent</strong> 的工程團隊。Harrison Chase 在 11/02 的〈New context engineering challenges in late 2026〉中觀察到，業界正收斂到同一種代理架構：<strong>「an LLM, running in a loop, calling tools, running in a sandbox」</strong>（<a href="https://www.langchain.com/blog/context-engineering-challenges-late-2026" target="_blank" rel="noopener noreferrer">LangChain Blog</a>）。包在這個迴圈外面的一切——工具、脈絡、記憶、持久化、評測、護欄——就是 <strong>Harness</strong>。以下九個面向整理本手冊既有內容並補上已開啟核實的一手來源；每段末尾的「本手冊延伸」可直接跳到對應分頁。</p>
+
+        <div class="grid-3">
+          <div class="hair-col">
+            <h3 id="harness-loop">1. 代理迴圈與編排（Loop &amp; Orchestration）</h3>
+            <ul class="clean-list">
+              <li><strong>先用最簡單的方案：</strong>Anthropic〈Building effective agents〉建議「finding the simplest solution possible, and only increasing complexity when needed」，並指出代理系統往往是以延遲與成本換取任務表現（<a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Anthropic, 2024/12/19</a>）。</li>
+              <li><strong>區分 Workflow 與 Agent：</strong>同一篇文章把「由預先定義程式碼路徑編排 LLM 與工具」稱為 workflow，把「由 LLM 動態主導自身流程與工具使用」稱為 agent，並列出 prompt chaining、routing、parallelization、orchestrator-workers、evaluator-optimizer 等 workflow 模式。</li>
+              <li><strong>目標迴圈已原生化：</strong>Claude Code 於 2026/05/11 正式推出 <code>/goal</code>「Set a goal and Claude Code keeps working until it is met」（<a href="https://claude.com/changelog/claude-code-goal-command" target="_blank" rel="noopener noreferrer">Claude changelog</a>）。</li>
+            </ul>
+            <p class="kol-takeaway">本手冊延伸：<a href="#wf-table" class="xref" data-goto-tab="workflows" data-goto-id="wf-table">工作流與新世代代理堆疊對照</a> · <a href="#kol-c4" class="xref" data-goto-tab="kol" data-goto-id="kol-c4" data-goto-subtab="kol-deep">論戰四：目標工程</a></p>
+          </div>
+          <div class="hair-col">
+            <h3 id="harness-tools">2. 工具與 MCP 設計（CLI / Code Mode vs. MCP）</h3>
+            <ul class="clean-list">
+              <li><strong>工具設計原則：</strong>Anthropic〈Writing effective tools for AI agents〉列出：慎選要實作（與不實作）的工具、以命名空間劃清功能邊界、回傳有意義的脈絡、優化回應的 Token 效率、打磨工具描述，並以評測系統性衡量工具表現（<a href="https://www.anthropic.com/research/writing-tools-for-agents" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
+              <li><strong>Code Mode：</strong>Anthropic〈Code execution with MCP〉示範讓代理以程式碼呼叫 MCP 工具、只載入當前任務需要的工具定義，Token 用量從 <strong>150,000 降至 2,000（省 98.7%）</strong>，並指出 Cloudflare 稱之為「Code Mode」（<a href="https://www.anthropic.com/research/code-execution-with-mcp" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
+              <li><strong>CLI 的邊界：</strong>Armin Ronacher 說明 Pi 偏好 CLI 與 bash 是因為易於組合、模型也熟悉檔案系統；但 bash 只能組合「可執行的程式」，讀圖（<code>read</code> / <code>view_image</code>）與子代理編排這類能力仍須由 Harness 提供原生工具。Pi 1.0 因此透過 Codemode 加入 MCP 支援（<a href="https://lucumr.pocoo.org/2026/10/6/codemode/" target="_blank" rel="noopener noreferrer">What is Codemode, 2026/10/06</a>）。</li>
+              <li><strong>MCP 無狀態化：</strong>MCP <code>2026-07-28</code> 規格的基礎協定為「Stateless, self-contained requests」（<a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer">MCP Specification</a>）。Simon Willison 認為給代理 shell 與網路存取風險高且需要夠強的模型，而 MCP 工具較易稽核與控制，較小的本機模型也能合理驅動（<a href="https://simonwillison.net/2026/Jul/31/stateless-mcp/" target="_blank" rel="noopener noreferrer">Simon Willison, 2026/07/31</a>）。</li>
+            </ul>
+            <p class="kol-takeaway">本手冊延伸：<a href="#radar-protocols" class="xref" data-goto-tab="radar" data-goto-id="radar-protocols">協定、原生壓縮與本機邊緣代理規格表</a> · <a href="#kol-clashes" class="xref" data-goto-tab="kol" data-goto-id="kol-clashes" data-goto-subtab="kol-clashes">分歧矩陣：CLI vs. MCP</a></p>
+          </div>
+          <div class="hair-col">
+            <h3 id="harness-context">3. 脈絡工程與壓縮（Context &amp; Compaction）</h3>
+            <ul class="clean-list">
+              <li><strong>Context Rot：</strong>Anthropic〈Effective context engineering for AI agents〉指出，隨著脈絡視窗中的 Token 增加，模型準確回憶其中資訊的能力會下降；對策包括 <strong>compaction、structured note-taking 與 multi-agent 架構</strong>（<a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
+              <li><strong>原生壓縮 API：</strong>OpenAI 提供 <code>/v1/responses/compact</code>，Anthropic 提供閾值觸發的 compaction（<code>compact-2026-09-04</code>），詳見 <a href="#radar-protocols" class="xref" data-goto-tab="radar" data-goto-id="radar-protocols">技術雷達規格表</a>。</li>
+              <li><strong>壓縮會失真：</strong><a href="https://arxiv.org/abs/2611.25673" target="_blank" rel="noopener noreferrer">CompAct-Bench（arXiv:2611.25673）</a> 揭露摘要會把未驗證假設扭曲成既定結論；<a href="https://arxiv.org/abs/2610.31710" target="_blank" rel="noopener noreferrer">Compact-Bench（arXiv:2610.31710）</a> 實測 LLM 摘要僅保留 ≤16.0% 重複細節，遠遜機械擷取的 79.1%。</li>
+            </ul>
+            <div class="gotcha-box"><strong>實務建議：</strong>關鍵事實應同步寫入檔案或 Git，而非全押在壓縮摘要上（沿用本手冊技術雷達的結論）。</div>
+            <p class="kol-takeaway">本手冊延伸：<a href="#radar-context" class="xref" data-goto-tab="radar" data-goto-id="radar-context">脈絡壓縮與記憶庫</a></p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="hair-col">
+            <h3 id="harness-memory">4. 記憶與修剪（Memory &amp; Pruning）</h3>
+            <ul class="clean-list">
+              <li><strong>檔案式筆記：</strong>Anthropic 指出代理可透過檔案系統把資訊存在脈絡視窗之外，逐步建立知識庫、跨工作階段維持專案狀態（<a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
+              <li><strong>結構化記憶庫：</strong><a href="https://github.com/volcengine/OpenViking" target="_blank" rel="noopener noreferrer">OpenViking</a> 自我定位為「Self-evolving Context Database for AI Agents」，統一代理記憶、知識 RAG 與技能；<a href="https://github.com/gastownhall/beads" target="_blank" rel="noopener noreferrer">Beads</a> 則是「powered by Dolt」的分散式圖形議題追蹤器，為編碼代理提供持久、結構化的記憶。</li>
+              <li><strong>必須能刪除：</strong>SkillOpt 以 <code>skillopt-sleep</code> 慢速元鞏固整理技能檔；消融顯示拿掉慢速元更新會讓 SpreadsheetBench 從 77.5 跌至 55.0（<a href="https://www.microsoft.com/en-us/research/blog/skillopt-agent-skills-as-trainable-parameters/" target="_blank" rel="noopener noreferrer">Microsoft Research</a>）。Steve Yegge 亦警告沒有刪除機制的代理記憶會淪為垃圾山（<a href="https://www.youtube.com/watch?v=SRhXgeNluIk" target="_blank" rel="noopener noreferrer">Escape from Trash Mountain</a>）。</li>
+            </ul>
+            <p class="kol-takeaway">本手冊延伸：<a href="#kol-clashes" class="xref" data-goto-tab="kol" data-goto-id="kol-clashes" data-goto-subtab="kol-clashes">分歧矩陣：Accumulate vs. Prune</a> · <a href="#rsi-stages" class="xref" data-goto-tab="rsi" data-goto-id="rsi-stages" data-goto-subtab="rsi-stages">Stage 7 慢速元鞏固</a></p>
+          </div>
+          <div class="hair-col">
+            <h3 id="harness-durable">5. 耐用執行（Durable Execution）</h3>
+            <ul class="clean-list">
+              <li><strong>Pi Durable：</strong>若行程在回合中途死亡，重新開啟儲存後會從停下的地方接續；死亡當下進行中的模型請求會被視為失敗嘗試並重試（<a href="https://github.com/earendil-works/pi/blob/main/packages/durable/README.md" target="_blank" rel="noopener noreferrer">pi-durable README</a>）。</li>
+              <li><strong>Effect Sandwich：</strong>Temporal 的 pi-temporal 文章說明 Pi Durable 的做法：任務先 checkpoint 再前進；提交帶 request ID，重複提交會回傳既有結果；「effect sandwich」在執行外部副作用前先記錄意圖、之後再提交結果；memo 讓重試直接重用已記錄的值。pi-temporal 在機器中途故障時由另一個 Worker 接手，並把被中斷的工具呼叫標記為「outcome unknown」，而不是悄悄重跑兩次（<a href="https://temporal.io/blog/the-immortal-life-of-pi-running-the-pi-coding-agent-on-temporal" target="_blank" rel="noopener noreferrer">Temporal, 2026/10/08</a>）。</li>
+              <li><strong>框架支援：</strong><a href="https://github.com/langchain-ai/langgraph" target="_blank" rel="noopener noreferrer">LangGraph</a> 將 durable execution 列為核心能力：「persist through failures and can run for extended periods, automatically resuming from exactly where they left off」。</li>
+            </ul>
+            <p class="kol-takeaway">本手冊延伸：<a href="#wf-table" class="xref" data-goto-tab="workflows" data-goto-id="wf-table">Pi 1.0 &amp; Oh My Pi</a> · <a href="#kol-c1" class="xref" data-goto-tab="kol" data-goto-id="kol-c1" data-goto-subtab="kol-deep">論戰一：極簡 Harness</a></p>
+          </div>
+          <div class="hair-col">
+            <h3 id="harness-multi">6. 子代理與多代理（Sub-agents &amp; Multi-agent）</h3>
+            <ul class="clean-list">
+              <li><strong>子代理隔離脈絡：</strong>Anthropic 指出專門的子代理可用乾淨的脈絡視窗處理聚焦任務，由主代理負責協調（<a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
+              <li><strong>Orchestrator-worker：</strong>Anthropic 的 Research 系統由主導代理協調並把工作分派給平行運作的專門子代理；子代理在各自的脈絡視窗中探索，再把重點濃縮回主導代理（<a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
+              <li><strong>框架原語：</strong><a href="https://github.com/openai/openai-agents-python" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK</a> 的核心概念包含「Agents: LLMs configured with instructions, tools, guardrails, and handoffs」。</li>
+              <li><strong>代價：</strong>pstack 的多代理審查與子代理扇出，成本/耗時約為單代理 2 倍（見 pstack 分頁「四大實戰代價」）。</li>
+            </ul>
+            <p class="kol-takeaway">本手冊延伸：<a href="#pstack-rollout" class="xref" data-goto-tab="pstack" data-goto-id="pstack-rollout" data-goto-subtab="ps-rollout">pstack 實戰代價與陷阱</a> · <a href="#kol-clashes" class="xref" data-goto-tab="kol" data-goto-id="kol-clashes" data-goto-subtab="kol-clashes">分歧矩陣：Factory vs. Workshop</a></p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="hair-col">
+            <h3 id="harness-evals">7. 評測與可觀測性（Evals &amp; Observability）</h3>
+            <ul class="clean-list">
+              <li><strong>詞彙：</strong>Anthropic〈Demystifying evals for AI agents〉定義 transcript（亦稱 trace 或 trajectory）為一次試驗的完整紀錄，包含輸出、工具呼叫、推理與中間結果；並以 <strong>pass@k</strong> 衡量 k 次嘗試中至少一次成功的可能性（<a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
+              <li><strong>從人工看軌跡開始：</strong>Hamel Husain 的 Evals FAQ 建議二元 pass/fail 評測而非 1–5 分量表，並討論如何有效抽樣生產環境 trace 進行人工審閱（<a href="https://hamel.dev/blog/posts/evals-faq/" target="_blank" rel="noopener noreferrer">hamel.dev</a>）。</li>
+              <li><strong>工具鏈：</strong><a href="https://github.com/promptfoo/promptfoo" target="_blank" rel="noopener noreferrer">Promptfoo</a>（測試 prompts、agents 與 RAGs，含 CI/CD 整合；OpenAI 於 11/30 關閉自有 Evals API 後的官方遷移目標）、<a href="https://github.com/UKGovernmentBEIS/inspect_ai" target="_blank" rel="noopener noreferrer">Inspect AI</a>（LLM 評測框架）；<a href="https://github.com/openai/openai-agents-python" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK</a> 內建 Tracing。</li>
+            </ul>
+            <p class="kol-takeaway">本手冊延伸：<a href="#radar-verify" class="xref" data-goto-tab="radar" data-goto-id="radar-verify">驗證悖論與評測生態洗牌</a> · <a href="#kol-c4" class="xref" data-goto-tab="kol" data-goto-id="kol-c4" data-goto-subtab="kol-deep">Hamel Husain &amp; Shreya Shankar</a></p>
+          </div>
+          <div class="hair-col">
+            <h3 id="harness-guard">8. 護欄與沙盒（Guardrails &amp; Sandboxing）</h3>
+            <ul class="clean-list">
+              <li><strong>安全基準：</strong><a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" target="_blank" rel="noopener noreferrer">OWASP Top 10 for Agentic Applications 2026</a> 是經全球同儕審查的框架，指出自主與代理式 AI 系統最關鍵的安全風險。</li>
+              <li><strong>輸入輸出檢查：</strong>OpenAI Agents SDK 將 Guardrails 定義為「Configurable safety checks for input and output validation」，並提供在容器中長時間工作的 Sandbox agents（<a href="https://github.com/openai/openai-agents-python" target="_blank" rel="noopener noreferrer">GitHub</a>）。</li>
+              <li><strong>隔離試跑：</strong>本手冊 RSI 藍圖的 Stage 2 要求在 <code>--network=none</code>、唯讀根檔案系統與冷依賴 store 的容器內試跑；<a href="https://github.com/cursor/plugins/issues/1259" target="_blank" rel="noopener noreferrer">cursor/plugins#1259</a> 揭露共用暖快取會造成假綠燈。</li>
+              <li><strong>Pi 的取捨：</strong>Pi 無內建權限彈窗，須依賴 OS/容器隔離（見工作流分頁）。</li>
+            </ul>
+            <p class="kol-takeaway">本手冊延伸：<a href="#rsi-stages" class="xref" data-goto-tab="rsi" data-goto-id="rsi-stages" data-goto-subtab="rsi-stages">Stage 2 Rollout 與 Stage 5 Guardrail</a> · <a href="#rsi-failures" class="xref" data-goto-tab="rsi" data-goto-id="rsi-failures" data-goto-subtab="rsi-failures">五大失效模式與熔斷</a></p>
+          </div>
+          <div class="hair-col">
+            <h3 id="harness-cost">9. 成本（HarnessTax）</h3>
+            <ul class="clean-list">
+              <li><strong>複雜度要付稅：</strong><a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener noreferrer">HarnessTax（arXiv:2612.05657）</a> 是首個系統性研究正式編碼代理 Harness 及其各元件對成本與成功率影響的研究；本手冊整理其結論為複雜 Harness 幾乎不提升任務成功率，卻讓成本膨脹 2.1 至 5.1 倍。</li>
+              <li><strong>工具定義也是成本：</strong>Code Mode 以按需載入工具定義，把 150,000 Token 降到 2,000（<a href="https://www.anthropic.com/research/code-execution-with-mcp" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
+              <li><strong>簡單優先：</strong>代理系統常以延遲與成本換取表現，應先評估這個取捨是否值得（<a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
+            </ul>
+            <p class="kol-takeaway">本手冊延伸：<a href="#wf-chart" class="xref" data-goto-tab="workflows" data-goto-id="wf-chart">HarnessTax 與 CLI/MCP 圖表</a> · <a href="#sec-workflows" class="xref" data-goto-tab="workflows" data-goto-id="sec-workflows">Terminal-Bench 4.1 實測</a></p>
+          </div>
+        </div>
+
+        <h3 id="harness-stack" style="margin-top:28px;">開源 Harness 與 Agent SDK 速查（2026-12-25 開啟核實）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>專案</th><th>定位（依專案頁面描述）</th><th>可對應的 Harness 面向</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><a href="https://github.com/earendil-works/pi" target="_blank" rel="noopener noreferrer">earendil-works/pi</a></td><td>AI agent toolkit：統一 LLM API、agent loop、TUI、coding agent CLI</td><td>迴圈、耐用執行（pi-durable）、Code Mode</td></tr>
+              <tr><td><a href="https://github.com/langchain-ai/langgraph" target="_blank" rel="noopener noreferrer">langchain-ai/langgraph</a></td><td>「Build resilient agents.」長時間、有狀態工作流的底層基礎設施</td><td>編排、耐用執行、Human-in-the-loop</td></tr>
+              <tr><td><a href="https://github.com/openai/openai-agents-python" target="_blank" rel="noopener noreferrer">openai/openai-agents-python</a></td><td>「A lightweight, powerful framework for multi-agent workflows」</td><td>多代理 handoffs、Guardrails、Tracing</td></tr>
+              <tr><td><a href="https://github.com/anthropics/claude-agent-sdk-python" target="_blank" rel="noopener noreferrer">anthropics/claude-agent-sdk-python</a></td><td>Claude Agent 的 Python SDK，套件內建 Claude Code CLI</td><td>代理迴圈與工具</td></tr>
+              <tr><td><a href="https://github.com/pydantic/pydantic-ai" target="_blank" rel="noopener noreferrer">pydantic/pydantic-ai</a></td><td>「How Python does AI. Agents, realtime voice, image generation, embeddings.」</td><td>代理框架</td></tr>
+              <tr><td><a href="https://github.com/mastra-ai/mastra" target="_blank" rel="noopener noreferrer">mastra-ai/mastra</a></td><td>「the modern TypeScript framework for AI-powered applications and agents」</td><td>TypeScript 產品整合</td></tr>
+              <tr><td><a href="https://github.com/promptfoo/promptfoo" target="_blank" rel="noopener noreferrer">promptfoo/promptfoo</a></td><td>測試 prompts、agents 與 RAGs；紅隊與漏洞掃描</td><td>評測、護欄</td></tr>
+              <tr><td><a href="https://github.com/UKGovernmentBEIS/inspect_ai" target="_blank" rel="noopener noreferrer">UKGovernmentBEIS/inspect_ai</a></td><td>「Inspect: A framework for large language model evaluations」</td><td>評測</td></tr>
             </tbody>
           </table>
         </div>
@@ -910,7 +1065,7 @@
             <!-- TAB 2: pstack Deep Dive (Expanded 4 Sub-Tabs) -->
       <section class="tab-panel active" id="tab-pstack" data-tab-panel="pstack">
         <h2 id="sec-pstack">pstack 深度技術拆解：60 技能架構、22 套 Playbook 與確定性防線</h2>
-        <p>由前 Meta/Netflix 工程師、React 核心團隊成員（React Compiler 維護者）Lauren Tan（<code>@poteto</code>，現於 SpaceXSI 擔任 Principal Engineer 帶領 Grok Bot 團隊）開源維護的 <a href="https://github.com/cursor/plugins/blob/main/pstack/README.md" target="_blank" rel="noopener noreferrer">cursor/plugins/pstack</a>（v0.15.51，MIT，主庫 23.3k★）與跨宿主純 <code>SKILL.md</code> 鏡像 <a href="https://github.com/backnotprop/pstack" target="_blank" rel="noopener noreferrer">backnotprop/pstack</a>（6.8k★），核心命題極度務實：<strong>「無懼的平行化（Fearless Parallelism）」與「多模型互審」</strong>——只有當你信任單一代理在硬性環境約束下能產出可驗證程式碼，才能同時開出多條代理線而不被 Slop 淹沒。</p>
+        <p>由前 Meta/Netflix 工程師、React 核心團隊成員（React Compiler 維護者）Lauren Tan（<code>@poteto</code>，現於 SpaceXSI 擔任 Principal Engineer 帶領 Grok Bot 團隊）開源維護的 <a href="https://github.com/cursor/plugins/blob/main/pstack/README.md" target="_blank" rel="noopener noreferrer">cursor/plugins/pstack</a>（v0.15.51，MIT，主庫 27.7k★（2026/12/25））與跨宿主純 <code>SKILL.md</code> 鏡像 <a href="https://github.com/backnotprop/pstack" target="_blank" rel="noopener noreferrer">backnotprop/pstack</a>（9.2k★，2026/12/25），核心命題極度務實：<strong>「無懼的平行化（Fearless Parallelism）」與「多模型互審」</strong>——只有當你信任單一代理在硬性環境約束下能產出可驗證程式碼，才能同時開出多條代理線而不被 Slop 淹沒。</p>
 
         <div class="subtab-bar" data-subtab-group="pstack" role="tablist" aria-label="pstack 技術拆解子分頁">
           <button type="button" class="subtab-btn active" data-subtab="ps-arch">1. 倒金字塔與 Dune 確定性實戰</button>
@@ -981,7 +1136,7 @@
 
           <div class="stage-card" style="margin-top:14px;">
             <div class="stage-card-header">
-              <h3>預設多模型路由與升級機制（寫入 <code>~/.claude/rules/pstack-models.md</code>）</h3>
+              <h3>預設多模型路由與升級機制（Cursor 官方外掛寫入 <code>~/.cursor/rules/pstack-models.mdc</code>；跨宿主鏡像 <code>backnotprop/pstack</code> 寫入 <code>~/.claude/rules/pstack-models.md</code>）</h3>
               <span class="zone-tag mut">/setup-pstack</span>
             </div>
             <ul class="clean-list" style="margin-bottom:4px;">
@@ -1177,7 +1332,7 @@
       <!-- TAB 3: Workflows & HarnessTax -->
       <section class="tab-panel" id="tab-workflows" data-tab-panel="workflows">
         <h2 id="sec-workflows">2026 年底代理工作流光譜、Terminal-Bench 4.1 與 HarnessTax 實證</h2>
-        <p>UC Berkeley 與 Arena 團隊 12 月發表的 <a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener noreferrer">HarnessTax（arXiv:2612.05657）</a> 實證：<strong>複雜 Harness 幾乎不提升任務成功率，卻讓成本膨脹 2.1 至 5.1 倍</strong>。在 11 月 19 日的 <a href="https://www.morphllm.com/ai-coding-agent" target="_blank" rel="noopener noreferrer">Terminal-Bench 4.1</a> 實測中，GitHub Copilot + Fusion 以 <strong>71.2%</strong>（$2.0k）領先，Claude Code + Opus 5.5 max 達 <strong>65.8%</strong>（$4.7k），Antigravity CLI + Gemini 4 Carbon 達 <strong>64.5%</strong>（$1.4k），Codex + GPT-6.2 Sol 則以 <strong>61.5% 與僅 $0.3k</strong> 奪下最低成本性價比。</p>
+        <p>UC Berkeley 與 Arena 團隊 12 月發表的 <a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener noreferrer">HarnessTax（arXiv:2612.05657）</a> 實證：<strong>複雜 Harness 幾乎不提升任務成功率，卻讓成本膨脹 2.1 至 5.1 倍</strong>。在 11 月 19 日的 <a href="https://www.benchleader.com/benchmarks/terminal_bench" target="_blank" rel="noopener noreferrer">Terminal-Bench 4.1</a> 實測中，GitHub Copilot + Fusion 以 <strong>71.2%</strong>（$2.0k）領先，Claude Code + Opus 5.5 max 達 <strong>65.8%</strong>（$4.7k），Antigravity CLI + Gemini 4 Carbon 達 <strong>64.5%</strong>（$1.4k），Codex + GPT-6.2 Sol 則以 <strong>61.5% 與僅 $0.3k</strong> 奪下最低成本性價比（註：四組分數已由 BenchLeader 核實，各組具體美元成本 <span class="verify-badge">待查證</span>）。</p>
 
         <h3 id="wf-table">主流工作流與 H2 2026 新世代代理堆疊對照</h3>
         <div class="table-wrap">
@@ -1205,7 +1360,7 @@
               </tr>
               <tr>
                 <td>OpenCode / Kilo Code / Factory / Amp</td>
-                <td><a href="https://github.com/anomalyco/opencode" target="_blank" rel="noopener noreferrer">opencode</a>（&gt;220k★）· <a href="https://agentic.ai/insider/2026-11-12" target="_blank" rel="noopener noreferrer">Kilo Code</a>（Anaconda 收購）· <a href="https://www.humanlayer.dev/blog/humanlayer-joins-factory" target="_blank" rel="noopener noreferrer">Factory Missions</a> · <a href="https://ampcode.com/chronicle" target="_blank" rel="noopener noreferrer">Amp Orbs</a></td>
+                <td><a href="https://github.com/anomalyco/opencode" target="_blank" rel="noopener noreferrer">opencode</a>（&gt;220k★）· <a href="https://www.anaconda.com/press/anaconda-acquires-kilo-code" target="_blank" rel="noopener noreferrer">Kilo Code</a>（Anaconda 收購）· <a href="https://www.humanlayer.dev/blog/humanlayer-joins-factory" target="_blank" rel="noopener noreferrer">Factory Missions</a> · <a href="https://ampcode.com/chronicle" target="_blank" rel="noopener noreferrer">Amp Orbs</a></td>
                 <td>OpenCode 主導開源終端代理；Kilo Code 提供 MIT BYOK 500+ 模型；Factory 11/04 併入 HumanLayer 推 Droid v1.32.0；Amp 12/03 推出熱插拔模組化 <strong>Orbs</strong>。</td>
                 <td>2026 下半年最具動能的新世代實戰工具鏈；HumanLayer 託管服務已隨併購關閉。</td>
               </tr>
@@ -1703,9 +1858,9 @@ circuit_breakers:
           <div class="hair-col">
             <h3 id="radar-context">脈絡壓縮與記憶庫（2026/10–12 世代交替）</h3>
             <ul class="clean-list">
-              <li><strong>前綴保留壓縮與 <code>ObsDrop</code>（2026/11）：</strong><a href="https://www.archcrux.com/articles/context-compaction-ai-agents" target="_blank" rel="noopener noreferrer">ArchCrux</a> 證實 2025 逐輪改寫歷史會讓 Prompt Cache 命中率從 <strong>99% 崩盤至 27%</strong>。<a href="https://musacim.github.io/papers/papers/break-later-or-never-obsdrop.html" target="_blank" rel="noopener noreferrer">Break Later or Never（<code>ObsDrop</code>）</a> 改採每 <em>k</em> 輪批次遮罩（維持 <strong>95–98% 前綴重用</strong>、降成本 18%），並在 SGLang/Sparse-vLLM 內釋放陳舊 <code>&lt;tool_response&gt;</code> KV 快取達成 <strong>2.45×–5.37×</strong> 吞吐提升。</li>
+              <li><strong>前綴保留壓縮與 <code>ObsDrop</code>（2026/11）：</strong><a href="https://www.archcrux.com/articles/context-compaction-ai-agents" target="_blank" rel="noopener noreferrer">ArchCrux</a> 證實 2025 逐輪改寫歷史會讓 Prompt Cache 命中率從 <strong>99% 崩盤至 27%</strong><span class="verify-badge">待查證</span>。<a href="https://figshare.com/articles/preprint/Break_Later_or_Never_Prefix-Preserving_Context_Compaction_for_Coding_Agents/34791231" target="_blank" rel="noopener noreferrer">Break Later or Never（<code>ObsDrop</code>）</a> 改採每 <em>k</em> 輪批次遮罩（維持 <strong>95–98% 前綴重用</strong>、降成本 18%），並在 SGLang/Sparse-vLLM 內釋放陳舊 <code>&lt;tool_response&gt;</code> KV 快取達成 <strong>2.45×–5.37×</strong> 吞吐提升。<span class="verify-badge">待查證</span></li>
               <li><strong>壓縮失真警訊（CompAct-Bench &amp; Compact-Bench）：</strong>11 月 <a href="https://arxiv.org/abs/2611.25673" target="_blank" rel="noopener noreferrer">CompAct-Bench（arXiv:2611.25673）</a> 揭露摘要會把未驗證假設扭曲成既定結論；10 月 <a href="https://arxiv.org/abs/2610.31710" target="_blank" rel="noopener noreferrer">Compact-Bench（arXiv:2610.31710）</a> 實測 LLM 摘要僅保留 <strong>≤16.0%</strong> 重複細節，遠遜機械擷取的 79.1%。</li>
-              <li><strong>OpenViking（v0.5.9）與訓練式脈絡管理：</strong><a href="https://github.com/volcengine/OpenViking/releases" target="_blank" rel="noopener noreferrer">volcengine/OpenViking</a>（42.2k★，12 月中旬 v0.5.9）以檔案系統式自演化脈絡資料庫統一記憶、RAG 與技能，跨接 OpenClaw/Claude Code/Codex/OpenCode。另有 <a href="https://arxiv.org/abs/2610.02404" target="_blank" rel="noopener noreferrer">arXiv:2610.02404</a> 微調 <code>Qwen3.6-35B-A3B</code> 只用 2 工具（<code>read_chunk</code> + 遞迴子代理），每代理限 8K 即在 RULER 320K 達 ≥85%。</li>
+              <li><strong>OpenViking（v0.6.0）與訓練式脈絡管理：</strong><a href="https://github.com/volcengine/OpenViking/releases" target="_blank" rel="noopener noreferrer">volcengine/OpenViking</a>（44.1k★，12/24 釋出 v0.6.0）以檔案系統式自演化脈絡資料庫統一記憶、RAG 與技能，跨接 OpenClaw/Claude Code/Codex/OpenCode。另有 <a href="https://arxiv.org/abs/2610.02404" target="_blank" rel="noopener noreferrer">arXiv:2610.02404</a> 微調 <code>Qwen3.6-35B-A3B</code> 只用 2 工具（<code>read_chunk</code> + 遞迴子代理），每代理限 8K 即在 RULER 320K 達 ≥85%。</li>
               <li><strong>RLM 與 ACE（2026 活躍標準）：</strong><a href="https://arxiv.org/abs/2512.24601" target="_blank" rel="noopener noreferrer">RLM（NeurIPS '26）</a> 以外部 REPL + 平行子模型隔離工具輸出；<a href="https://arxiv.org/abs/2510.04618" target="_blank" rel="noopener noreferrer">ACE（ICLR '26）</a> 以帶 ID 條列增量修補解決整篇重寫的簡潔偏誤。</li>
             </ul>
           </div>
@@ -1713,9 +1868,9 @@ circuit_breakers:
             <h3 id="radar-verify">破解「驗證悖論」與評測生態洗牌</h3>
             <ul class="clean-list">
               <li><strong>Agentic Property-Based Testing（<a href="https://github.com/datadog-labs/ephyra" target="_blank" rel="noopener noreferrer">Datadog Ephyra</a>，2026/11）：</strong>工程師定義不變性質，代理自主爬山寫產生器與變異器。已在 26 個專案抓出 <strong>535 個真實漏洞</strong>（373 確認、313 已修），含 24 年 OCaml 記憶體漏洞、21 年 PostgreSQL 漏洞與 Lean 4 浮點健全性漏洞。</li>
-              <li><strong>可執行形式規格（Quint + TLA+ / Apalache）：</strong>Thoughtworks Tech Radar Vol. 35（2026/11）點名。但實測界線清晰：LLM「照規格寫證明」強（miniF2F-Dafny 62.7%），「從自然語言寫 TLA+ 規格」通過模型檢查率僅 <strong>8.6%</strong>——必須由人定規格。</li>
-              <li><strong>變異測試與規格隔離：</strong><a href="https://www.testmuai.com/blog/differential-testing-ai-agents/" target="_blank" rel="noopener noreferrer">TestMu AI（2026/12）</a> 證實讓寫碼代理看著有 bug 的程式碼寫測試，<strong>22/60 測試集放行漏洞</strong>；隔離程式碼只給規格則 <strong>0/60</strong>。關鍵模組宜以 Stryker/PIT/mutmut 設 60–70% 變異分數門檻。</li>
-              <li><strong>OpenAI Evals 退場 → Promptfoo 成開源標準：</strong>OpenAI 於 2026/03 宣布收購 <a href="https://openai.com/index/openai-to-acquire-promptfoo/" target="_blank" rel="noopener noreferrer">Promptfoo</a>，並已於 <strong>2026 年 11 月 30 日正式關閉 OpenAI Evals API/Dashboard、Agent Builder 與 <code>/v1/prompts</code></strong>（<a href="https://developers.openai.com/api/docs/guides/evals" target="_blank" rel="noopener noreferrer">官方遷移文件</a>），全面指向開源 Promptfoo + Agents SDK。</li>
+              <li><strong>可執行形式規格（Quint + TLA+ / Apalache）：</strong>Thoughtworks Tech Radar Vol. 35（2026/11）點名。但實測界線清晰：LLM「照規格寫證明」強（miniF2F-Dafny 62.7%），「從自然語言寫 TLA+ 規格」通過模型檢查率僅 <strong>8.6%</strong><span class="verify-badge">待查證</span>——必須由人定規格。</li>
+              <li><strong>變異測試與規格隔離：</strong><a href="https://www.testmuai.com/blog/differential-testing-ai-agents/" target="_blank" rel="noopener noreferrer">TestMu AI（2026/12）</a> 證實讓寫碼代理看著有 bug 的程式碼寫測試，<strong>22/60 測試集放行漏洞</strong>；隔離程式碼只給規格則 <strong>0/60</strong><span class="verify-badge">待查證（原連結未載此實驗）</span>。關鍵模組宜以 Stryker/PIT/mutmut 設 60–70% 變異分數門檻。</li>
+              <li><strong>OpenAI Evals 退場 → Promptfoo 成開源標準：</strong>OpenAI 於 2026/03 宣布收購 <a href="https://openai.com/index/openai-to-acquire-promptfoo/" target="_blank" rel="noopener noreferrer">Promptfoo</a>，並已於 <strong>2026 年 11 月 30 日正式關閉 OpenAI Evals API/Dashboard、Agent Builder 與 <code>/v1/prompts</code><span class="verify-badge">待查證</span></strong>（<a href="https://developers.openai.com/api/docs/guides/evals" target="_blank" rel="noopener noreferrer">官方遷移文件</a>），全面指向開源 Promptfoo + Agents SDK。</li>
             </ul>
           </div>
         </div>
@@ -1751,7 +1906,7 @@ circuit_breakers:
                 <td>Code Mode 沙盒不防幻覺 API 名稱須靜態檢核；替代協定 UTCP 曾爆 <code>CVE-2026-101057</code>（1.1.3 修補）。</td>
               </tr>
               <tr>
-                <td>本機邊緣小模型代理</td>
+                <td>本機邊緣小模型代理 <span class="verify-badge">待查證</span></td>
                 <td>2026 下半年開源權重（Ollama / MLX 實測，要求 ≥64K GPU 常駐）。</td>
                 <td>16GB：<code>gemma4:12b</code>（33 tok/s）、<code>gpt-oss-20b</code>（MoE 3.6B 活化）；24–32GB：<code>qwen3-coder:30b</code>（262K）、<code>devstral-small-2</code>。</td>
                 <td>寫碼高分不等於代理可靠：舊款如 <code>qwen2.5-coder:14b</code> 易將工具呼叫輸出為純文字導致卡死。</td>
@@ -1786,14 +1941,14 @@ circuit_breakers:
             <h3 id="kol-c1" class="kol-cluster-head">論戰一｜極簡 Harness vs. 強制確定性防線（Thin Harness vs. Thick Verification）</h3>
             <div class="kol-grid">
               <div class="kol-entry">
-                <div class="kol-name">Armin Ronacher (<code>@mitsuhiko</code>) &amp; Mario Zechner (<code>@badlogic</code>)</div>
+                <div class="kol-name">Armin Ronacher (<code>@mitsuhiko</code>) &amp; Mario Zechner (<code>@badlogicgames</code>)</div>
                 <div class="kol-meta">Earendil / Pi 1.0 · Blog, Temporal &amp; AI Engineer Keynote · 2026/10–12</div>
                 <p class="kol-thesis">核心主張：模型進化速度已超越重型編排層，「先建工坊（Workshop）再建工廠（Factory）」。</p>
                 <p class="kol-mech"><strong>底層技術機制：</strong>10 月推出 Pi 1.0（<a href="https://lucumr.pocoo.org/2026/10/6/codemode/" target="_blank" rel="noopener noreferrer">Codemode MCP</a>）與 <a href="https://github.com/earendil-works/pi/blob/main/packages/durable/README.md" target="_blank" rel="noopener noreferrer"><code>@earendil-works/pi-durable</code></a>，採用 <strong>「Effect Sandwich」模式</strong>——在執行任何外部工具或 LLM 副作用<em>之前</em>先持久化意圖，崩潰重啟時可精確接續而不重複觸發副作用（並於 10/08 發表 <a href="https://temporal.io/blog/the-immortal-life-of-pi-running-the-pi-coding-agent-on-temporal" target="_blank" rel="noopener noreferrer">Temporal 整合實作</a>）。11/23 演講《<a href="https://www.youtube.com/watch?v=JNexz3Tbiu8" target="_blank" rel="noopener noreferrer">Build the Workshop Before the Software Factory</a>》提出硬數據：Pi 的 4 個核心工具一年未變，自主執行時長卻隨模型從 2.5 分鐘拉長至 <strong>14 分鐘</strong>；但他開了 141 個專案只維護得起 10–15 個。12/13《<a href="https://lucumr.pocoo.org/2026/12/13/a-language-for-nobody/" target="_blank" rel="noopener noreferrer">A Language For Nobody</a>》進一步探討不為人類閱讀而專為代理與編譯器設計的語言邊界。</p>
                 <p class="kol-takeaway">工程啟示：把力氣花在可恢復執行引擎（durable execution）與專案維護上限，不要堆疊會被下代模型淘汰的薄層提示編排。</p>
               </div>
               <div class="kol-entry">
-                <div class="kol-name">Geoffrey Huntley（2026/12 加入 Shopify）</div>
+                <div class="kol-name">Geoffrey Huntley（2026/11/30 加入 Shopify）</div>
                 <div class="kol-meta">ghuntley.com &amp; GitHub (ghuntley/overalls) · 2026/10–12</div>
                 <p class="kol-thesis">核心主張：刪掉你的 Skill Packs，用 Nix 確定性背壓、性質測試（PBT）與混沌測試取代形式方法炒作。</p>
                 <p class="kol-mech"><strong>底層技術機制：</strong>三個月內完成三次關鍵表態：(1) 10/13《<a href="https://ghuntley.com/agency/" target="_blank" rel="noopener noreferrer">nobody should type code by hand anymore</a>》直指零散技能包易彼此打架，主張把整套系統放進自動化測試背壓；(2) 11/12 釋出 <a href="https://github.com/ghuntley/loom?ref=ghuntley.com" target="_blank" rel="noopener noreferrer"><code>ghuntley/overalls</code></a>（原 Loom 改名，MIT 自託管平台）與《<a href="https://ghuntley.com/answer/" target="_blank" rel="noopener noreferrer">the answer to ai is engineering</a>》，提倡用 <strong>Nix overlays</strong> 替換脆弱外部開源依賴以鎖死建置確定性；(3) 12/14《<a href="https://ghuntley.com/agony/" target="_blank" rel="noopener noreferrer">loops of agony</a>》反對 TLA+/形式驗證被過度神話，改推以 <strong>Hegel / Bombadil / Rewind VM</strong> 進行高強度 PBT 與時間回溯混沌測試。</p>
@@ -1946,7 +2101,7 @@ circuit_breakers:
                 </tr>
                 <tr>
                   <td>5. 長期記憶策略<br>(Accumulate vs. Prune)</td>
-                  <td><strong>統一檔案/圖形記憶庫</strong><br>OpenViking (v0.5.9) · Beads (Dolt)</td>
+                  <td><strong>統一檔案/圖形記憶庫</strong><br>OpenViking (v0.6.0) · Beads (Dolt)</td>
                   <td><strong>強制遺忘與定期離線壓縮</strong><br>Steve Yegge（「沒代理會主動刪」）· SkillOpt (<code>sleep</code>)</td>
                   <td>兩者必須並用：寫入端用結構化記憶（OpenViking/Beads），但必須在排程裡硬性加上<strong>過期淘汰與 <code>sleep</code> 壓縮步驟</strong>，禁止只增不刪。</td>
                 </tr>
@@ -2030,7 +2185,7 @@ circuit_breakers:
               <li>MOSS (2026/05) — <a href="https://arxiv.org/abs/2605.22794" target="_blank" rel="noopener noreferrer">arXiv:2605.22794</a>；Recuris (2026/08) — <a href="https://arxiv.org/abs/2608.24876" target="_blank" rel="noopener noreferrer">arXiv:2608.24876</a>；MetaRSI (2026/09) — <a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener noreferrer">arXiv:2609.06396</a></li>
               <li>GEPA (ICLR '26 Oral) — <a href="https://arxiv.org/abs/2507.19457" target="_blank" rel="noopener noreferrer">arXiv:2507.19457</a>；ICLR '26 RSI Workshop — <a href="https://recursive-workshop.github.io/" target="_blank" rel="noopener noreferrer">recursive-workshop.github.io</a></li>
               <li>HarnessTax (UC Berkeley / Arena, 2026/12) — <a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener noreferrer">Measuring Cost &amp; Reliability Across Coding Harnesses (arXiv:2612.05657)</a></li>
-              <li>前綴保留壓縮與基準 (2026/10–11) — <a href="https://musacim.github.io/papers/papers/break-later-or-never-obsdrop.html" target="_blank" rel="noopener noreferrer">Break Later or Never / ObsDrop</a> · <a href="https://arxiv.org/abs/2611.25673" target="_blank" rel="noopener noreferrer">CompAct-Bench (2611.25673)</a> · <a href="https://arxiv.org/abs/2610.31710" target="_blank" rel="noopener noreferrer">Compact-Bench (2610.31710)</a></li>
+              <li>前綴保留壓縮與基準 (2026/10–11) — <a href="https://figshare.com/articles/preprint/Break_Later_or_Never_Prefix-Preserving_Context_Compaction_for_Coding_Agents/34791231" target="_blank" rel="noopener noreferrer">Break Later or Never / ObsDrop</a> · <a href="https://arxiv.org/abs/2611.25673" target="_blank" rel="noopener noreferrer">CompAct-Bench (2611.25673)</a> · <a href="https://arxiv.org/abs/2610.31710" target="_blank" rel="noopener noreferrer">Compact-Bench (2610.31710)</a></li>
               <li>脈絡管理論文 — <a href="https://arxiv.org/abs/2610.02404" target="_blank" rel="noopener noreferrer">Trained Agentic Context Management (arXiv:2610.02404)</a> · <a href="https://arxiv.org/abs/2512.24601" target="_blank" rel="noopener noreferrer">RLM (NeurIPS '26)</a> · <a href="https://arxiv.org/abs/2510.04618" target="_blank" rel="noopener noreferrer">ACE (ICLR '26)</a></li>
               <li>驗證論文 — <a href="https://arxiv.org/html/2611.23282v1" target="_blank" rel="noopener noreferrer">Datadog Ephyra Agentic PBT (arXiv:2611.23282)</a> · <a href="https://arxiv.org/abs/2612.20562v1" target="_blank" rel="noopener noreferrer">Continuous Formal Verification (2612.20562)</a></li>
             </ol>
@@ -2040,7 +2195,7 @@ circuit_breakers:
             <h3 id="src-repo">開源專案、官方規範與 KOL 工程長文</h3>
             <ol class="media-list">
               <li><strong>pstack 與時效核查：</strong><a href="https://github.com/cursor/plugins/blob/main/pstack/README.md" target="_blank" rel="noopener noreferrer">cursor/plugins/pstack</a> · <a href="https://github.com/backnotprop/pstack" target="_blank" rel="noopener noreferrer">backnotprop/pstack</a> · <a href="https://kant.dev/en/blog/ai-agent-techniques-timeline/" target="_blank" rel="noopener noreferrer">kant.dev 時間軸</a> · <a href="https://claude.com/changelog/claude-code-goal-command" target="_blank" rel="noopener noreferrer">Claude Code /goal</a> · <a href="https://cursor.com/changelog/08-19-26" target="_blank" rel="noopener noreferrer">Cursor / Grok Build 08-19</a> · <a href="https://github.com/ghuntley/loom?ref=ghuntley.com" target="_blank" rel="noopener noreferrer">ghuntley/overalls</a></li>
-              <li><strong>新世代代理與基準：</strong><a href="https://github.com/volcengine/OpenViking/releases" target="_blank" rel="noopener noreferrer">OpenViking v0.5.9</a> · <a href="https://github.com/anomalyco/opencode" target="_blank" rel="noopener noreferrer">OpenCode</a> · <a href="https://www.humanlayer.dev/blog/humanlayer-joins-factory" target="_blank" rel="noopener noreferrer">HumanLayer → Factory</a> · <a href="https://ampcode.com/chronicle" target="_blank" rel="noopener noreferrer">Amp Orbs</a> · <a href="https://www.morphllm.com/ai-coding-agent" target="_blank" rel="noopener noreferrer">Terminal-Bench 4.1</a> · <a href="https://github.com/earendil-works/pi/blob/main/packages/durable/README.md" target="_blank" rel="noopener noreferrer">pi-durable</a></li>
+              <li><strong>新世代代理與基準：</strong><a href="https://github.com/volcengine/OpenViking/releases" target="_blank" rel="noopener noreferrer">OpenViking v0.6.0</a> · <a href="https://github.com/anomalyco/opencode" target="_blank" rel="noopener noreferrer">OpenCode</a> · <a href="https://www.humanlayer.dev/blog/humanlayer-joins-factory" target="_blank" rel="noopener noreferrer">HumanLayer → Factory</a> · <a href="https://ampcode.com/chronicle" target="_blank" rel="noopener noreferrer">Amp Orbs</a> · <a href="https://www.benchleader.com/benchmarks/terminal_bench" target="_blank" rel="noopener noreferrer">Terminal-Bench 4.1</a> · <a href="https://github.com/earendil-works/pi/blob/main/packages/durable/README.md" target="_blank" rel="noopener noreferrer">pi-durable</a></li>
               <li><strong>RSI 與生產案例：</strong><a href="https://github.com/simple-agent-lab/RSIHub" target="_blank" rel="noopener noreferrer">RSIHub</a> · <a href="https://www.datadoghq.com/blog/ai/fully-autonomous-optimization/" target="_blank" rel="noopener noreferrer">Datadog BitsEvolve</a> · <a href="https://claude.com/resources/articles/how-datadog-built-a-universal-machine-tool-for-claude-code" target="_blank" rel="noopener noreferrer">Anthropic Datadog 案例</a> · <a href="https://www.microsoft.com/en-us/research/blog/skillopt-agent-skills-as-trainable-parameters/" target="_blank" rel="noopener noreferrer">SkillOpt</a> · <a href="https://github.com/WecoAI/weco-cli" target="_blank" rel="noopener noreferrer">AIDE²</a></li>
               <li><strong>壓縮、評測與協定官方文件：</strong><a href="https://www.archcrux.com/articles/context-compaction-ai-agents" target="_blank" rel="noopener noreferrer">ArchCrux Compaction</a> · <a href="https://developers.openai.com/api/docs/guides/compaction" target="_blank" rel="noopener noreferrer">OpenAI Compaction</a> · <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-threshold" target="_blank" rel="noopener noreferrer">Claude Compaction</a> · <a href="https://developers.openai.com/api/docs/guides/evals" target="_blank" rel="noopener noreferrer">OpenAI Evals 遷移 Promptfoo</a> · <a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/changelog.mdx" target="_blank" rel="noopener noreferrer">MCP 2026-07-28</a> · <a href="https://a2ui.org/specification/v1.0-mcp-extension-specification/" target="_blank" rel="noopener noreferrer">A2UI v1.0</a></li>
               <li><strong>KOL 長文與產業數據：</strong><a href="https://www.langchain.com/blog/goal-engineering" target="_blank" rel="noopener noreferrer">Harrison Chase: Goal Engineering</a> · <a href="https://www.langchain.com/blog/knowledge-factory" target="_blank" rel="noopener noreferrer">Knowledge Factory</a> · <a href="https://simonwillison.net/2026/Nov/24/llm-inflection-points/" target="_blank" rel="noopener noreferrer">Simon Willison 三大拐點</a> · <a href="https://ghuntley.com/agony/" target="_blank" rel="noopener noreferrer">Geoffrey Huntley: Loops of Agony</a> · <a href="https://blog.pragmaticengineer.com/the-pulse-details-of-incident-ios-ai-spend/" target="_blank" rel="noopener noreferrer">Pragmatic Engineer: incident.io AI Spend</a> · <a href="https://lucumr.pocoo.org/2026/12/13/a-language-for-nobody/" target="_blank" rel="noopener noreferrer">Armin Ronacher: A Language For Nobody</a></li>
@@ -2061,6 +2216,22 @@ circuit_breakers:
             { id: 'sec-overview', label: '核心命題與 0.5% 指標' },
             { id: 'ov-audit', label: '顯性閉環與 2025 汰換' },
             { id: 'ov-timeline', label: '2025 起源項目時效表' }
+          ]
+        },
+        {
+          tab: 'harness',
+          title: 'Agent Harness 工程',
+          items: [
+            { id: 'harness-loop', label: '1. 代理迴圈與編排' },
+            { id: 'harness-tools', label: '2. 工具與 MCP 設計' },
+            { id: 'harness-context', label: '3. 脈絡工程與壓縮' },
+            { id: 'harness-memory', label: '4. 記憶與修剪' },
+            { id: 'harness-durable', label: '5. 耐用執行' },
+            { id: 'harness-multi', label: '6. 子代理與多代理' },
+            { id: 'harness-evals', label: '7. 評測與可觀測性' },
+            { id: 'harness-guard', label: '8. 護欄與沙盒' },
+            { id: 'harness-cost', label: '9. 成本（HarnessTax）' },
+            { id: 'harness-stack', label: '開源 Harness 與 SDK 速查' }
           ]
         },
         {
@@ -2268,7 +2439,7 @@ circuit_breakers:
         });
 
         indexEmpty.style.display = visibleItems === 0 ? 'block' : 'none';
-        indexCount.textContent = q ? `${visibleItems} 筆符合` : '7 大章節';
+        indexCount.textContent = q ? `${visibleItems} 筆符合` : '8 大章節';
       }
 
       // Primary tabs
@@ -2282,6 +2453,19 @@ circuit_breakers:
           viewAllToggle.textContent = '展開全文';
         }
         setTab(btn.dataset.tab);
+      });
+
+      // Cross-tab links (Agent Harness tab -> other tabs)
+      document.addEventListener('click', e => {
+        const a = e.target.closest('a.xref[data-goto-tab]');
+        if (!a) return;
+        e.preventDefault();
+        if (state.showAll) {
+          const t = document.getElementById(a.dataset.gotoId);
+          if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        setTab(a.dataset.gotoTab, a.dataset.gotoId, a.dataset.gotoSubtab);
       });
 
       // Unified Sub-tabs (pstack, rsi, kol)
