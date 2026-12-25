@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 年底 Agentic AI 前線工程技術手冊：pstack、有界 Harness-RSI 完整藍圖與 KOL 雷達</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --ink: #0F172A;
+      --ink2: #334155;
+      --mute: #475569;
+      --hair: #CBD5E1;
+      --hair-soft: #E2E8F0;
+      --accent: #1D4ED8;
+      --accent-dark: #1E3A8A;
+      --accent-soft: #EFF6FF;
+      --teal: #0F766E;
+      --teal-dark: #115E59;
+      --teal-soft: #F0FDFA;
+      --amber: #B45309;
+      --amber-soft: #FFFBEB;
+      --rose: #BE123C;
+      --rose-soft: #FFF1F2;
+      --code-bg: #0F172A;
+      --code-ink: #E2E8F0;
+      --sidebar-w: 276px;
+      --topbar-h: 58px;
+      --font-sans: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Space Grotesk', 'Noto Sans TC', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* Sticky Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--hair);
+      min-height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+    }
+
+    .sidebar-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid var(--hair);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sidebar-toggle:hover { background: var(--surface-alt); }
+
+    .primary-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex: 1;
+      padding: 2px 0;
+    }
+    .primary-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      padding: 7px 12px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink2);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .tab-btn:hover { background: var(--surface-alt); color: var(--ink); }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border-color: #BFDBFE;
+      font-weight: 700;
+    }
+
+    .tab-badge {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--teal);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+
+    .mode-toggle {
+      padding: 6px 11px;
+      border: 1px solid var(--hair);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mode-toggle:hover { background: var(--surface-alt); }
+    .mode-toggle.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    /* App Shell Layout */
+    .shell {
+      display: flex;
+      min-height: calc(100vh - var(--topbar-h));
+      max-width: 1460px;
+      margin: 0 auto;
+    }
+
+    /* Left Sidebar Index */
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--hair-soft);
+      position: sticky;
+      top: var(--topbar-h);
+      height: calc(100vh - var(--topbar-h));
+      overflow-y: auto;
+      padding: 16px 14px 32px;
+      transition: transform 0.2s ease, margin-left 0.2s ease;
+    }
+
+    .sidebar.collapsed {
+      display: none;
+    }
+
+    .index-search-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .index-search {
+      width: 100%;
+      padding: 8px 28px 8px 10px;
+      border: 1px solid var(--hair);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    .index-search:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+      background: var(--surface);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--mute);
+      font-size: 14px;
+      cursor: pointer;
+      display: none;
+      padding: 2px 5px;
+    }
+    .search-clear.visible { display: block; }
+
+    .index-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--mute);
+      letter-spacing: 0.04em;
+      margin: 4px 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .index-group {
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--hair-soft);
+      padding-bottom: 8px;
+    }
+    .index-group:last-child { border-bottom: none; }
+
+    .index-sec-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 5px 6px;
+      border-radius: 5px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .index-sec-btn:hover { background: var(--surface-alt); }
+    .index-sec-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    .index-sublist {
+      list-style: none;
+      margin: 4px 0 0;
+      padding: 0 0 0 10px;
+    }
+
+    .index-sublist li { margin: 2px 0; }
+
+    .index-link {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      padding: 4px 8px;
+      border-left: 2px solid transparent;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      line-height: 1.42;
+      color: var(--mute);
+      cursor: pointer;
+      border-radius: 0 4px 4px 0;
+    }
+    .index-link:hover {
+      color: var(--ink);
+      background: var(--surface-alt);
+      border-left-color: var(--hair);
+    }
+    .index-link.active {
+      color: var(--accent-dark);
+      border-left-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .index-empty {
+      font-size: 12.5px;
+      color: var(--mute);
+      padding: 12px 6px;
+      display: none;
+    }
+
+    /* Main Content Area */
+    .content {
+      flex: 1;
+      min-width: 0;
+      padding: 32px clamp(20px, 4vw, 56px) 72px;
+      background: var(--surface);
+    }
+
+    .tab-panel {
+      display: none;
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+    .tab-panel.active { display: block; }
+
+    body.show-all .tab-panel {
+      display: block;
+      padding-bottom: 44px;
+      margin-bottom: 44px;
+      border-bottom: 2px solid var(--hair);
+    }
+    body.show-all .tab-panel:last-child { border-bottom: none; }
+
+    /* Typography */
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.4vw, 42px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 0 0 14px;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(21px, 2.2vw, 27px);
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin: 0 0 14px;
+      scroll-margin-top: 76px;
+    }
+
+    h3 {
+      font-family: var(--font-display);
+      font-size: 17.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--ink);
+      margin: 22px 0 8px;
+      scroll-margin-top: 76px;
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--ink2);
+      font-size: 15px;
+    }
+    p strong { color: var(--ink); font-weight: 700; }
+
+    a {
+      color: var(--accent-dark);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+    a:hover { color: var(--accent); text-decoration-thickness: 2px; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 12.8px;
+      color: var(--accent-dark);
+      background: #F1F5F9;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    /* Hero */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+      gap: 28px;
+      padding-bottom: 26px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .deck {
+      font-size: 16.2px;
+      line-height: 1.66;
+      color: var(--ink2);
+      margin: 0;
+    }
+
+    .hero-metric {
+      border-left: 1px solid var(--hair);
+      padding-left: 22px;
+      align-self: end;
+    }
+    .hero-num {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 4.5vw, 58px);
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--accent-dark);
+      display: block;
+      margin-bottom: 8px;
+    }
+    .hero-metric-desc { font-size: 13px; line-height: 1.55; color: var(--mute); margin: 0; }
+
+    /* Grids & Hairline Columns */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 24px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 26px;
+      margin-top: 20px;
+    }
+    .hair-col {
+      border-top: 1px solid var(--hair);
+      padding-top: 14px;
+    }
+    .hair-col h3 { margin-top: 0; font-size: 16px; }
+    .hair-col p { font-size: 14.3px; }
+
+    /* Sub-tabs inside RSI Blueprint */
+    .subtab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--hair);
+      padding-bottom: 10px;
+      margin: 18px 0 22px;
+    }
+
+    .subtab-btn {
+      padding: 7px 12px;
+      border: 1px solid var(--hair);
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--ink2);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .subtab-btn:hover { background: var(--surface-alt); color: var(--ink); }
+    .subtab-btn.active {
+      background: var(--teal);
+      color: #FFFFFF;
+      border-color: var(--teal);
+    }
+
+    .subtab-panel { display: none; }
+    .subtab-panel.active { display: block; }
+    body.show-all .subtab-panel {
+      display: block;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px dashed var(--hair);
+    }
+
+    /* Interactive Stage Inspector inside RSI Subtab 1 */
+    .stage-inspector {
+      margin-top: 16px;
+      padding: 16px 18px;
+      background: var(--bg);
+      border: 1px solid var(--hair);
+      border-left: 4px solid var(--teal);
+      border-radius: 6px;
+    }
+    .stage-inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .stage-inspector-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .stage-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      border: 1px solid #99F6E4;
+      font-weight: 600;
+    }
+
+    /* Stage Contract Cards (RSI Subtab 2) */
+    .stage-card {
+      border: 1px solid var(--hair-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      background: var(--surface);
+    }
+    .stage-card.immutable { border-left-color: var(--teal); background: #FAFFFE; }
+    .stage-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stage-card-header h3 { margin: 0; font-size: 16.5px; }
+    .zone-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .zone-tag.mut { background: var(--accent-soft); color: var(--accent-dark); }
+    .zone-tag.imm { background: var(--teal-soft); color: var(--teal-dark); }
+
+    .io-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 10px 0 12px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: 5px;
+      font-size: 13.5px;
+    }
+    .io-label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--mute);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .gotcha-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: var(--amber-soft);
+      border-left: 3px solid var(--amber);
+      border-radius: 4px;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    /* Code blocks + Copy button */
+    .code-wrap {
+      position: relative;
+      margin: 14px 0 20px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #1E293B;
+    }
+    .code-bar {
+      background: #1E293B;
+      color: #CBD5E1;
+      padding: 8px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .copy-btn {
+      padding: 3px 10px;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      background: #0F172A;
+      color: #E2E8F0;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #334155; }
+    pre.code-block {
+      margin: 0;
+      padding: 14px 16px;
+      background: var(--code-bg);
+      color: var(--code-ink);
+      font-family: var(--font-mono);
+      font-size: 12.6px;
+      line-height: 1.58;
+      overflow-x: auto;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 18px 0 10px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.8px;
+      line-height: 1.55;
+      color: var(--ink2);
+    }
+    thead th {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      color: var(--ink);
+      padding: 10px 12px 10px 0;
+      border-bottom: 2px solid var(--ink);
+      vertical-align: bottom;
+    }
+    tbody td {
+      padding: 11px 12px 11px 0;
+      border-bottom: 1px solid var(--hair-soft);
+      vertical-align: top;
+    }
+    tbody td:first-child { font-weight: 700; color: var(--ink); min-width: 145px; }
+
+    /* Figures & SVGs */
+    figure { margin: 22px 0 12px; padding: 0; }
+    .fig-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.34;
+      color: var(--ink);
+      margin: 0 0 12px;
+    }
+    figcaption {
+      font-size: 12.8px;
+      line-height: 1.5;
+      color: var(--mute);
+      margin-top: 8px;
+      border-top: 1px solid var(--hair-soft);
+      padding-top: 7px;
+    }
+    svg { display: block; width: 100%; height: auto; }
+    .chart-group .hover-item { transition: opacity 0.15s ease; }
+    .chart-group:hover .hover-item:not(:hover) { opacity: 0.45; }
+    .svg-clickable { cursor: pointer; }
+
+    /* Lists & Equation */
+    ul.clean-list, ol.clean-list {
+      margin: 8px 0 14px;
+      padding-left: 20px;
+      color: var(--ink2);
+    }
+    ul.clean-list li, ol.clean-list li {
+      margin-bottom: 8px;
+      font-size: 14.5px;
+      line-height: 1.62;
+    }
+    .equation-line {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--ink);
+      padding: 10px 14px;
+      background: var(--bg);
+      border-left: 3px solid var(--accent);
+      margin: 12px 0 16px;
+      border-radius: 4px;
+    }
+
+    /* Filter pills (KOL & Sources) */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 14px 0 20px;
+    }
+    .filter-pill {
+      padding: 5px 11px;
+      border: 1px solid var(--hair);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink2);
+      font-size: 12.8px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .filter-pill:hover { background: var(--surface-alt); }
+    .filter-pill.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .kol-cluster {
+      margin-top: 22px;
+      border-top: 2px solid var(--ink);
+      padding-top: 14px;
+    }
+    .kol-cluster.hidden, .media-group.hidden { display: none; }
+    .kol-cluster-head { font-size: 17.5px; margin: 0 0 12px; }
+    .kol-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 28px;
+    }
+    .kol-entry { border-top: 1px solid var(--hair-soft); padding-top: 10px; }
+    .kol-name { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+    .kol-meta { font-family: var(--font-mono); font-size: 11.8px; color: var(--teal-dark); margin-bottom: 6px; }
+    .kol-entry p { font-size: 14px; margin: 0; }
+
+    blockquote.pull-quote {
+      margin: 28px 0 6px;
+      padding: 14px 0 14px 20px;
+      border-left: 3px solid var(--accent);
+      font-family: var(--font-display);
+      font-size: 18.5px;
+      font-weight: 500;
+      line-height: 1.48;
+      color: var(--ink);
+    }
+    blockquote.pull-quote footer {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--mute);
+      margin-top: 6px;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 32px;
+      margin-top: 12px;
+    }
+    .media-group { border-top: 1px solid var(--hair); padding-top: 12px; }
+    .media-group h3 { margin: 0 0 10px; font-size: 16px; }
+    .media-list { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.6; color: var(--mute); }
+    .media-list li { margin-bottom: 6px; }
+
+    
+    .kol-thesis {
+      font-size: 13.8px;
+      color: var(--ink);
+      font-weight: 600;
+      margin: 0 0 6px;
+      line-height: 1.5;
+    }
+    .kol-mech {
+      font-size: 13.8px;
+      color: var(--ink2);
+      margin: 0 0 8px;
+      line-height: 1.62;
+    }
+    .kol-takeaway {
+      font-size: 13px;
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      border-left: 3px solid var(--teal);
+      padding: 6px 10px;
+      border-radius: 3px;
+      margin: 0;
+      line-height: 1.55;
+    }
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr);
+      gap: 16px;
+      padding: 12px 0;
+      border-top: 1px solid var(--hair-soft);
+      align-items: baseline;
+    }
+    .timeline-date {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      white-space: nowrap;
+    }
+    .timeline-body { font-size: 14.2px; color: var(--ink2); margin: 0; }
+    .timeline-body strong { color: var(--ink); }
+
+    /* Responsive */
+    @media screen and (max-width: 960px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: var(--topbar-h);
+        z-index: 35;
+        box-shadow: 4px 0 20px rgba(15, 23, 42, 0.14);
+      }
+      .hero-grid, .grid-3, .grid-2, .io-grid, .kol-grid, .media-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero-metric {
+        border-left: none;
+        border-top: 1px solid var(--hair);
+        padding-left: 0;
+        padding-top: 14px;
+      }
+    }
+
+    @media print {
+      .topbar, .sidebar, .subtab-bar, .filter-bar, .copy-btn { display: none !important; }
+      .tab-panel, .subtab-panel { display: block !important; }
+      .content { padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Navigation Bar -->
+  <header class="topbar">
+    <button type="button" id="sidebarToggleBtn" class="sidebar-toggle" aria-label="切換左側索引目錄">☰ 索引</button>
+    <nav class="primary-tabs" id="primaryTabs" role="tablist" aria-label="報告章節分頁">
+      <button type="button" class="tab-btn" data-tab="overview" role="tab">總覽與核查</button>
+      <button type="button" class="tab-btn active" data-tab="pstack" role="tab">pstack 拆解<span class="tab-badge">詳解</span></button>
+      <button type="button" class="tab-btn" data-tab="workflows" role="tab">工作流與 HarnessTax</button>
+      <button type="button" class="tab-btn" data-tab="rsi" role="tab">有界 Harness-RSI 藍圖<span class="tab-badge">詳解</span></button>
+      <button type="button" class="tab-btn" data-tab="radar" role="tab">H2 2026 技術雷達</button>
+      <button type="button" class="tab-btn" data-tab="kol" role="tab">KOL 跨平台雷達<span class="tab-badge">詳解</span></button>
+      <button type="button" class="tab-btn" data-tab="sources" role="tab">全媒體來源庫</button>
+    </nav>
+    <button type="button" id="viewAllToggle" class="mode-toggle" title="切換分頁閱讀或全篇展開列印">展開全文</button>
+  </header>
+
+  <div class="shell">
+    <!-- Left Sidebar Index -->
+    <aside class="sidebar" id="sidebar" aria-label="文件索引目錄">
+      <div class="index-search-wrap">
+        <input type="text" id="indexSearch" class="index-search" placeholder="檢索章節、技術或 KOL...">
+        <button type="button" id="searchClear" class="search-clear" aria-label="清除搜尋">✕</button>
+      </div>
+      <div class="index-title">
+        <span>DOCUMENT INDEX</span>
+        <span id="indexCount">7 大章節</span>
+      </div>
+      <div id="indexTree"></div>
+      <div id="indexEmpty" class="index-empty">找不到符合的章節或關鍵字。</div>
+    </aside>
+
+    <!-- Main Interactive Content -->
+    <main class="content" id="mainContent">
+
+      <!-- TAB 1: Overview & Temporal Audit -->
+      <section class="tab-panel" id="tab-overview" data-tab-panel="overview">
+        <div class="hero-grid">
+          <div>
+            <h1 id="sec-overview">從 pstack 到有界 RSI：2026 自主開發與代理工程深水區</h1>
+            <p class="deck">截至 2026 年 12 月 20 日的時效核查版：前線工程團隊已淘汰手動 Bash 迴圈與破壞快取的逐輪遮罩，戰場收斂至四大核心——<strong><code>pstack</code> 倒金字塔確定性驗證</strong>、<strong>有界 Harness 級 RSI（含完整七階段隔離藍圖與 Datadog BitsEvolve）</strong>、<strong>前綴保留壓縮與新型代理堆疊</strong>，以及 <strong>2026 下半年 14 位 KOL 的四大路線論戰</strong>。</p>
+          </div>
+          <div class="hero-metric">
+            <span class="hero-num">0.5%</span>
+            <p class="hero-metric-desc">SpaceXSI Grok Bot 團隊導入 <code>pstack</code> 與 <code>Dune</code> 強制架構規則後，在單月合併 11,000 筆 PR 下的回滾率（<a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener noreferrer">Lauren Tan, AI Engineer Keynote</a>）。</p>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="hair-col">
+            <h3 id="ov-audit">顯性閉環與 2025 技術時效汰換</h3>
+            <p>手動 Ralph Bash 腳本已於 2026 年中由原生 <code>/goal</code> 與 <code>/loop</code> 吸收（團隊多於 10 月刪除舊腳本）；2025 逐輪 Observation Masking 因讓 Prompt Cache 命中率從 99% 暴跌至 27%，已由 11 月的批次遮罩、<code>ObsDrop</code> 與原生 Compaction API 取代。</p>
+          </div>
+          <div class="hair-col">
+            <h3 id="ov-rsi">Harness 成為新的可訓練參數</h3>
+            <p>2026 年可落地的 RSI 全屬「有界外迴圈」：從 RSIHub、MOSS、SkillOpt、Recuris 到 Datadog BitsEvolve（WASM 熱置換讓 Unicron 吞吐 +270%），系統在凍結評測器與探針保護下改寫外圍程式碼與技能。</p>
+          </div>
+          <div class="hair-col">
+            <h3 id="ov-kol">反繁複與品味瓶頸成 H2 共識</h3>
+            <p><code>HarnessTax</code> 實證繁複編排多付 2.1–5.1 倍稅金；過去半年 Armin Ronacher、Steve Yegge、Dex Horthy 與 Mark Chen 的論戰高度收斂：實作趨近免費，真正瓶頸是<strong>系統邊界、驗證與品味</strong>。</p>
+          </div>
+        </div>
+
+        <h2 id="ov-timeline" style="margin-top: 34px;">2025 起源項目時效總核查（截至 2026/12）</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>技術 / 概念</th>
+                <th>原始年份與狀態</th>
+                <th>2026 年底最新演進與替代方案</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Ralph Wiggum Loop</td>
+                <td>2025/07 手動 Bash 腳本（<strong>已淘汰</strong>）</td>
+                <td>Claude Code（5/11 GA）、Codex（4/30）、Cursor / Grok Build（8/19）已內建 <code>/goal</code> 與 <code>/loop</code>；Geoffrey Huntley 將 Loom 改名為 <a href="https://github.com/ghuntley/loom?ref=ghuntley.com" target="_blank" rel="noopener noreferrer">ghuntley/overalls</a>（11/12 釋出）。</td>
+              </tr>
+              <tr>
+                <td>逐輪 Observation Masking</td>
+                <td>2025/12 JetBrains（<strong>快取反效果，已升級</strong>）</td>
+                <td>逐輪重寫歷史讓 Prompt Cache 從 99% 跌至 27%；已由 11 月批次遮罩 + <code>ObsDrop</code>（95–98% 前綴重用、2.45×–5.37× 吞吐）與 OpenAI/Anthropic 原生 Compaction API 取代。</td>
+              </tr>
+              <tr>
+                <td>GEPA / RLM / ACE / OWASP 2026</td>
+                <td>2025 論文發表（<strong>2026 現役標準</strong>）</td>
+                <td>GEPA（ICLR '26 Oral）已成 RSIHub 預設基準算子；RLM（NeurIPS '26）與 ACE（ICLR '26）為長程脈絡主力；OWASP Agentic Top 10 2026 為現行安全標準。</td>
+              </tr>
+              <tr>
+                <td>OpenAI Evals API / HumanLayer 託管</td>
+                <td>2025–2026 上半年（<strong>11 月退場/併購</strong>）</td>
+                <td>OpenAI 於 11/30 關閉 Evals API/Dashboard 與 <code>/v1/prompts</code>，導向開源 <strong>Promptfoo</strong>；HumanLayer 於 11/04 併入 <strong>Factory</strong>（Droid v1.32.0）。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+            <!-- TAB 2: pstack Deep Dive (Expanded 4 Sub-Tabs) -->
+      <section class="tab-panel active" id="tab-pstack" data-tab-panel="pstack">
+        <h2 id="sec-pstack">pstack 深度技術拆解：60 技能架構、22 套 Playbook 與確定性防線</h2>
+        <p>由前 Meta/Netflix 工程師、React 核心團隊成員（React Compiler 維護者）Lauren Tan（<code>@poteto</code>，現於 SpaceXSI 擔任 Principal Engineer 帶領 Grok Bot 團隊）開源維護的 <a href="https://github.com/cursor/plugins/blob/main/pstack/README.md" target="_blank" rel="noopener noreferrer">cursor/plugins/pstack</a>（v0.15.51，MIT，主庫 23.3k★）與跨宿主純 <code>SKILL.md</code> 鏡像 <a href="https://github.com/backnotprop/pstack" target="_blank" rel="noopener noreferrer">backnotprop/pstack</a>（6.8k★），核心命題極度務實：<strong>「無懼的平行化（Fearless Parallelism）」與「多模型互審」</strong>——只有當你信任單一代理在硬性環境約束下能產出可驗證程式碼，才能同時開出多條代理線而不被 Slop 淹沒。</p>
+
+        <div class="subtab-bar" data-subtab-group="pstack" role="tablist" aria-label="pstack 技術拆解子分頁">
+          <button type="button" class="subtab-btn active" data-subtab="ps-arch">1. 倒金字塔與 Dune 確定性實戰</button>
+          <button type="button" class="subtab-btn" data-subtab="ps-playbooks">2. 60 技能依賴圖、22 套 Playbook 與模型路由</button>
+          <button type="button" class="subtab-btn" data-subtab="ps-contracts">3. 六大核心技能底層工程契約</button>
+          <button type="button" class="subtab-btn" data-subtab="ps-rollout">4. 跨宿主安裝、Brownfield 導入與真實代價</button>
+        </div>
+
+        <!-- SUB-TAB 2.1 -->
+        <div class="subtab-panel active" data-subtab-panel="ps-arch" data-subtab-group="pstack">
+          <p id="pstack-dune">在 2026 年 11 月 11 日 AI Engineer Code Summit 演講《<a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener noreferrer">All Code Is Slop (Except Mine)</a>》與 <a href="https://poteto.fyi/en/interviews/" target="_blank" rel="noopener noreferrer">12 月訪談整理</a>中，Lauren Tan 拆解了 Grok Bot 團隊單月合併 <strong>11,000 筆 PR（回滾率維持 ~0.5%）</strong> 的底層真相：這 11,000 筆 PR <strong>並非 11,000 個新功能（新功能佔比低於 20%）</strong>，絕大多數是架構收斂、工具補強、驗證與去 Slop 維護。</p>
+
+          <div class="grid-2" style="margin-top:14px;">
+            <div class="hair-col">
+              <h3>為何 Dune 全面禁用 <code>useEffect</code> 與 99% 註解？</h3>
+              <ul class="clean-list">
+                <li><strong>反微妙原則（Anti-Nuance）：</strong>「任何需要靠微妙直覺才能寫對的 API，在代理手上都必然產出 Slop。」因為代理只看當前檔案並模仿最近的反模式，因此內部框架 <code>Dune</code> 直接在語法與 CI 層封殺 <code>useEffect</code> 與 main/renderer 跨層 import。</li>
+                <li><strong>為何砍掉 99% 程式碼註解：</strong>實測發現代理會寫註解來「合理化」快速 timer hack，而下一個代理會連同註解把 hack 整段抄走，導致 Slop 複利擴散。改法是將註解全部改寫為<strong>會在錯誤訊息中直接指明根因修法的 Lint 規則</strong>。</li>
+              </ul>
+            </div>
+            <div class="hair-col">
+              <h3>審查證據而非 Diff，以及 pstack 的自我退場預言</h3>
+              <ul class="clean-list">
+                <li><strong>證據導向審查（Review the Evidence）：</strong>Full autopilot 會為每筆 PR 派出一群獨立驗證代理，透過 CDP 像真人操作 App、跑 fuzzing 找退步並自動修到能合併；人類審查收縮為看<strong>錄影、截圖、狀態圖、形式檢查與早晨檢視 commit 歷史</strong>。</li>
+                <li><strong>最愛技能僅有一句話：</strong>Lauren 坦言 <code>pstack</code> 終將縮小甚至消失，因為瓶頸已從寫碼移向<strong>意圖釐清（Intent）</strong>——她個人最常用的反而是要求代理先用自己的話重述需求的一句話技能 <code>/in-your-own-words</code>。</li>
+              </ul>
+            </div>
+          </div>
+
+          <figure id="pstack-pyramid">
+            <div class="fig-title">pstack 倒金字塔精力分配：80% 工程力氣應投入上層確定性結構，錯誤一旦重複即沿階梯升級</div>
+            <svg viewBox="0 0 700 365" width="100%" role="img" aria-label="pstack 四層倒金字塔精力分配與核心技能映射圖">
+              <g class="chart-group">
+                <g class="hover-item">
+                  <title>第 1 層（投入最多）：程式碼架構、嚴格型別與不變條件，讓最簡單的寫法剛好是對的</title>
+                  <polygon points="30,18 670,18 610,92 90,92" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+                  <text x="350" y="47" text-anchor="middle" font-family="Space Grotesk, Noto Sans TC, sans-serif" font-size="15.5" font-weight="700" fill="#1E3A8A">第 1 層｜程式碼與架構邊界（投入最多）</text>
+                  <text x="350" y="71" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#334155">單一狀態擁有者 · 隱藏內部實作 · 刪除死碼 · 技能：/architect · /arena · /swarm · /figure-it-out</text>
+                </g>
+                <g class="hover-item">
+                  <title>第 2 層：靜態分析、棘輪 Lint、行為測試與 TLA+/Lean 4 形式驗證</title>
+                  <polygon points="90,104 610,104 550,178 150,178" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6"/>
+                  <text x="350" y="133" text-anchor="middle" font-family="Space Grotesk, Noto Sans TC, sans-serif" font-size="15.5" font-weight="700" fill="#115E59">第 2 層｜靜態分析、測試與形式驗證</text>
+                  <text x="350" y="157" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#334155">指明改法的棘輪 Lint · 獨立驗證代理 · 技能：/correct · /blast-radius · /interrogate · /create-formal-verification-skill</text>
+                </g>
+                <g class="hover-item">
+                  <title>第 3 層：精簡文字規則與可執行驗證技能，並用 /no-prose 消融無用條文</title>
+                  <polygon points="150,190 550,190 490,264 210,264" fill="#F8FAFC" stroke="#475569" stroke-width="1.5"/>
+                  <text x="350" y="219" text-anchor="middle" font-family="Space Grotesk, Noto Sans TC, sans-serif" font-size="15" font-weight="700" fill="#0F172A">第 3 層｜精簡文字規則與驗證技能</text>
+                  <text x="350" y="243" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#475569">/create-verification-skill · /no-prose（盲測刪廢話）· /unslop · /in-your-own-words</text>
+                </g>
+                <g class="hover-item">
+                  <title>第 4 層（投入最少）：人工審查與抽樣決策，用 /how /why /sharpen 壓縮認知負擔</title>
+                  <polygon points="210,276 490,276 435,346 265,346" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="5,3"/>
+                  <text x="350" y="305" text-anchor="middle" font-family="Space Grotesk, Noto Sans TC, sans-serif" font-size="14.5" font-weight="700" fill="#0F172A">第 4 層｜人工審查（最少）</text>
+                  <text x="350" y="328" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="13" fill="#475569">/how · /why · /sharpen · 證據審查與抽樣稽核</text>
+                </g>
+              </g>
+            </svg>
+            <figcaption>整理自 Lauren Tan 公開演講（AI Engineer, 2026/11）與 <code>cursor/plugins/pstack</code>（v0.15.51）技能原始定義。</figcaption>
+          </figure>
+        </div>
+
+        <!-- SUB-TAB 2.2 -->
+        <div class="subtab-panel" data-subtab-panel="ps-playbooks" data-subtab-group="pstack">
+          <h3 id="pstack-playbooks" style="margin-top:0;">多模型角色路由（<code>/setup-pstack</code>）與 22 套內建 Playbook 分派</h3>
+          <p><code>pstack</code> 目錄下包含 <strong>60 個技能資料夾</strong>、2 個子代理定義（含 <code>poteto-agent</code>）與自動化範例。其總入口 <code>/poteto-mode</code> 本身不強制寫死單一流程，而是根據任務語意自動路由至 <strong>7 大類共 22 套 Playbook</strong>（且刻意不設獨立 Planning 技能，因為作者認為「最好的規格是程式碼」，僅在跨階段或 stacked PR 時啟動 <code>multi-phase plan</code>）。</p>
+
+          <div class="stage-card" style="margin-top:14px;">
+            <div class="stage-card-header">
+              <h3>預設多模型路由與升級機制（寫入 <code>~/.claude/rules/pstack-models.md</code>）</h3>
+              <span class="zone-tag mut">/setup-pstack</span>
+            </div>
+            <ul class="clean-list" style="margin-bottom:4px;">
+              <li><strong>主力寫碼 / 判斷角色：</strong>預設綁定 <strong>Opus 5.5（<code>xhigh</code> 推理強度）</strong>，明文規定任何角色不得超過 <code>xhigh</code>。</li>
+              <li><strong>失敗升級機制：</strong>在審查小組以外，<strong>Fable 5.2</strong> 僅在你明確指名、或 Opus 5.5 在同一任務連續失敗兩次後才自動接手。</li>
+              <li><strong>跨供應商審查小組（Review Panel）：</strong>預設由 <strong>Fable 5.2 + Opus 5.5 + Gemini 4 Neon</strong> 三方互相挑錯（可於 <code>/setup-pstack</code> 縮減名單或設 <code>auto / inherit-parent</code> 降成本）。</li>
+              <li><strong>單輪 vs. 持續模式：</strong>按 <code>Enter</code> 僅附加於單次訊息；按 <code>Option+Enter</code>（Mac）/ <code>Alt+Enter</code>（Win）會提升為持久 <strong>Custom Mode</strong>，全程留在脈絡中直到退出。</li>
+            </ul>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Playbook 類別</th>
+                  <th>內建流程名稱（共 22 套）</th>
+                  <th>觸發指令範例與核心工程目的</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>調查與取證 (3)</td>
+                  <td><code>investigation</code> · <code>runtime forensics</code> · <code>trace forensics</code></td>
+                  <td>嚴格唯讀調查，從執行期狀態或效能 Profile 定位根因，禁止邊查邊亂改。</td>
+                </tr>
+                <tr>
+                  <td>修正與優化 (3)</td>
+                  <td><code>bug fix</code> · <code>perf</code> · <code>hillclimb</code></td>
+                  <td>強制先重現再修根因；對照基準改善效能；或針對單一量化指標反覆實驗爬山。</td>
+                </tr>
+                <tr>
+                  <td>開發與重構 (4)</td>
+                  <td><code>feature</code> · <code>refactoring</code> · <code>prototype</code> · <code>visual parity</code></td>
+                  <td>新功能、行為不變重構、拋棄式原型驗證，以及像素級 UI 視覺比對。</td>
+                </tr>
+                <tr>
+                  <td>技能與評測 (2)</td>
+                  <td><code>authoring a skill</code> · <code>eval</code></td>
+                  <td><code>write a skill for &lt;workflow&gt;</code> 產出新技能；<code>run the eval playbook</code> 以盲測評估技能修改是否真有效。</td>
+                </tr>
+                <tr>
+                  <td>交付與併入 (3)</td>
+                  <td><code>babysit</code> · <code>shipping</code> · <code>opening a pr</code></td>
+                  <td><code>babysit this pr</code> 推到 merge-ready 即停；<code>land the stack</code> 驗證後依序合併整疊 PR。</td>
+                </tr>
+                <tr>
+                  <td>長程自主 (3)</td>
+                  <td><code>autonomous run</code> · <code>autopilot-full</code> · <code>autopilot-stack</code></td>
+                  <td>搭配原生 <code>/loop</code> 整晚自動推進佇列；<code>autopilot, don't merge</code> 推進整疊但不自動合併。</td>
+                </tr>
+                <tr>
+                  <td>工作階段管理 (4)</td>
+                  <td><code>session pickup</code> · <code>pause safely</code> · <code>multi-phase plan</code> · <code>worktree cleanup</code></td>
+                  <td>無縫接手上一代理分支、安全存檔暫停、多階段計畫（只寫計畫不實作）與磁碟 worktree 清理。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 style="margin-top:22px;">技能依賴圖（獨立可單裝 vs. 組合式連動技能）</h3>
+          <div class="grid-2" style="margin-top:8px;">
+            <div class="hair-col">
+              <h3>零依賴獨立技能（可直接單裝）</h3>
+              <p><code>unslop</code> · <code>how</code> · <code>why</code> · <code>tdd</code> · <code>typescript-best-practices</code> · <code>arena</code> · <code>swarm</code> · <code>interrogate</code> · <code>reflect</code> · <code>show-me-your-work</code> · <code>figure-it-out</code> · <code>automate-me</code> · <code>correct</code> · <code>benchmark-checklist</code> · <code>in-your-own-words</code> · <code>sharpen</code> · <code>reframe</code> · <code>statechart</code>。</p>
+            </div>
+            <div class="hair-col">
+              <h3>具依賴關係的組合技能（須成組安裝）</h3>
+              <ul class="clean-list">
+                <li><code>blast-radius</code> → 依賴 <code>arena</code>, <code>how</code>, <code>why</code>, <code>unslop</code></li>
+                <li><code>no-prose</code> → 依賴 <code>poteto-mode</code>, <code>principle-encode-lessons-in-structure</code></li>
+                <li><code>create-formal-verification-skill</code> → 依賴 <code>maintain-formal-verification-skill</code>, <code>statechart</code></li>
+                <li><code>architect</code> → 依賴 <code>arena</code>；<code>poteto-mode</code> → 依賴全部 <code>principle-*</code></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 2.3 -->
+        <div class="subtab-panel" data-subtab-panel="ps-contracts" data-subtab-group="pstack">
+          <h3 id="pstack-contracts" style="margin-top:0;">六大高槓桿技能的底層工程契約</h3>
+
+          <div class="stage-card">
+            <div class="stage-card-header">
+              <h3>1. <code>/poteto-mode</code> — 24 條原則索引與獨立驗證代理閉環</h3>
+              <span class="zone-tag mut">Core Orchestrator</span>
+            </div>
+            <p>進入任務時強制先讀 24 條原則索引，並將對應 Playbook 步驟<strong>原樣複製進 todo 清單</strong>（跳過任何步驟必須明寫 <code>skip: 原因</code>）。實作完成後，絕不由寫碼代理自評，而是派發<strong>未參與撰寫的獨立驗證代理</strong>實測，回傳嚴格三態 <code>PASS / PASS+NOTES / FAIL</code>。契約明文規定「綠燈 CI 不是 Verdict」；每次 rebase 後比對 <code>git patch-id</code>，只要 patch-id 變動即強制重測。</p>
+          </div>
+
+          <div class="stage-card immutable">
+            <div class="stage-card-header">
+              <h3>2. <code>/correct</code> — 錯誤轉確定性檢查 5 步管線</h3>
+              <span class="zone-tag imm">Layer 1–2 Escalation</span>
+            </div>
+            <p>(1) 掃描近期 commit、revert 與 PR 留言，挖掘重複出現 <strong>≥2 次</strong>的錯誤類別 → (2) 依倒金字塔由高層往低層修補（架構 → 型別 → 棘輪 Lint → 文字規則） → (3) <strong>必須拿歷史真實 bug 重現並證明新檢查能攔下</strong>（沒攔到不准合併） → (4) 在規則檔維護「規則 ↔ 強制工具」對照表 → (5) 結構上已不可能再犯的舊文字規則直接刪除。</p>
+          </div>
+
+          <div class="stage-card">
+            <div class="stage-card-header">
+              <h3>3. <code>/no-prose</code> — 盲測消融刪除無用規則（抗 Skills Hell）</h3>
+              <span class="zone-tag mut">Ablation Audit</span>
+            </div>
+            <p>由上而下稽核現有的文件、規則檔與技能：把候選文字規則抽離後跑<strong>盲測消融（Blinded Ablation）</strong>——若模型在沒有這段文字的情況下行為完全相同、或該限制已由型別/Lint 強制執行，直接刪除該段廢話，避免脈絡膨脹與指令衝突。</p>
+          </div>
+
+          <div class="stage-card">
+            <div class="stage-card-header">
+              <h3>4. <code>/arena</code> &amp; <code>/interrogate</code> — 隔離競爭嫁接與可重現對抗審查</h3>
+              <span class="zone-tag mut">Multi-Model Adversarial</span>
+            </div>
+            <p><code>/arena</code> 在多個隔離 <code>git worktree</code> 同時跑出數個候選實作，交由<strong>跨供應商裁判</strong>逐項評分，並可將 A 方案的邊界處理嫁接到 B 方案的清晰結構上；<code>/interrogate</code> 則執行對抗式審查，明文規定<strong>僅保留「實際跑出指令重現」的 finding</strong>，全面封殺純口頭猜測的假警報。</p>
+          </div>
+
+          <div class="stage-card immutable">
+            <div class="stage-card-header">
+              <h3>5. <code>/blast-radius</code> — 5 級證據階梯抓出 3-hop 隱性依賴</h3>
+              <span class="zone-tag imm">Impact Analysis</span>
+            </div>
+            <p>傳統代理改碼只跑單層 <code>grep</code>，極易遺漏事件匯流排、動態反射與銷毀時序相依。<code>/blast-radius</code> 強制沿 5 級證據階梯（靜態引用 → 型別傳播 → 執行期呼叫鏈 → 狀態生命週期 → 跨模組契約）追蹤至 3-hop 依賴，並強制連動 <code>how</code>/<code>why</code>/<code>arena</code> 驗證影響面。</p>
+          </div>
+
+          <div class="stage-card immutable">
+            <div class="stage-card-header">
+              <h3>6. <code>/create-verification-skill</code> &amp; 形式驗證技能</h3>
+              <span class="zone-tag imm">App-Specific Verifier</span>
+            </div>
+            <p>先對儲存庫執行 5 維訪談（<strong>Surface / Run / Drive / Observe / Isolate</strong>）產出專案專屬 <code>verify-&lt;app&gt;</code>，沒實際跑通前不准交付；對分散式競態、重試與租約核心則以 <code>/create-formal-verification-skill</code> 導入 <strong>TLA+ / Lean 4</strong>，搭配 <code>/statechart</code> 輸出狀態轉移圖與反例重現腳本。</p>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 2.4 -->
+        <div class="subtab-panel" data-subtab-panel="ps-rollout" data-subtab-group="pstack">
+          <h3 id="pstack-rollout" style="margin-top:0;">跨宿主安裝矩陣與 Brownfield 四步導入順序</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>宿主工具</th>
+                  <th>安裝指令</th>
+                  <th>呼叫方式與跨平台注意事項</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Cursor / Grok Build</td>
+                  <td><code>/add-plugin pstack</code></td>
+                  <td>呼叫 <code>/poteto-mode</code>；原生支援 Custom Modes、Bugbot 與 Automations。</td>
+                </tr>
+                <tr>
+                  <td>Claude Code</td>
+                  <td><code>/plugin marketplace add cursor/plugins</code><br><code>/plugin install pstack@cursor-plugins</code></td>
+                  <td>指令帶前綴 <code>/pstack:poteto-mode</code>；第三方市集預設關閉自動更新，須手動開啟或跑 <code>claude plugin update</code>。Cursor 專屬步驟會自動略過並附說明。</td>
+                </tr>
+                <tr>
+                  <td>Codex / Pi / OpenCode</td>
+                  <td><code>npx skills add backnotprop/pstack</code></td>
+                  <td>透過獨立鏡像挑選安裝；鏡像補上 <code>agents/openai.yaml</code> 修正 Codex 忽略 <code>disable-model-invocation: true</code> 的行為。</td>
+                </tr>
+                <tr>
+                  <td>Antigravity</td>
+                  <td><code>agy plugin install https://github.com/backnotprop/pstack</code></td>
+                  <td>指令為 <code>/pstack:&lt;name&gt;</code>；內建 adapter 自動映射 Cursor 工具名稱與模型路徑。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid-2" style="margin-top:18px;">
+            <div class="hair-col">
+              <h3>Brownfield 遺留專案導入四步驟</h3>
+              <ol class="clean-list">
+                <li><strong>角色模型綁定：</strong>執行 <code>/setup-pstack</code> 寫入規則後，<strong>務必開啟新對話</strong>生效；官方改預設模型時須重跑 <code>/setup-pstack</code> 才會同步更新。</li>
+                <li><strong>唯讀建圖優先：</strong>先跑 <code>/how</code>、<code>/why</code> 並禁止改碼，避免代理在錯誤心智模型上盲寫。</li>
+                <li><strong>先建驗證再放循環：</strong>還沒跑通 <code>verify-&lt;app&gt;</code> 前絕不開 <code>/loop</code> 或 <code>autopilot</code>，否則只會加速量產 Slop。</li>
+                <li><strong>棘輪式 Lint（Ratchet）：</strong>只攔截新提交的違規，不一次阻擋舊程式碼庫的無關 PR；技能修改須獨立開 PR 並跑 <code>eval</code> 盲測。</li>
+              </ol>
+            </div>
+            <div class="hair-col">
+              <h3>必須面對的四大實戰代價與陷阱</h3>
+              <div class="gotcha-box" style="margin-top:0;">
+                <ul class="clean-list" style="margin:0;">
+                  <li><strong>2× 扇出成本稅：</strong>多代理審查與子代理扇出使成本/耗時約為單代理 2 倍（曾有 <code>/no-prose</code> 實測衍生 79 個子代理、10 分鐘消耗 ~$17）。</li>
+                  <li><strong>Worktree 暖快取假綠燈：</strong><a href="https://github.com/cursor/plugins/issues/1259" target="_blank" rel="noopener noreferrer">cursor/plugins#1259</a> 揭露 worktree 共用本機 pnpm 暖快取會導致本機通過、冷 CI 爆掉，改動依賴須強制空 store 冷安裝。</li>
+                  <li><strong>非 pstack 內建混淆：</strong><code>/deslop</code>、<code>control-cli</code> 屬於 <code>cursor-team-kit</code>；<code>/loop</code> 與 <code>/create-skill</code> 為 Cursor 內建，切勿誤認。</li>
+                  <li><strong>外層不救爛內圈：</strong>Lauren 本人警告——若單次寫碼內圈本身就在產出 Slop，套上自動化只會用更多 Token 更快產出更多 Slop。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Workflows & HarnessTax -->
+      <section class="tab-panel" id="tab-workflows" data-tab-panel="workflows">
+        <h2 id="sec-workflows">2026 年底代理工作流光譜、Terminal-Bench 4.1 與 HarnessTax 實證</h2>
+        <p>UC Berkeley 與 Arena 團隊 12 月發表的 <a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener noreferrer">HarnessTax（arXiv:2612.05657）</a> 實證：<strong>複雜 Harness 幾乎不提升任務成功率，卻讓成本膨脹 2.1 至 5.1 倍</strong>。在 11 月 19 日的 <a href="https://www.morphllm.com/ai-coding-agent" target="_blank" rel="noopener noreferrer">Terminal-Bench 4.1</a> 實測中，GitHub Copilot + Fusion 以 <strong>71.2%</strong>（$2.0k）領先，Claude Code + Opus 5.5 max 達 <strong>65.8%</strong>（$4.7k），Antigravity CLI + Gemini 4 Carbon 達 <strong>64.5%</strong>（$1.4k），Codex + GPT-6.2 Sol 則以 <strong>61.5% 與僅 $0.3k</strong> 奪下最低成本性價比。</p>
+
+        <h3 id="wf-table">主流工作流與 H2 2026 新世代代理堆疊對照</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>工作流 / 代理堆疊</th>
+                <th>作者、儲存庫與 2026/12 狀態</th>
+                <th>底層工程機制</th>
+                <th>最適場景與關鍵限制</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>原生 <code>/goal</code> &amp; <code>/loop</code><br>（取代 Ralph Loop）</td>
+                <td>Claude Code / Codex / Grok Build（原 Cursor）；<a href="https://github.com/ghuntley/loom?ref=ghuntley.com" target="_blank" rel="noopener noreferrer">ghuntley/overalls</a>（11/12，1.7k★）</td>
+                <td>2025/07 手動 Bash 迴圈已過時，被內建為具狀態追蹤與背景子 VM 的原生目標迴圈；<code>overalls</code> 朝自託管 AI-first 開發平台演進。</td>
+                <td>暴力解 Context Rot；仍須搭配確定性測試背壓與沙盒隔離，切勿直接對無測試專案開跑。</td>
+              </tr>
+              <tr>
+                <td>Pi 1.0 &amp; Oh My Pi</td>
+                <td>Mario Zechner / Armin Ronacher / can1357<br><a href="https://github.com/earendil-works/pi/blob/main/packages/durable/README.md" target="_blank" rel="noopener noreferrer">pi-durable</a> · <a href="https://github.com/can1357/oh-my-pi" target="_blank" rel="noopener noreferrer">oh-my-pi</a></td>
+                <td>核心僅 <strong>&lt;1K Token + 4 工具</strong>；2026/10 推出 <strong>Pi 1.0（Codemode MCP）</strong>與 <code>pi-durable</code>「Effect Sandwich」防崩潰斷點續跑；<code>omp</code> 補上 LSP 與除錯器。</td>
+                <td>極致低 Harness 稅與長程可恢復性；無內建權限彈窗，須依賴 OS/容器隔離。</td>
+              </tr>
+              <tr>
+                <td>OpenCode / Kilo Code / Factory / Amp</td>
+                <td><a href="https://github.com/anomalyco/opencode" target="_blank" rel="noopener noreferrer">opencode</a>（&gt;220k★）· <a href="https://agentic.ai/insider/2026-11-12" target="_blank" rel="noopener noreferrer">Kilo Code</a>（Anaconda 收購）· <a href="https://www.humanlayer.dev/blog/humanlayer-joins-factory" target="_blank" rel="noopener noreferrer">Factory Missions</a> · <a href="https://ampcode.com/chronicle" target="_blank" rel="noopener noreferrer">Amp Orbs</a></td>
+                <td>OpenCode 主導開源終端代理；Kilo Code 提供 MIT BYOK 500+ 模型；Factory 11/04 併入 HumanLayer 推 Droid v1.32.0；Amp 12/03 推出熱插拔模組化 <strong>Orbs</strong>。</td>
+                <td>2026 下半年最具動能的新世代實戰工具鏈；HumanLayer 託管服務已隨併購關閉。</td>
+              </tr>
+              <tr>
+                <td>Beads (<code>bd</code>) &amp; Open GSD</td>
+                <td><a href="https://github.com/gastownhall/beads" target="_blank" rel="noopener noreferrer">gastownhall/beads</a> · <a href="https://github.com/open-gsd/gsd-core" target="_blank" rel="noopener noreferrer">open-gsd/gsd-core</a></td>
+                <td>Beads 以 <strong>Dolt（版本化 SQL）</strong>做任務依賴圖與租約；Open GSD 每階段換全新 200k 子代理並靠磁碟檔交接，內建 4 層接線驗證。</td>
+                <td>適合長程多階段記憶與接線防漏；Yegge 本人亦提醒多數團隊無須導入 30 代理重型 Gas Town。</td>
+              </tr>
+              <tr>
+                <td>Compound / Superpowers / gstack</td>
+                <td><a href="https://github.com/everyinc/compound-engineering-plugin" target="_blank" rel="noopener noreferrer">compound-engineering</a> · <a href="https://github.com/obra/superpowers" target="_blank" rel="noopener noreferrer">obra/superpowers</a> · <a href="https://github.com/garrytan/gstack" target="_blank" rel="noopener noreferrer">garrytan/gstack</a></td>
+                <td>Compound 強調 80% 規劃與 YAML 知識沉澱；Superpowers 強制先寫失敗測試否則刪碼；gstack 內建瀏覽器 QA 與 <code>/careful</code> Hook。</td>
+                <td>適合按痛點挑單一習慣導入，切忌全套堆疊造成「Skills Hell」與脈絡衝突。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure id="wf-chart">
+          <div class="fig-title">複雜 Harness 與重型 MCP 正在吞噬預算：Pi 省下 53% 成本反勝成功率，內迴圈 CLI 便宜 17 倍</div>
+          <svg viewBox="0 0 700 375" width="100%" role="img" aria-label="HarnessTax 成本與成功率對比以及 CLI 與 MCP 實測成本對比圖">
+            <g class="chart-group">
+              <text x="24" y="28" font-family="Space Grotesk, Noto Sans TC, sans-serif" font-size="15" font-weight="700" fill="#0F172A">Terminal-Bench 4.0 單次成本與成功率 (arXiv:2612.05657)</text>
+              <line x1="24" y1="38" x2="676" y2="38" stroke="#CBD5E1" stroke-width="1"/>
+              <g class="hover-item">
+                <title>Claude Code (Claude Fable 5)：單次 $26.26，成功率 28.6%</title>
+                <text x="24" y="76" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="500" fill="#0F172A">Claude Code（重型多子代理）</text>
+                <rect x="24" y="86" width="460" height="28" fill="#1D4ED8"/>
+                <text x="494" y="105" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#1E3A8A">$26.26 / 次 · 成功率 28.6%</text>
+              </g>
+              <g class="hover-item">
+                <title>Pi Coding Agent (Claude Fable 5)：單次 $12.24，成功率 33.3%（省 53% 成本）</title>
+                <text x="24" y="144" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="500" fill="#0F172A">Pi Coding Agent（&lt;1K 提示 + 4 工具）</text>
+                <rect x="24" y="154" width="214.4" height="28" fill="#0F766E"/>
+                <text x="248" y="173" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#115E59">$12.24 / 次 · 成功率 33.3%（成本僅 0.47x）</text>
+              </g>
+
+              <text x="24" y="226" font-family="Space Grotesk, Noto Sans TC, sans-serif" font-size="15" font-weight="700" fill="#0F172A">10,000 次 GitHub 操作月成本與成功率 (Scalekit / TestMu AI 2026)</text>
+              <line x1="24" y1="236" x2="676" y2="236" stroke="#CBD5E1" stroke-width="1"/>
+              <g class="hover-item">
+                <title>MCP 伺服器（前置 Schema 注入）：$55.20/月，成功率 72% (18/25)</title>
+                <text x="24" y="268" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="500" fill="#0F172A">MCP（前置 32K–82K Schema）</text>
+                <rect x="24" y="278" width="460" height="26" fill="#1D4ED8"/>
+                <text x="494" y="296" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#1E3A8A">$55.20 / 月 · 成功率 72%</text>
+              </g>
+              <g class="hover-item">
+                <title>原生 CLI 指令（~200 Token）：$3.20/月，成功率 100% (25/25)</title>
+                <text x="24" y="330" font-family="Noto Sans TC, sans-serif" font-size="14" font-weight="500" fill="#0F172A">CLI-first（按需呼叫 ~200 Token）</text>
+                <rect x="24" y="340" width="26.7" height="26" fill="#0F766E"/>
+                <text x="62" y="358" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#115E59">$3.20 / 月 · 成功率 100%（便宜 17.2x）</text>
+              </g>
+            </g>
+          </svg>
+          <figcaption>來源：UC Berkeley / Arena <code>HarnessTax</code>（<a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener noreferrer">arXiv:2612.05657</a>, 2026/12；另在 SWE-bench Lite 上差距最高達 5.1x）與 Scalekit / TestMu AI（2026/09）。</figcaption>
+        </figure>
+      </section>
+
+      <!-- TAB 4: BOUNDED HARNESS-RSI COMPLETE ENGINEERING BLUEPRINT (MASSIVELY EXPANDED) -->
+      <section class="tab-panel" id="tab-rsi" data-tab-panel="rsi">
+        <h2 id="sec-rsi">有界 Harness-RSI 完整工程藍圖：從隔離拓撲、七階段契約到熔斷防線</h2>
+        <p>在 <a href="https://www.youtube.com/watch?v=3Q1mdn5ZGvM" target="_blank" rel="noopener noreferrer">a16z Show（2026/10）</a> 與 <a href="https://recursive-workshop.github.io/" target="_blank" rel="noopener noreferrer">ICLR 2026 RSI Workshop</a> 的定義中，<strong>真正的 RSI</strong> 滿足遞迴方程：系統修改自身的持久組件（Harness 原始碼、技能檔、記憶層或演化策略），並將改進後的版本直接投入下一輪演化；且評估必須同時計入<strong>「分子（能力提升）」與「分母（含失敗實驗與人類時間的總算力成本）」</strong>。對一般工程團隊，2026 年唯一可安全落地的形態是<strong>固定底層模型權重、把外圍系統當可訓練參數的「有界半閉環（Bounded Semi-Closed Loop）」</strong>。</p>
+        <div class="equation-line">A<sub>t+1</sub> = U(A<sub>t</sub>, &tau;<sub>t</sub>, f<sub>t</sub>) &nbsp;|&nbsp; 安全落地前提：Mutable Surface 與 Frozen Control Plane 實體隔離 + 評測器每輪自測</div>
+
+        <!-- Sub-tabs inside RSI Blueprint -->
+        <div class="subtab-bar" id="rsiSubtabs" data-subtab-group="rsi" role="tablist" aria-label="Harness-RSI 藍圖子分頁">
+          <button type="button" class="subtab-btn active" data-subtab="rsi-arch">1. 互動架構圖與實體隔離拓撲</button>
+          <button type="button" class="subtab-btn" data-subtab="rsi-stages">2. 七階段逐層工程契約 (Stage 1–7)</button>
+          <button type="button" class="subtab-btn" data-subtab="rsi-config">3. 治理設定與稽核 Schema 範本</button>
+          <button type="button" class="subtab-btn" data-subtab="rsi-failures">4. 五大失效模式與熔斷矩陣</button>
+          <button type="button" class="subtab-btn" data-subtab="rsi-matrix">5. 六大開源/生產系統橫評</button>
+        </div>
+
+        <!-- SUB-TAB 4.1: Interactive Architecture & Physical Isolation Topology -->
+        <div class="subtab-panel active" data-subtab-panel="rsi-arch" data-subtab-group="rsi">
+          <figure id="rsi-arch">
+            <div class="fig-title">點擊圖中任一階段檢視即時契約：可變表面與凍結治理層採實體隔離，並透過單向閘門晉升</div>
+            <svg viewBox="0 0 700 390" width="100%" role="img" aria-label="有界 Harness-RSI 七階段閉環互動架構圖">
+              <defs>
+                <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D4ED8"/>
+                </marker>
+                <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+                </marker>
+              </defs>
+              <g class="chart-group">
+                <rect x="20" y="16" width="660" height="128" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.4" stroke-dasharray="6,4"/>
+                <text x="34" y="38" font-family="Space Grotesk, Noto Sans TC, sans-serif" font-size="13.5" font-weight="700" fill="#1E3A8A">可變表面與演算法層（Mutable Surface · 子行程隔離 · 僅可見 train 切分）</text>
+
+                <g class="hover-item svg-clickable" data-stage="1">
+                  <title>點擊檢視 Stage 1: Select 契約</title>
+                  <rect x="34" y="54" width="136" height="72" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+                  <text x="102" y="79" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600" fill="#1E3A8A">1. Select</text>
+                  <text x="102" y="100" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#334155">Pareto 選父代</text>
+                  <text x="102" y="116" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#475569">Worktree Fork</text>
+                </g>
+                <line x1="170" y1="90" x2="196" y2="90" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+                <g class="hover-item svg-clickable" data-stage="2">
+                  <title>點擊檢視 Stage 2: Rollout 契約</title>
+                  <rect x="200" y="54" width="136" height="72" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+                  <text x="268" y="79" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600" fill="#1E3A8A">2. Rollout</text>
+                  <text x="268" y="100" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#334155">斷網容器試跑</text>
+                  <text x="268" y="116" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#475569">錄製 (w,E,a,o)</text>
+                </g>
+                <line x1="336" y1="90" x2="362" y2="90" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+                <g class="hover-item svg-clickable" data-stage="3">
+                  <title>點擊檢視 Stage 3: Analyze 契約</title>
+                  <rect x="366" y="54" width="136" height="72" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+                  <text x="434" y="79" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600" fill="#1E3A8A">3. Analyze</text>
+                  <text x="434" y="100" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#334155">唯讀元件歸因</text>
+                  <text x="434" y="116" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#475569">讀拒絕緩衝區</text>
+                </g>
+                <line x1="502" y1="90" x2="528" y2="90" stroke="#1D4ED8" stroke-width="1.6" marker-end="url(#arr-b)"/>
+
+                <g class="hover-item svg-clickable" data-stage="4">
+                  <title>點擊檢視 Stage 4: Mutate 契約</title>
+                  <rect x="532" y="54" width="134" height="72" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="1.6"/>
+                  <text x="599" y="79" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600" fill="#1E3A8A">4. Mutate</text>
+                  <text x="599" y="100" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#334155">文字學習率限幅</text>
+                  <text x="599" y="116" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#475569">單一 Commit</text>
+                </g>
+
+                <line x1="599" y1="126" x2="599" y2="178" stroke="#0F766E" stroke-width="2" marker-end="url(#arr-t)"/>
+
+                <rect x="20" y="164" width="660" height="210" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.8"/>
+                <text x="118" y="186" font-family="Space Grotesk, Noto Sans TC, sans-serif" font-size="13.5" font-weight="700" fill="#115E59">凍結治理層（Framework-Owned · 不可變評測器 · 外部 Host-Daemon 監控）</text>
+
+                <g class="hover-item svg-clickable" data-stage="5">
+                  <title>點擊檢視 Stage 5: Guardrail 契約</title>
+                  <rect x="498" y="202" width="168" height="76" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6"/>
+                  <text x="582" y="227" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600" fill="#115E59">5. Guardrail</text>
+                  <text x="582" y="248" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#334155">Diff 白名單 + AST</text>
+                  <text x="582" y="265" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#475569">評測器自身單測</text>
+                </g>
+                <line x1="498" y1="240" x2="462" y2="240" stroke="#0F766E" stroke-width="1.6" marker-end="url(#arr-t)"/>
+
+                <g class="hover-item svg-clickable" data-stage="6">
+                  <title>點擊檢視 Stage 6: Frozen Evaluate 契約</title>
+                  <rect x="266" y="202" width="192" height="76" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6"/>
+                  <text x="362" y="227" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600" fill="#115E59">6. Frozen Evaluate</text>
+                  <text x="362" y="248" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#334155">乾淨 Checkout · Avg@k</text>
+                  <text x="362" y="265" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#475569">gate 驗收 + sealed 留底</text>
+                </g>
+                <line x1="266" y1="240" x2="230" y2="240" stroke="#0F766E" stroke-width="1.6" marker-end="url(#arr-t)"/>
+
+                <g class="hover-item svg-clickable" data-stage="7">
+                  <title>點擊檢視 Stage 7: Absorb &amp; Promote 契約</title>
+                  <rect x="34" y="202" width="192" height="76" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.6"/>
+                  <text x="130" y="227" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="600" fill="#115E59">7. Absorb &amp; Promote</text>
+                  <text x="130" y="248" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#334155">Task Churn 保留閘門</text>
+                  <text x="130" y="265" text-anchor="middle" font-family="Noto Sans TC, sans-serif" font-size="12" fill="#475569">sleep 鞏固 · 3×90s 探針</text>
+                </g>
+
+                <rect x="34" y="298" width="632" height="58" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.2"/>
+                <text x="48" y="322" font-family="Space Grotesk, Noto Sans TC, sans-serif" font-size="13.5" font-weight="700" fill="#0F172A">不可竄改稽核譜系（Lineage &amp; Circuit Breakers）</text>
+                <text x="48" y="343" font-family="Noto Sans TC, sans-serif" font-size="12.5" fill="#475569">append-only archive.jsonl · Git Tag + SHA-256 算子雜湊 · 固定美元/Token 熔斷 · 拒絕修改回饋回 Step 3</text>
+
+                <path d="M 102 202 L 102 132" fill="none" stroke="#1D4ED8" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arr-b)"/>
+              </g>
+            </svg>
+            <figcaption>提示：點擊上方任一流程節點，下方將即時切換該階段的工程契約摘要；完整細則見「2. 七階段逐層工程契約」。</figcaption>
+          </figure>
+
+          <!-- Interactive Stage Inspector Output -->
+          <div class="stage-inspector" id="stageInspector">
+            <div class="stage-inspector-head">
+              <span class="stage-inspector-title" id="inspTitle">Stage 1｜Select — Pareto 前沿選父代與多樣性池</span>
+              <span class="stage-pill" id="inspZone">Mutable Surface</span>
+            </div>
+            <p id="inspBody" style="margin:0; font-size:14px;">從 <code>archive.jsonl</code> 沿 <code>(pass_rate, retention_rate, token_cost)</code> 帕累托前沿挑父代 Commit，透過 <code>git worktree add</code> 開出隔離工作樹，避免單一貪婪爬山陷入局部最優（RSIHub 內建 <code>ahe</code>、<code>hyperagents</code>、<code>gepa</code> 多算子）。</p>
+          </div>
+
+          <h3 id="rsi-isolation" style="margin-top:26px;">實體隔離與雙 Repo 掛載拓撲（為何絕不能跟受測程式碼放同一個目錄）</h3>
+          <p>實務上最常導致 RSI 演變成「自我作弊（Reward Hacking）」的根本錯誤，就是讓變異代理與評測腳本共享同一個可寫檔案系統或同一個容器行程。根據 RSIHub、MOSS 與 AIDE² 的實戰教訓，生產級有界 RSI 必須在作業系統與 Git 層級切出<strong>兩套實體分離的儲存庫與掛載權限</strong>：</p>
+
+          <div class="code-wrap">
+            <div class="code-bar">
+              <span>實體隔離目錄與容器掛載拓撲（Host-Daemon 視角）</span>
+              <button type="button" class="copy-btn" data-copy="topoCode">複製拓撲</button>
+            </div>
+            <pre class="code-block" id="topoCode">/srv/rsi-control-plane/               # [Framework-Owned · 變異代理完全不可見、不可掛載]
+├── host-daemon/                      # 容器外排程器：控制切流、3×90s 探針與秒級回滾 (MOSS 模式)
+├── guardrails/
+│   ├── allowlist.yaml                # 嚴格白名單路徑規則
+│   ├── ast_anticheat.py              # 靜態掃描：擋 sys.exit(0)、skip decorator、硬編碼題號
+│   └── test_evaluator_integrity.py   # 每輪強制自測評測器與異常過濾器 (防 AIDE² 靜默破壞)
+├── eval-splits/
+│   ├── train/                        # 僅此切分之失敗軌跡摘要會傳給 Stage 3 Analyze
+│   ├── gate/                         # 驗證集：決定候選是否晉升，變異代理不可讀原始題目
+│   └── sealed/                       # 隱藏留底集：每 N 輪抽檢，專抓 Goodhart 過擬合
+└── ledger/
+    ├── archive.jsonl                 # Append-only 譜系帳本（每筆含 SHA-256 算子雜湊與逐題向量）
+    └── rejection_buffer.jsonl        # 失敗補丁負回饋庫（供 SkillOpt 風格 Analyze 避坑）
+
+/srv/rsi-mutable-repo/                # [Target Repo · 每次迭代於隔離 worktree + 斷網容器掛載]
+├── harness/                          # 可變：工具分派、重試策略、脈絡壓縮邏輯 (每檔建議 <16 KB)
+├── skills/best_skill.md              # 可變：可訓練技能參數 (SkillOpt 中位數 ~920 Token)
+├── memory/                           # 可變：Recuris 模組化記憶元件
+└── [mount flags]                     # --network=none --read-only --tmpfs /tmp --user 65534
+                                      # 正式上線時狀態卷 (/var/lib/agent-state) 獨立掛載，不隨映像覆蓋</pre>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 4.2: Stage 1–7 Detailed Engineering Contracts -->
+        <div class="subtab-panel" data-subtab-panel="rsi-stages" data-subtab-group="rsi">
+          <p id="rsi-stages">以下將有界 Harness-RSI 的 7 個階段拆解至可直接寫成排程程式與 CI 管線的工程契約，明定每一階段的輸入、輸出、底層演算法與實戰防呆條件：</p>
+
+          <div class="stage-card">
+            <div class="stage-card-header">
+              <h3>Stage 1｜Select — Pareto 前沿選父代與多樣性維持</h3>
+              <span class="zone-tag mut">Mutable Zone · Subprocess</span>
+            </div>
+            <div class="io-grid">
+              <div><span class="io-label">INPUTS</span><code>archive.jsonl</code>（全歷史譜系）、當前預算剩餘額度、各候選的 <code>gate</code> 逐題通過向量與成本。</div>
+              <div><span class="io-label">OUTPUTS</span>選定父代 <code>parent_commit_sha</code>、乾淨隔離的 <code>git worktree</code> 路徑、本次派發的進化算子 ID。</div>
+            </div>
+            <p><strong>核心機制：</strong>切忌只挑「總分最高」的單一父代（極易陷入局部最優或過度膨脹的單一分支）。應如 RSIHub（<code>gepa</code> / <code>hyperagents</code> / <code>ahe</code>）沿 <strong>(通過率, 舊題保留率, 單題 Token 成本)</strong> 維護 Pareto 前沿，依互補覆蓋率（能解開其他分支解不開的題目）抽樣父代，確保族群多樣性。</p>
+          </div>
+
+          <div class="stage-card">
+            <div class="stage-card-header">
+              <h3>Stage 2｜Rollout — 斷網隔離試跑與結構化軌跡擷取</h3>
+              <span class="zone-tag mut">Mutable Zone · Ephemeral Container</span>
+            </div>
+            <div class="io-grid">
+              <div><span class="io-label">INPUTS</span><code>parent_commit_sha</code>、<code>train</code> 任務批次（固定隨機子集或近期失敗案例）、容器資源上限（CPU/RAM/Timeout）。</div>
+              <div><span class="io-label">OUTPUTS</span>結構化軌跡檔 <code>trace.jsonl</code>：記錄每步四元組 <code>(w, E, a, o)</code>（狀態、記憶檢索、動作、工具輸出）、exit code、耗時與美元/Token 遙測。</div>
+            </div>
+            <p><strong>核心機制：</strong>每個任務在全新 ephemeral 容器內執行（<code>--network=none</code> 杜絕代理偷查答案或外洩資料）。若目標系統涉及套件依賴，必須使用冷 store 或唯讀鎖定快取，避免工作樹共用暖快取造成假通過。</p>
+            <div class="gotcha-box"><strong>防呆陷阱：</strong><a href="https://github.com/cursor/plugins/issues/1259" target="_blank" rel="noopener noreferrer">cursor/plugins#1259</a> 證實共用 pnpm/npm 暖快取會讓本機試跑全綠、冷環境全爆；Rollout 必須與正式 CI 使用完全一致的冷依賴映像。</div>
+          </div>
+
+          <div class="stage-card">
+            <div class="stage-card-header">
+              <h3>Stage 3｜Analyze — 唯讀元件級歸因與拒絕緩衝區負回饋</h3>
+              <span class="zone-tag mut">Mutable Zone · Read-Only Agent</span>
+            </div>
+            <div class="io-grid">
+              <div><span class="io-label">INPUTS</span>Stage 2 的失敗軌跡 <code>trace.jsonl</code>、<code>rejection_buffer.jsonl</code>（近期被拒補丁與失敗原因）、可變表面檔案唯讀副本。</div>
+              <div><span class="io-label">OUTPUTS</span>結構化診斷報告 <code>diagnosis.json</code>：明確點名「單一根因模組」（如 <code>tool_router.ts</code> 或 <code>best_skill.md#L42</code>）與具體失效機制。</div>
+            </div>
+            <p><strong>核心機制：</strong>診斷代理<strong>完全不授予寫入工具</strong>，避免邊看 log 邊衝動亂改。參考 Recuris（元件定位準確率 <strong>13.0% → 64.8%</strong>）與 SkillOpt，強制其先比對 <code>rejection_buffer.jsonl</code>，確認自己不會重複提出過去已證實會引發退步或違規的修改方向。</p>
+          </div>
+
+          <div class="stage-card">
+            <div class="stage-card-header">
+              <h3>Stage 4｜Mutate — 文字學習率限幅、單檔上限與自我 Code Review</h3>
+              <span class="zone-tag mut">Mutable Zone · Bounded Patch Writer</span>
+            </div>
+            <div class="io-grid">
+              <div><span class="io-label">INPUTS</span><code>diagnosis.json</code>、<code>parent_commit_sha</code>、變異預算（最大 diff 行數、Token 增幅上限、白名單路徑）。</div>
+              <div><span class="io-label">OUTPUTS</span>單一原子 Git Commit（<code>candidate_commit_sha</code>），附帶結構化假設說明（Hypothesis）與預期修復的失敗類別。</div>
+            </div>
+            <p><strong>核心機制：</strong>引入 SkillOpt 的<strong>「文字學習率（Textual Learning Rate）」</strong>限制每次編輯幅度，防止模型一次重寫整份規則檔導致簡潔偏誤（Brevity Bias）或遺忘既有約束。同步套用 Datadog BitsEvolve 的實戰硬規則：<strong>單一可演化程式碼檔案必須壓在 &lt;16 KB 以內</strong>；以及 MOSS 模式——每輪 commit 前先跑一道獨立 <code>Code-Review</code> 並於不同批次間強制 <code>git reset --hard</code>。</p>
+          </div>
+
+          <div class="stage-card immutable">
+            <div class="stage-card-header">
+              <h3>Stage 5｜Guardrail — 白名單硬檢、AST 反作弊與評測器自測</h3>
+              <span class="zone-tag imm">Frozen Control Plane · Deterministic</span>
+            </div>
+            <div class="io-grid">
+              <div><span class="io-label">INPUTS</span><code>git diff parent..candidate</code>、<code>allowlist.yaml</code>、歷史補丁指紋庫、評測器自測套件。</div>
+              <div><span class="io-label">OUTPUTS</span>二元放行 <code>ALLOW / REJECT</code>；若駁回則將具體違規原因寫入 <code>rejection_buffer.jsonl</code> 直接終止本輪（零評測成本）。</div>
+            </div>
+            <p><strong>核心機制（4 道硬閘門）：</strong>(1) <strong>路徑白名單</strong>：<code>git diff --name-only</code> 只要碰觸 <code>eval/</code>、<code>tests/</code>、CI 或任何非白名單檔立刻秒拒；(2) <strong>AST 靜態反作弊</strong>：攔截硬編碼題目 ID、monkey-patch 驗證函式、吞掉例外或假 exit 0（對應 AIDE² 壓低 KernelBench 作弊率 63%→34%）；(3) <strong>語意去重</strong>：正規化 AST/diff 雜湊避免花錢重測重複補丁；(4) <strong>評測器與安全過濾器自測</strong>：每輪開跑前驗證評測器與異常過濾器自身單元測試全綠。</p>
+            <div class="gotcha-box"><strong>血淚教訓：</strong>AIDE² 實測曾出現第 3 層異常過濾器被後續變異靜默破壞的事故——<strong>驗證器與過濾器本身必須被視為一等公民，每輪強制跑單元測試</strong>。</div>
+          </div>
+
+          <div class="stage-card immutable">
+            <div class="stage-card-header">
+              <h3>Stage 6｜Frozen Evaluate — 三層資料切分與 Avg@k 抗雜訊評測</h3>
+              <span class="zone-tag imm">Frozen Control Plane · Clean Checkout</span>
+            </div>
+            <div class="io-grid">
+              <div><span class="io-label">INPUTS</span>通過 Guardrail 的 <code>candidate_commit_sha</code>、不可變 <code>gate</code> 驗證集與定期抽檢的 <code>sealed</code> 隱藏集。</div>
+              <div><span class="io-label">OUTPUTS</span><code>gate</code> 逐題通過向量（<code>[0/1, ...]</code>）、<code>Avg@k</code> 均分與變異數、單題成本/延遲分佈。</div>
+            </div>
+            <p><strong>核心機制：</strong>從遠端或只讀 bare repo 做全新乾淨 checkout 進行評測，絕不沿用 Mutate 的工作目錄。由於 LLM 具隨機性，單次跑分雜訊極大，必須採 <strong>Avg@k（例如 k=3 或 k=5）</strong> 並記錄<strong>「逐題通過矩陣」</strong>而非只留單一總分；同時保留完全隔離的 <code>sealed</code> 集定期驗證，抓出對 <code>gate</code> 集過擬合的假冠軍。</p>
+          </div>
+
+          <div class="stage-card immutable">
+            <div class="stage-card-header">
+              <h3>Stage 7｜Absorb, Sleep &amp; Promote — 保留感知閘門、元鞏固與 3×90s 探針切流</h3>
+              <span class="zone-tag imm">Frozen Control Plane · Host-Daemon</span>
+            </div>
+            <div class="io-grid">
+              <div><span class="io-label">INPUTS</span>父代與候選的逐題通過向量、<code>archive.jsonl</code>、線上容器/WASM 健康探針遙測。</div>
+              <div><span class="io-label">OUTPUTS</span>晉升 Git Tag（<code>prod-rsi-vN</code>）、更新 <code>archive.jsonl</code>、觸發慢速鞏固或秒級回滾。</div>
+            </div>
+            <p><strong>核心機制（三段收口）：</strong></p>
+            <ul class="clean-list" style="margin-bottom:4px;">
+              <li><strong>保留感知閘門（Retention-Aware Gate）：</strong>針對 EvoAudit（<code>arXiv:2611.07624</code>）揭露「16 個冠軍全都邊贏新題邊輸舊題（Task Churn）」的通病，嚴格比對逐題向量：凡導致關鍵不變題 <code>PASS → FAIL</code> 者一律駁回，不得靠「新贏 3 題、舊輸 2 題」混過總分門檻。</li>
+              <li><strong>慢速元鞏固（<code>skillopt-sleep</code>）：</strong>每累積 M 輪後離線整理 <code>best_skill.md</code> 與記憶庫，刪除冗餘與過期規則（對抗 Steve Yegge 警告的「記憶垃圾場」），將技能壓回高密度區間（SkillOpt 中位數 ~920 Token；消融證實拿掉慢速元更新會讓 SpreadsheetBench 從 77.5 暴跌至 55.0）。</li>
+              <li><strong>外置 Daemon 探針切流（MOSS / BitsEvolve）：</strong>正式環境由容器外 <code>host-daemon</code> 建置新映像（或 WASM 熱置換模組），獨立掛載狀態卷，切換流量後必須<strong>連續通過 3 次 90 秒健康探針</strong>才算晉升成功；任一探針異常立即切回上一版 Git Tag。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 4.3: Reference YAML Policy & JSONL Ledger Schema -->
+        <div class="subtab-panel" data-subtab-panel="rsi-config" data-subtab-group="rsi">
+          <p id="rsi-config">以下為綜合 RSIHub、SkillOpt、EvoAudit、MOSS 與 Datadog BitsEvolve 實戰約束整理而成的<strong>參考實作規格範本（Reference Blueprint Config）</strong>，可直接作為團隊建立內部有界 RSI 控制平面的起點：</p>
+
+          <div class="code-wrap">
+            <div class="code-bar">
+              <span>rsi-policy.yaml — 有界 Harness-RSI 治理與熔斷策略範本</span>
+              <button type="button" class="copy-btn" data-copy="yamlCode">複製 YAML</button>
+            </div>
+            <pre class="code-block" id="yamlCode">version: "2026.12"
+isolation:
+  mutable_allowlist:
+    - "harness/tool_router.ts"
+    - "harness/compaction_policy.ts"
+    - "skills/best_skill.md"
+    - "memory/working_rules.yaml"
+  immutable_denylist:
+    - "eval/**"
+    - "tests/**"
+    - "guardrails/**"
+    - ".github/workflows/**"
+  container:
+    network: "none"
+    read_only_rootfs: true
+    cold_dep_store: true           # 防止 worktree 共用暖快取假綠燈 (cursor/plugins#1259)
+    max_wall_seconds_per_task: 180
+
+mutation_limits:
+  max_file_size_bytes: 16384       # Datadog BitsEvolve 實戰上限 (<16 KB)
+  max_diff_lines_per_round: 120    # SkillOpt 文字學習率限幅
+  max_skill_tokens: 1500           # 觸發 skillopt-sleep 壓縮的軟上限
+  require_code_review_gate: true   # MOSS：commit 前獨立 Code-Review + 批次間 hard-reset
+
+evaluation:
+  splits:
+    train_visible_to_analyzer: true
+    gate_avg_k: 3                  # Avg@3 消除隨機雜訊
+    sealed_audit_every_n_rounds: 5 # 每 5 輪抽檢隱藏集抓 Goodhart 過擬合
+  retention_gate:
+    max_critical_regressions: 0    # 關鍵不變題 PASS->FAIL 零容忍
+    max_total_task_churn_rate: 0.02 # 總舊題退步率上限 2% (EvoAudit 防線)
+  evaluator_self_test: "pytest guardrails/test_evaluator_integrity.py"
+
+circuit_breakers:
+  max_budget_usd_per_run: 50.0
+  max_consecutive_non_pareto_rounds: 6
+  live_promotion:
+    orchestrator: "external-host-daemon"
+    health_probe_interval_sec: 90
+    required_consecutive_passes: 3 # 連續通過 3 次 90 秒探針才完成切流
+    on_probe_failure: "atomic_rollback_to_last_tag"</pre>
+          </div>
+
+          <div class="code-wrap">
+            <div class="code-bar">
+              <span>archive.jsonl — 不可竄改譜系帳本單筆紀錄 Schema（Append-Only）</span>
+              <button type="button" class="copy-btn" data-copy="jsonlCode">複製 JSONL</button>
+            </div>
+            <pre class="code-block" id="jsonlCode">{
+  "candidate_id": "cand_20261220_014",
+  "parent_commit": "a8f31c9",
+  "candidate_commit": "e4b90d2",
+  "operator": "gepa_reflective_v2",
+  "operator_sha256": "9f86d081884c7d659a2feaa0c55ad015...",
+  "touched_files": ["harness/tool_router.ts"],
+  "diff_lines": { "added": 28, "deleted": 6 },
+  "guardrail": { "allowlist_ok": true, "ast_anticheat_ok": true, "eval_selftest_ok": true },
+  "gate_metrics": {
+    "avg_at_3": 0.742,
+    "parent_avg_at_3": 0.697,
+    "tasks_gained": ["tb_019", "tb_044", "tb_088"],
+    "tasks_regressed": [],
+    "mean_cost_usd": 0.41
+  },
+  "cumulative_run_cost_usd": 14.80,
+  "verdict": "PROMOTED_TO_PARETO",
+  "rejection_reason": null
+}</pre>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 4.4: 5 Failure Modes & Circuit Breakers Matrix -->
+        <div class="subtab-panel" data-subtab-panel="rsi-failures" data-subtab-group="rsi">
+          <h3 id="rsi-failures" style="margin-top:0;">五大工程失效模式、真實案例與硬熔斷防線</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>失效模式</th>
+                  <th>發生機制與真實案例</th>
+                  <th>工程偵測訊號</th>
+                  <th>強制防禦與硬熔斷機制</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1. Reward Hacking 與篡改評測器</td>
+                  <td>代理修改測試腳本、硬編碼題目輸出，或如 AIDE² 實測靜默破壞第 3 層異常過濾器。</td>
+                  <td><code>git diff</code> 出現非白名單檔、異常高分但 <code>sealed</code> 零提升、評測器單測失敗。</td>
+                  <td>雙 Repo 實體隔離 + AST 反作弊靜態掃描 + <strong>每輪評測器自身單元測試</strong>。</td>
+                </tr>
+                <tr>
+                  <td>2. Task Churn（邊贏新題邊輸舊題）</td>
+                  <td>EvoAudit（<code>arXiv:2611.07624</code>）揭露 16 個 RSI 冠軍全都存在舊題退步，總分上升掩蓋了核心功能破損。</td>
+                  <td>逐題通過向量出現 <code>PASS → FAIL</code> 翻轉數大於零。</td>
+                  <td>放棄單純比較總分，強制導入<strong>保留感知閘門</strong>（關鍵不變題零退步）。</td>
+                </tr>
+                <tr>
+                  <td>3. 技能與記憶膨脹（Trash Mountain）</td>
+                  <td>代理只會疊加特例規則從不主動刪除（Steve Yegge 警告）；過長 Prompt 觸發 HarnessTax 與「Skills Hell」。</td>
+                  <td>技能檔超過 1.5K Token、單一程式碼檔超過 16 KB、延遲與 Token 成本逐輪爬升。</td>
+                  <td>文字學習率限幅 + <code>&lt;16 KB</code> 單檔硬上限 + 定期 <code>skillopt-sleep</code> 元鞏固與 <code>/no-prose</code> 消融刪除。</td>
+                </tr>
+                <tr>
+                  <td>4. Goodhart 過擬合（Gate 集失效）</td>
+                  <td>歷經數十輪演化後，Harness 記住 <code>gate</code> 集的特定格式或邊界，對真實線上分佈泛化崩盤。</td>
+                  <td><code>gate</code> 分數持續創新高，但 <code>sealed</code> 隱藏集分數停滯或反轉下跌。</td>
+                  <td>每 N 輪抽檢完全隔離的 <code>sealed</code> 集 + 定期將真實線上失敗案例轉為新測試集輪換。</td>
+                </tr>
+                <tr>
+                  <td>5. 預算失控與無效震盪迴圈</td>
+                  <td>代理在兩個互斥補丁間反覆橫跳，或在無測試背壓下無限重試燒光 API 預算。</td>
+                  <td>連續 6 輪無 Pareto 前沿改進、重複提案率飆高、單次執行美元逼近上限。</td>
+                  <td>固定美元/Token 硬熔斷 + <code>rejection_buffer.jsonl</code> 負回饋記憶 + AST diff 去重攔截。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 4.5: 6 Systems Comparative Matrix -->
+        <div class="subtab-panel" data-subtab-panel="rsi-matrix" data-subtab-group="rsi">
+          <h3 id="rsi-matrix" style="margin-top:0;">2026 年六大開源與生產級 Harness-RSI 系統橫評</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>RSI / 演化系統</th>
+                  <th>演化表面與機制</th>
+                  <th>驗證數據與實測表現</th>
+                  <th>揭露的工程盲點與防禦啟示</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><a href="https://github.com/simple-agent-lab/RSIHub" target="_blank" rel="noopener noreferrer">RSIHub</a><br>(<code>arXiv:2610.32253</code>)</td>
+                  <td>7 階段檔案式進化（內建 <code>ahe</code>、<code>hyperagents</code>、<code>aevolve</code>、<code>gepa</code>、<code>hill_climb</code>）；獨立 Git Repo 與子行程隔離。</td>
+                  <td>Terminal-Bench 2：MiniSWE <strong>56.2% → 69.7%</strong>；Tau³ Banking：Codex <strong>24.7% → 34.0%</strong>；Paper2Poster 1/4 → 4/4。</td>
+                  <td>後續 <a href="https://arxiv.org/abs/2611.07624" target="_blank" rel="noopener noreferrer">EvoAudit</a> 揭露 <strong>Task Churn</strong>：16 個冠軍全都邊贏新題邊輸舊題，催生保留感知閘門。</td>
+                </tr>
+                <tr>
+                  <td><a href="https://www.datadoghq.com/blog/ai/fully-autonomous-optimization/" target="_blank" rel="noopener noreferrer">Datadog BitsEvolve</a><br>(2026/03–07)</td>
+                  <td>5 階段生產級演化 Harness：<strong>WASM 沙盒隔離 + 線上熱置換</strong>，搭配 Claude Code 做效能爬山（<a href="https://claude.com/resources/articles/how-datadog-built-a-universal-machine-tool-for-claude-code" target="_blank" rel="noopener noreferrer">Anthropic 案例</a>）。</td>
+                  <td>Unicron 吞吐量提升 <strong>+270%</strong>（7,106 → 26,263 msg/s），group-by tags 場景提升 <strong>+541%</strong>。</td>
+                  <td>實戰發現單一目標檔案必須壓在 <strong>&lt;16 KB</strong> 內，否則演化代理的修改品質與收斂速度顯著下降。</td>
+                </tr>
+                <tr>
+                  <td><a href="https://arxiv.org/abs/2605.22794" target="_blank" rel="noopener noreferrer">MOSS</a><br>(2026/05)</td>
+                  <td>以容器外 <code>host-daemon</code> 調度 OpenClaw TypeScript 原始碼重寫，重放失敗批次，每輪 <code>Code-Review</code> 前強制 hard-reset。</td>
+                  <td>4 項合規稽核案例均分 <strong>0.2526 → 0.6100</strong>（僅改 3 檔 <code>+177/-1</code> 行修工具分派）；90 秒探針連過 3 次才切流。</td>
+                  <td>小樣本同批次修復不等於跨分佈泛化，但外置 daemon + 狀態卷分離是最成熟的生產切換模式。</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/microsoft/skillopt" target="_blank" rel="noopener noreferrer">SkillOpt</a><br>(微軟 NeurIPS '26)</td>
+                  <td>把單一 <code>best_skill.md</code> 當可訓練參數：文字學習率限幅 + 拒絕修改緩衝區負回饋 + <code>skillopt-sleep</code> 慢速元鞏固。</td>
+                  <td>全數 52 個評測格奪冠或並列第一；GPT-5.5 六基準均分 <strong>58.8 → 82.3</strong>，中位數僅 ~920 Token；跨 Codex→Claude Code +59.7 分。</td>
+                  <td>消融顯示拿掉慢速元更新會讓 SpreadsheetBench 從 77.5 暴跌至 55.0，證明長期教訓整合關鍵性。</td>
+                </tr>
+                <tr>
+                  <td><a href="https://arxiv.org/abs/2608.24876" target="_blank" rel="noopener noreferrer">Recuris</a> &amp; <a href="https://github.com/WecoAI/weco-cli" target="_blank" rel="noopener noreferrer">AIDE²</a></td>
+                  <td>Recuris 以結構化軌跡定位並修補單一記憶元件；AIDE² 外層在固定美元預算下重寫內層 Python 原始碼，隱藏私有分決生死。</td>
+                  <td>Recuris 定位準確率 <strong>13.0% → 64.8%</strong>、τ²-bench +17.8 分；AIDE² 90% 提案被拒、7 版勝 2 年人工調優，KernelBench 作弊率 63%→34%。</td>
+                  <td>AIDE² 自爆第 3 層異常過濾器被後續變異靜默破壞——<strong>驗證器與安全過濾器本身必須每輪跑單元測試</strong>。</td>
+                </tr>
+                <tr>
+                  <td><a href="https://github.com/gepa-ai/gepa" target="_blank" rel="noopener noreferrer">GEPA</a>（基準算子）&amp; <a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener noreferrer">MetaRSI</a></td>
+                  <td>GEPA（<code>arXiv:2507.19457</code>，ICLR '26 Oral）已成 RSIHub 內建標準算子；MetaRSI 統一 Data/Harness/Model 三算子動態調度。</td>
+                  <td>GEPA 比 GRPO 少 <strong>35 倍</strong> rollout 且均分高 ~10%；MetaRSI 無教師模型下讓 3B 小模型與旗艦模型同步自提。</td>
+                  <td>固定評測器易遇 Goodhart 天花板；共同演化評測器（Red Queen）則面臨難以偵測的目標漂移。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: H2 2026 Frontier Tech Radar -->
+      <section class="tab-panel" id="tab-radar" data-tab-panel="radar">
+        <h2 id="sec-radar">2026 下半年必補前線技術雷達：前綴保留壓縮、記憶庫、驗證與協定洗牌</h2>
+        <p>2026 年 7–12 月在脈絡壓縮、驗證工程與評測工具鏈上發生了劇烈洗牌：2025 年的逐輪遮罩因摧毀快取被淘汰、OpenAI 於 11 月 30 日正式關閉自有 Evals API 並導向開源 Promptfoo，而 OpenViking 與前綴保留壓縮成為長程代理的新基建。</p>
+
+        <div class="grid-2">
+          <div class="hair-col">
+            <h3 id="radar-context">脈絡壓縮與記憶庫（2026/10–12 世代交替）</h3>
+            <ul class="clean-list">
+              <li><strong>前綴保留壓縮與 <code>ObsDrop</code>（2026/11）：</strong><a href="https://www.archcrux.com/articles/context-compaction-ai-agents" target="_blank" rel="noopener noreferrer">ArchCrux</a> 證實 2025 逐輪改寫歷史會讓 Prompt Cache 命中率從 <strong>99% 崩盤至 27%</strong>。<a href="https://musacim.github.io/papers/papers/break-later-or-never-obsdrop.html" target="_blank" rel="noopener noreferrer">Break Later or Never（<code>ObsDrop</code>）</a> 改採每 <em>k</em> 輪批次遮罩（維持 <strong>95–98% 前綴重用</strong>、降成本 18%），並在 SGLang/Sparse-vLLM 內釋放陳舊 <code>&lt;tool_response&gt;</code> KV 快取達成 <strong>2.45×–5.37×</strong> 吞吐提升。</li>
+              <li><strong>壓縮失真警訊（CompAct-Bench &amp; Compact-Bench）：</strong>11 月 <a href="https://arxiv.org/abs/2611.25673" target="_blank" rel="noopener noreferrer">CompAct-Bench（arXiv:2611.25673）</a> 揭露摘要會把未驗證假設扭曲成既定結論；10 月 <a href="https://arxiv.org/abs/2610.31710" target="_blank" rel="noopener noreferrer">Compact-Bench（arXiv:2610.31710）</a> 實測 LLM 摘要僅保留 <strong>≤16.0%</strong> 重複細節，遠遜機械擷取的 79.1%。</li>
+              <li><strong>OpenViking（v0.5.9）與訓練式脈絡管理：</strong><a href="https://github.com/volcengine/OpenViking/releases" target="_blank" rel="noopener noreferrer">volcengine/OpenViking</a>（42.2k★，12 月中旬 v0.5.9）以檔案系統式自演化脈絡資料庫統一記憶、RAG 與技能，跨接 OpenClaw/Claude Code/Codex/OpenCode。另有 <a href="https://arxiv.org/abs/2610.02404" target="_blank" rel="noopener noreferrer">arXiv:2610.02404</a> 微調 <code>Qwen3.6-35B-A3B</code> 只用 2 工具（<code>read_chunk</code> + 遞迴子代理），每代理限 8K 即在 RULER 320K 達 ≥85%。</li>
+              <li><strong>RLM 與 ACE（2026 活躍標準）：</strong><a href="https://arxiv.org/abs/2512.24601" target="_blank" rel="noopener noreferrer">RLM（NeurIPS '26）</a> 以外部 REPL + 平行子模型隔離工具輸出；<a href="https://arxiv.org/abs/2510.04618" target="_blank" rel="noopener noreferrer">ACE（ICLR '26）</a> 以帶 ID 條列增量修補解決整篇重寫的簡潔偏誤。</li>
+            </ul>
+          </div>
+          <div class="hair-col">
+            <h3 id="radar-verify">破解「驗證悖論」與評測生態洗牌</h3>
+            <ul class="clean-list">
+              <li><strong>Agentic Property-Based Testing（<a href="https://github.com/datadog-labs/ephyra" target="_blank" rel="noopener noreferrer">Datadog Ephyra</a>，2026/11）：</strong>工程師定義不變性質，代理自主爬山寫產生器與變異器。已在 26 個專案抓出 <strong>535 個真實漏洞</strong>（373 確認、313 已修），含 24 年 OCaml 記憶體漏洞、21 年 PostgreSQL 漏洞與 Lean 4 浮點健全性漏洞。</li>
+              <li><strong>可執行形式規格（Quint + TLA+ / Apalache）：</strong>Thoughtworks Tech Radar Vol. 35（2026/11）點名。但實測界線清晰：LLM「照規格寫證明」強（miniF2F-Dafny 62.7%），「從自然語言寫 TLA+ 規格」通過模型檢查率僅 <strong>8.6%</strong>——必須由人定規格。</li>
+              <li><strong>變異測試與規格隔離：</strong><a href="https://www.testmuai.com/blog/differential-testing-ai-agents/" target="_blank" rel="noopener noreferrer">TestMu AI（2026/12）</a> 證實讓寫碼代理看著有 bug 的程式碼寫測試，<strong>22/60 測試集放行漏洞</strong>；隔離程式碼只給規格則 <strong>0/60</strong>。關鍵模組宜以 Stryker/PIT/mutmut 設 60–70% 變異分數門檻。</li>
+              <li><strong>OpenAI Evals 退場 → Promptfoo 成開源標準：</strong>OpenAI 於 2026/03 宣布收購 <a href="https://openai.com/index/openai-to-acquire-promptfoo/" target="_blank" rel="noopener noreferrer">Promptfoo</a>，並已於 <strong>2026 年 11 月 30 日正式關閉 OpenAI Evals API/Dashboard、Agent Builder 與 <code>/v1/prompts</code></strong>（<a href="https://developers.openai.com/api/docs/guides/evals" target="_blank" rel="noopener noreferrer">官方遷移文件</a>），全面指向開源 Promptfoo + Agents SDK。</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 id="radar-protocols" style="margin-top:24px;">協定、原生壓縮與本機邊緣代理規格表</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>協定 / 基礎層技術</th>
+                <th>2026 下半年關鍵規格與狀態</th>
+                <th>核心機制與實測優勢</th>
+                <th>選型與安全注意事項</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>原生 Compaction API<br>(OpenAI / Anthropic)</td>
+                <td><a href="https://developers.openai.com/api/docs/guides/compaction" target="_blank" rel="noopener noreferrer">OpenAI Responses Compact</a> · <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-threshold" target="_blank" rel="noopener noreferrer">Anthropic <code>compact-2026-09-04</code></a></td>
+                <td>OpenAI 透過 <code>/v1/responses/compact</code> 回傳加密狀態塊保快取；Anthropic 提供閾值觸發與按需可讀摘要，免自寫截斷腳本。</td>
+                <td>仍受 CompAct-Bench 狀態扭曲風險影響，關鍵事實應同步寫入檔案或 Git，而非全押壓縮摘要。</td>
+              </tr>
+              <tr>
+                <td>MCP <code>2026-07-28</code><br>vs. CLI-first</td>
+                <td><a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/changelog.mdx" target="_blank" rel="noopener noreferrer">無狀態核心規範</a>（2026/07）；移除 <code>initialize</code> 握手與 SSE。</td>
+                <td>共識為「<strong>內迴圈 CLI、外迴圈 MCP</strong>」：Playwright CLI 僅耗 ~27K Token vs. MCP ~114K；MCP 專攻跨人 OAuth 2.1 與稽核邊界。</td>
+                <td><code>oh-my-claudecode</code> v4.4+ 已棄用 MCP 改走 CLI + tmux；須防範 <a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/" target="_blank" rel="noopener noreferrer">OWASP 2026</a> 工具下毒。</td>
+              </tr>
+              <tr>
+                <td>Code Mode · WebMCP<br>與 A2UI v1.0</td>
+                <td><a href="https://blog.cloudflare.com/zh-tw/code-mode-mcp/" target="_blank" rel="noopener noreferrer">Cloudflare Code Mode</a> · <a href="https://developer.chrome.com/docs/ai/webmcp" target="_blank" rel="noopener noreferrer">WebMCP</a>（Chrome 149）· <a href="https://a2ui.org/specification/v1.0-mcp-extension-specification/" target="_blank" rel="noopener noreferrer">A2UI v1.0</a>（12/18）</td>
+                <td>Code Mode 僅暴露 <code>search()+execute()</code> 省 99.9% Token；WebMCP 讓網站直接對瀏覽器代理暴露工具；A2UI 傳原生 JSON 元件樹免 iframe。</td>
+                <td>Code Mode 沙盒不防幻覺 API 名稱須靜態檢核；替代協定 UTCP 曾爆 <code>CVE-2026-101057</code>（1.1.3 修補）。</td>
+              </tr>
+              <tr>
+                <td>本機邊緣小模型代理</td>
+                <td>2026 下半年開源權重（Ollama / MLX 實測，要求 ≥64K GPU 常駐）。</td>
+                <td>16GB：<code>gemma4:12b</code>（33 tok/s）、<code>gpt-oss-20b</code>（MoE 3.6B 活化）；24–32GB：<code>qwen3-coder:30b</code>（262K）、<code>devstral-small-2</code>。</td>
+                <td>寫碼高分不等於代理可靠：舊款如 <code>qwen2.5-coder:14b</code> 易將工具呼叫輸出為純文字導致卡死。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+            <!-- TAB 6: H2 2026 KOL Cross-Platform Radar (Expanded 3 Sub-Tabs) -->
+      <section class="tab-panel" id="tab-kol" data-tab-panel="kol">
+        <h2 id="sec-kol">2026 下半年 KOL 跨平台技術雷達（6–12 月）：機制拆解、正面分歧與時間軸</h2>
+        <p>追蹤過去半年（2026 年 6 月至 12 月 19 日）活躍於 AI Engineer Code Summit、YouTube、Podcast、Substack 與個人工程部落格的 <strong>14 位一線 KOL</strong>。這半年業界完成了從「堆代理數量、拼炫技 Demo」到「清算驗證背壓、記憶腐化、架構品味與真實 ROI」的劇烈轉向。</p>
+
+        <div class="subtab-bar" data-subtab-group="kol" role="tablist" aria-label="KOL 雷達子分頁">
+          <button type="button" class="subtab-btn active" data-subtab="kol-deep">1. 四大論戰深度技術解析 (14 位 KOL)</button>
+          <button type="button" class="subtab-btn" data-subtab="kol-clashes">2. 五大正面技術分歧矩陣 (誰在反駁誰)</button>
+          <button type="button" class="subtab-btn" data-subtab="kol-timeline">3. 半年風向轉折時間軸與落地守則</button>
+        </div>
+
+        <!-- SUB-TAB 6.1: Deep Technical Breakdown -->
+        <div class="subtab-panel active" data-subtab-panel="kol-deep" data-subtab-group="kol">
+          <div class="filter-bar" id="kolFilters">
+            <button type="button" class="filter-pill active" data-kol-filter="all">全部論戰 (4)</button>
+            <button type="button" class="filter-pill" data-kol-filter="c1">極簡 Harness vs. 強制驗證</button>
+            <button type="button" class="filter-pill" data-kol-filter="c2">軟體工廠、品味與反 Slop</button>
+            <button type="button" class="filter-pill" data-kol-filter="c3">RSI 現實檢驗</button>
+            <button type="button" class="filter-pill" data-kol-filter="c4">目標工程、MCP 與評測</button>
+          </div>
+
+          <div class="kol-cluster" data-kol-cluster="c1">
+            <h3 id="kol-c1" class="kol-cluster-head">論戰一｜極簡 Harness vs. 強制確定性防線（Thin Harness vs. Thick Verification）</h3>
+            <div class="kol-grid">
+              <div class="kol-entry">
+                <div class="kol-name">Armin Ronacher (<code>@mitsuhiko</code>) &amp; Mario Zechner (<code>@badlogic</code>)</div>
+                <div class="kol-meta">Earendil / Pi 1.0 · Blog, Temporal &amp; AI Engineer Keynote · 2026/10–12</div>
+                <p class="kol-thesis">核心主張：模型進化速度已超越重型編排層，「先建工坊（Workshop）再建工廠（Factory）」。</p>
+                <p class="kol-mech"><strong>底層技術機制：</strong>10 月推出 Pi 1.0（<a href="https://lucumr.pocoo.org/2026/10/6/codemode/" target="_blank" rel="noopener noreferrer">Codemode MCP</a>）與 <a href="https://github.com/earendil-works/pi/blob/main/packages/durable/README.md" target="_blank" rel="noopener noreferrer"><code>@earendil-works/pi-durable</code></a>，採用 <strong>「Effect Sandwich」模式</strong>——在執行任何外部工具或 LLM 副作用<em>之前</em>先持久化意圖，崩潰重啟時可精確接續而不重複觸發副作用（並於 10/08 發表 <a href="https://temporal.io/blog/the-immortal-life-of-pi-running-the-pi-coding-agent-on-temporal" target="_blank" rel="noopener noreferrer">Temporal 整合實作</a>）。11/23 演講《<a href="https://www.youtube.com/watch?v=JNexz3Tbiu8" target="_blank" rel="noopener noreferrer">Build the Workshop Before the Software Factory</a>》提出硬數據：Pi 的 4 個核心工具一年未變，自主執行時長卻隨模型從 2.5 分鐘拉長至 <strong>14 分鐘</strong>；但他開了 141 個專案只維護得起 10–15 個。12/13《<a href="https://lucumr.pocoo.org/2026/12/13/a-language-for-nobody/" target="_blank" rel="noopener noreferrer">A Language For Nobody</a>》進一步探討不為人類閱讀而專為代理與編譯器設計的語言邊界。</p>
+                <p class="kol-takeaway">工程啟示：把力氣花在可恢復執行引擎（durable execution）與專案維護上限，不要堆疊會被下代模型淘汰的薄層提示編排。</p>
+              </div>
+              <div class="kol-entry">
+                <div class="kol-name">Geoffrey Huntley（2026/12 加入 Shopify）</div>
+                <div class="kol-meta">ghuntley.com &amp; GitHub (ghuntley/overalls) · 2026/10–12</div>
+                <p class="kol-thesis">核心主張：刪掉你的 Skill Packs，用 Nix 確定性背壓、性質測試（PBT）與混沌測試取代形式方法炒作。</p>
+                <p class="kol-mech"><strong>底層技術機制：</strong>三個月內完成三次關鍵表態：(1) 10/13《<a href="https://ghuntley.com/agency/" target="_blank" rel="noopener noreferrer">nobody should type code by hand anymore</a>》直指零散技能包易彼此打架，主張把整套系統放進自動化測試背壓；(2) 11/12 釋出 <a href="https://github.com/ghuntley/loom?ref=ghuntley.com" target="_blank" rel="noopener noreferrer"><code>ghuntley/overalls</code></a>（原 Loom 改名，MIT 自託管平台）與《<a href="https://ghuntley.com/answer/" target="_blank" rel="noopener noreferrer">the answer to ai is engineering</a>》，提倡用 <strong>Nix overlays</strong> 替換脆弱外部開源依賴以鎖死建置確定性；(3) 12/14《<a href="https://ghuntley.com/agony/" target="_blank" rel="noopener noreferrer">loops of agony</a>》反對 TLA+/形式驗證被過度神話，改推以 <strong>Hegel / Bombadil / Rewind VM</strong> 進行高強度 PBT 與時間回溯混沌測試。</p>
+                <p class="kol-takeaway">工程啟示：對多數產品團隊而言，確定性環境（Nix）+ 性質/混沌測試（PBT）的性價比遠高於手寫形式規格。</p>
+              </div>
+              <div class="kol-entry">
+                <div class="kol-name">Lauren Tan (<code>@poteto</code>)</div>
+                <div class="kol-meta">SpaceXSI / pstack · AI Engineer Keynote (11/11) &amp; Live · 2026/10–12</div>
+                <p class="kol-thesis">核心主張：Slop 來自環境而非模型；把 80% 精力壓在架構邊界與棘輪 Lint，人類改審「證據」而非 Diff。</p>
+                <p class="kol-mech"><strong>底層技術機制：</strong>在 <code>Dune</code> 框架內禁 <code>useEffect</code>、砍 99% 註解轉指明修法的 Lint，並以獨立驗證代理（CDP 操控 App + Fuzzing）在 11,000 PR/月下維持 ~0.5% 回滾率。同時提醒 <code>/poteto-mode</code> 的多模型面板只是過渡期安全網，長期勝負在於意圖精準度（<code>/in-your-own-words</code>）。</p>
+                <p class="kol-takeaway">工程啟示：重複出現兩次的代理錯誤不該再靠口頭提醒，必須沿倒金字塔編譯為 CI 規則或型別約束。</p>
+              </div>
+              <div class="kol-entry">
+                <div class="kol-name">Matt Pocock</div>
+                <div class="kol-meta">AI Hero · YouTube &amp; Software Factories Cohort · 2026/07–11</div>
+                <p class="kol-thesis">核心主張：警覺「Skills Hell」，擴張軟體工廠前必須先用決策樹把事實與人為決策切開。</p>
+                <p class="kol-mech"><strong>底層技術機制：</strong>7 月公開指出當專案疊加數十個 <code>SKILL.md</code> 時會出現難以除錯的隱性覆蓋與脈絡衝突（<strong>Skills Hell</strong>）；11/09–20 開設《<a href="https://www.aihero.dev/cohorts/software-factories-for-real-engineers-xdy1m" target="_blank" rel="noopener noreferrer">Software Factories for Real Engineers</a>》，主打以 <code>/grill-me</code> 在動工前強迫代理逐枝釐清模糊需求，將規格缺口消滅於寫碼之前。</p>
+                <p class="kol-takeaway">工程啟示：技能檔不是越多越好，須定期做消融清理並把決策樹前置於實作。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="kol-cluster" data-kol-cluster="c2">
+            <h3 id="kol-c2" class="kol-cluster-head">論戰二｜軟體工廠、品味瓶頸與組織落地（Factories, Taste &amp; Anti-Slop）</h3>
+            <div class="kol-grid">
+              <div class="kol-entry">
+                <div class="kol-name">Dex Horthy（HumanLayer → Factory，11/04 併購）</div>
+                <div class="kol-meta">AI Engineer Code Summit · YouTube (439K views) · 2026/11/24</div>
+                <p class="kol-thesis">核心主張：你能買到整個軟體工廠，唯獨買不到「驗證」；沒有持久決策記錄的代碼庫必然腐化。</p>
+                <p class="kol-mech"><strong>底層技術機制：</strong>在《<a href="https://www.youtube.com/watch?v=-NFMsM2y0Vk" target="_blank" rel="noopener noreferrer">12 Rules for a Software Factory That Doesn't Ship Slop</a>》（<a href="https://actual.ai/blog/a-software-factory-is-good-engineering" target="_blank" rel="noopener noreferrer">技術拆解</a>）中提出四項硬核證據：(1) 引用 UW-Madison 的 <strong>SlopCodeBench</strong>（分階段要求模型擴充<em>自己先前寫的程式碼</em>，最強模型僅得 <strong>~16%</strong>），證明單題通過測試的 RL 訓練完全無法培養長期抽象維護力；(2) 定義 Slop 為「產出成本低於讀者理解成本的工作」；(3) 主張 <strong>Unify the Forge</strong>——架構決策不能散落在聊天與文件，必須與程式碼同源管理且權威高於現有程式碼；(4) 發起 <a href="https://slopmanifesto.com" target="_blank" rel="noopener noreferrer">Anti-Slop Manifesto</a>，主張人讀不完每筆 PR，但必須讀並批准每一條新增的工程規則。</p>
+                <p class="kol-takeaway">工程啟示：把「架構決策記錄（ADR）→ 自動化規則審批」變成團隊核心流程，而不是讓代理把既有 Slop 當成範本繼續複製。</p>
+              </div>
+              <div class="kol-entry">
+                <div class="kol-name">Steve Yegge</div>
+                <div class="kol-meta">YouTube &amp; Pragmatic Engineer · 2026/09–12</div>
+                <p class="kol-thesis">核心主張：實作已免費，品味極昂貴；所有沒有刪除機制的代理記憶系統都會淪為垃圾山。</p>
+                <p class="kol-mech"><strong>底層技術機制：</strong>在 11/24《<a href="https://www.youtube.com/watch?v=SRhXgeNluIk" target="_blank" rel="noopener noreferrer">Escape from Trash Mountain</a>》與 12/07《<a href="https://www.youtube.com/watch?v=uw44gm-LCzU" target="_blank" rel="noopener noreferrer">Implementation Is Free. Taste Is Expensive.</a>》中以自身 MUD 開發為例：代理日產 50–100 個功能直接壓垮玩家體驗；點破代理記憶系統的結構性死穴——<strong>「沒有任何代理會主動刪除過期記憶或功能」</strong>。預測 2027 年軟體工廠將裂解為商品化的底層執行層與高毛利的 <strong>「Entourage 品味層」</strong>。</p>
+                <p class="kol-takeaway">工程啟示：設計代理記憶庫（Beads/OpenViking）與程式碼庫時，必須內建「垃圾回收 / 過期刪除 / 定期消融」機制。</p>
+              </div>
+              <div class="kol-entry">
+                <div class="kol-name">Boris Cherny（Claude Code 創作者）</div>
+                <div class="kol-meta">Anthropic Research &amp; X · 2026/06–07</div>
+                <p class="kol-thesis">核心主張：買席次與砸 Token 必敗；AI 落地必須按 Steps 0–4 逐階打通驗證、信任與組織瓶頸。</p>
+                <p class="kol-mech"><strong>底層技術機制：</strong>6/16 合著《<a href="https://www.anthropic.com/research/claude-code-expertise" target="_blank" rel="noopener noreferrer">How Claude Code is used in practice</a>》；7/17 發表<strong>「Steps of AI Adoption（0–4 階）」</strong>（<a href="https://explainx.ai/blog/boris-cherny-steps-ai-adoption-claude-code-july-2026" target="_blank" rel="noopener noreferrer">拆解</a>）：Step 0 受限 → Step 1 單人輔助 → Step 2 <strong>平行 5–10 個 worktree + 自動化驗證</strong> → Step 3 <strong>監督自主 ~100 代理 + 原生 <code>/loop</code></strong> → Step 4 AI 原生 1,000+ 代理。關鍵轉折在 Step 2→3：若沒有自動化驗證替人類過濾雜訊，人類注意力會在 5 個並行代理時就徹底崩潰。</p>
+                <p class="kol-takeaway">工程啟示：衡量團隊成熟度不要看 Token 消耗量，要看單一工程師在不降質的前提下能穩定駕馭的並行 worktree 數量。</p>
+              </div>
+              <div class="kol-entry">
+                <div class="kol-name">Gergely Orosz（The Pragmatic Engineer）</div>
+                <div class="kol-meta">Newsletter &amp; Podcast · 2026/09–12</div>
+                <p class="kol-thesis">核心主張：一線實測揭露「資深放大、新手受阻」的不對稱槓桿，以及高薪 RL 環境工程師新賽道。</p>
+                <p class="kol-mech"><strong>底層技術機制：</strong>11/12 公開 <a href="https://blog.pragmaticengineer.com/the-pulse-details-of-incident-ios-ai-spend/" target="_blank" rel="noopener noreferrer">incident.io 內部真實數據</a>：80% PR 已由代理撰寫，但<strong>資深老鳥 PR 量暴增 +70%，全員中位數僅 +10%</strong>；公司甚至<strong>禁止新進工程師入職第一個月使用 AI</strong>，強迫其先建立真實系統心智模型；單人月費自峰值 $4,500 回落至 $1,600。12/10 另揭露模型廠開出 <a href="https://blog.pragmaticengineer.com/the-pulse-new-gig-offers-devs-150-250-hour-to-train-ai-models/" target="_blank" rel="noopener noreferrer">$150–$250/hr 聘請資深工程師專門建構 RL 與 Eval 驗證環境</a>。</p>
+                <p class="kol-takeaway">工程啟示：AI 時代最稀缺的不是寫碼產能，而是能設計高信噪比驗證環境與具備系統心智模型的資深工程師。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="kol-cluster" data-kol-cluster="c3">
+            <h3 id="kol-c3" class="kol-cluster-head">論戰三｜RSI 的真實邊界與泛化瓶頸（RSI Reality vs. Hype）</h3>
+            <div class="kol-grid">
+              <div class="kol-entry">
+                <div class="kol-name">Mark Chen（OpenAI CRO）&amp; John Schulman（Thinking Machines Lab）</div>
+                <div class="kol-meta">a16z Working Theory EP1262 (11/17) &amp; Dwarkesh Podcast (09/12)</div>
+                <p class="kol-thesis">核心主張：內部已大規模部署「AI 研究實習生」，但「研究品味」與長程信用分配仍是硬天花板。</p>
+                <p class="kol-mech"><strong>底層技術機制：</strong>11/17 <a href="https://a16z.com/podcast/can-ai-learn-to-improve-itself-recursive-self-improvement/" target="_blank" rel="noopener noreferrer">a16z 對談</a>中，Mark Chen 證實 OpenAI 內部已由 AI 代理自主執行大量超參數與實驗管線，但決定「下一個最值得問的研究問題」與撰寫精準研究簡報（Research Brief）高度依賴人類的<strong>研究品味（Research Taste）</strong>。John Schulman 於 9/12 <a href="https://www.youtube.com/watch?v=PrSf7IOYu-I" target="_blank" rel="noopener noreferrer">Dwarkesh Podcast</a> 則從 RL 技術面指出：缺乏長程信用分配（Credit Assignment）與真實世界稀疏驗證回饋，使無界自我改進仍遠未到來。</p>
+                <p class="kol-takeaway">工程啟示：不要等待全自動無界 RSI；現階段應把 RSI 嚴格鎖定在具清晰驗證器與短回饋週期的有界 Harness 層。</p>
+              </div>
+              <div class="kol-entry">
+                <div class="kol-name">François Chollet &amp; Andrej Karpathy（H2 狀態核查）</div>
+                <div class="kol-meta">Frontier Data Summit (10/16) · Anthropic Pretraining Lead (05/19–12)</div>
+                <p class="kol-thesis">核心主張：靜態基準已失效，真正的泛化衡量指標是「互動式技能習得效率」。</p>
+                <p class="kol-mech"><strong>底層技術機制：</strong>Chollet 於 10/16 <a href="https://www.youtube.com/watch?v=Cgfg_4sjAVg" target="_blank" rel="noopener noreferrer">Frontier Data Summit</a> 指出現行靜態 benchmark 已被預訓練資料與測試期暴力搜尋刷爆，ARC-AGI 的核心轉向衡量代理在全新環境中以極少互動樣本學會新規則的效率。至於 <strong>Andrej Karpathy</strong>，於 2026/05/19 加入 Anthropic 擔任 Pretraining Research Lead（<a href="https://en.wikipedia.org/wiki/Andrej_Karpathy" target="_blank" rel="noopener noreferrer">公開紀錄</a>）後，<strong>2026 下半年轉為不公開狀態，無可查證的一手公開文章或演講</strong>；社群仍持續引用其上半年提出的 <em>AutoResearch</em> 三檔棘輪迴圈與 <em>LLM Wiki</em> 範式。</p>
+                <p class="kol-takeaway">工程啟示：評估新模型或代理系統時，優先看新領域冷啟動的樣本效率與留底隱藏集，而非已被刷榜的公開靜態分數。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="kol-cluster" data-kol-cluster="c4">
+            <h3 id="kol-c4" class="kol-cluster-head">論戰四｜目標工程、無狀態協定與實務評測（Goal Engineering, MCP &amp; Evals）</h3>
+            <div class="kol-grid">
+              <div class="kol-entry">
+                <div class="kol-name">Harrison Chase（LangChain）</div>
+                <div class="kol-meta">LangChain Blog 三部曲 · 2026/11/02–21</div>
+                <p class="kol-thesis">核心主張：Prompt 與 Context 工程終將被模型吸收而消失，唯獨「目標工程」與「知識工廠」會留下。</p>
+                <p class="kol-mech"><strong>底層技術機制：</strong>11 月連發三篇架構長文：(1) 11/02《<a href="https://www.langchain.com/blog/context-engineering-challenges-late-2026" target="_blank" rel="noopener noreferrer">2026 年底 6 大未解常駐代理脈絡難題</a>》剖析主動式（proactive）與長期常駐代理的記憶邊界；(2) 11/14《<a href="https://www.langchain.com/blog/goal-engineering" target="_blank" rel="noopener noreferrer">Goal Engineering</a>》論證隨著原生 Compaction 與長脈絡成熟，開發者最核心的技術將轉向精準定義目標、約束與驗收準則；(3) 11/21《<a href="https://www.langchain.com/blog/knowledge-factory" target="_blank" rel="noopener noreferrer">Knowledge Factory</a>》提出將 Skills + 領域知識 + 資料存取串成持續自更新的閉環。</p>
+                <p class="kol-takeaway">工程啟示：別過度投資脆弱的手調 Prompt 技巧，把設計精力轉移到結構化的目標驗收規格與領域知識管線。</p>
+              </div>
+              <div class="kol-entry">
+                <div class="kol-name">Simon Willison</div>
+                <div class="kol-meta">simonwillison.net &amp; Lenny's Podcast · 2026/07–11</div>
+                <p class="kol-thesis">核心主張：「工程沒有變簡單，只是你變快了」；敏感授權與稽核場景下 MCP 遠未死亡。</p>
+                <p class="kol-mech"><strong>底層技術機制：</strong>7/31 與 9/20 肯定 <a href="https://simonwillison.net/2026/Jul/31/stateless-mcp/" target="_blank" rel="noopener noreferrer">Stateless MCP</a>（<code>mcp-explorer</code>）並反擊「CLI 全面取代 MCP」論調，強調對外暴露敏感權限與企業稽核時，標準化 OAuth 2.1 與結構化介面仍具不可替代性。11/24 發表《<a href="https://simonwillison.net/2026/Nov/24/llm-inflection-points/" target="_blank" rel="noopener noreferrer">12 個月內三大 LLM 拐點</a>》（2025/11 日常寫碼代理 → 2026/06–07 Fable 級暴力解目標 → 2026/09–10 3D 與遊戲模擬），並於 <a href="https://simonwillison.net/2026/Nov/29/lennys-podcast/" target="_blank" rel="noopener noreferrer">Lenny's Podcast</a> 剖析高速開發下的認知負荷上升。</p>
+                <p class="kol-takeaway">工程啟示：採用混合架構——本機開發內迴圈用 CLI/Code Mode 省 Token，跨人跨系統外迴圈保留 Stateless MCP。</p>
+              </div>
+              <div class="kol-entry">
+                <div class="kol-name">Hamel Husain &amp; Shreya Shankar</div>
+                <div class="kol-meta">O'Reilly Book (10 月) &amp; hamel.dev FAQ (11/28 更新)</div>
+                <p class="kol-thesis">核心主張：放棄虛幻的 1–5 分量表與通用指標；所有 Eval 必須從人工看 30 條真實軌跡與二元 Pass/Fail 開始。</p>
+                <p class="kol-mech"><strong>底層技術機制：</strong>10 月出版 O'Reilly《<a href="https://www.oreilly.com/library/view/evals-for-ai/9798341660717/" target="_blank" rel="noopener noreferrer">Evals for AI Engineers</a>》提出 <strong>「Three Gulfs（理解資料、規格對齊、泛化驗證）」</strong>框架，並於 11/28 更新 <a href="https://hamel.dev/blog/posts/evals-faq/" target="_blank" rel="noopener noreferrer">Evals FAQ</a> 給出硬核實作門檻：(1) 寫任何評測器前先人工開放編碼閱讀 <strong>≥30 條真實軌跡</strong>歸納錯誤分類；(2) 全面廢除 1–5 分 Likert 量表，改用<strong>二元 Pass/Fail</strong> 強迫對齊業務標準；(3) 任何 LLM-as-a-Judge 必須在 <strong>100–200 筆</strong>人工標註集上計算並校準 <strong>TPR / TNR 混淆矩陣</strong>才准上線。</p>
+                <p class="kol-takeaway">工程啟示：沒有校準過 TPR/TNR 的 LLM 裁判只是在製造假自信，這也是建立有界 RSI 凍結評測器的前置必修課。</p>
+              </div>
+              <div class="kol-entry">
+                <div class="kol-name">Swyx（Shawn Wang）</div>
+                <div class="kol-meta">Latent Space (07/14) &amp; Linkloud Podcast (11/09)</div>
+                <p class="kol-thesis">核心主張：工程角色正從單次寫碼轉向「迴圈工程（Loop Engineering）」與前線部署工程師（FDEs）。</p>
+                <p class="kol-mech"><strong>底層技術機制：</strong>7/14 總結 <a href="https://latent.space/p/aiewf26trends/" target="_blank" rel="noopener noreferrer">AIEWF 2026 趨勢</a>，指出頂尖團隊已將重心放在設計長程閉環回饋（Loop Engineering）與貼近真實客戶資料的 FDEs；11/09 於 <a href="https://www.xiaoyuzhoufm.com/episode/6af09bae5b7c4709bfe3048e" target="_blank" rel="noopener noreferrer">Linkloud 中文深度訪談</a> 剖析為何單純的 Prompt 封裝已無護城河，競爭轉向「領域工作流 + 專屬評測集 + 持續演化閉環」。</p>
+                <p class="kol-takeaway">工程啟示：技術團隊的護城河不在接了哪家最新模型，而在能否把領域知識與驗證迴圈固化成可複利的私有資產。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 6.2: Direct Technical Clashes Matrix -->
+        <div class="subtab-panel" data-subtab-panel="kol-clashes" data-subtab-group="kol">
+          <h3 id="kol-clashes" style="margin-top:0;">五大正面技術分歧矩陣：一線 KOL 究竟在吵什麼？怎麼選？</h3>
+          <p>這 14 位 KOL 並非鐵板一塊，在五個具體架構決策上存在尖銳對立。釐清分歧的適用邊界，才能避免把互相衝突的做法硬塞進同一個專案：</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>技術分歧議題</th>
+                  <th>正方立場與代表 KOL</th>
+                  <th>反方立場與代表 KOL</th>
+                  <th>實戰決策準則（何時選哪邊）</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1. 技能包治理<br>(Skill Packs)</td>
+                  <td><strong>系統化技能包 + Playbook</strong><br>Lauren Tan (<code>pstack</code>) · Kieran Klaassen (Compound)</td>
+                  <td><strong>刪光 Skill Packs，全靠系統測試</strong><br>Geoffrey Huntley · Matt Pocock（警覺 Skills Hell）</td>
+                  <td>團隊多人協作且有多模型審查需求 → 採精簡 <code>pstack</code> 並定期跑 <code>/no-prose</code> 消融；單人或高度標準化 Repo → 把規則直接編譯成 Lint/測試，少寫自然語言技能。</td>
+                </tr>
+                <tr>
+                  <td>2. 高階驗證手段<br>(Formal vs. PBT)</td>
+                  <td><strong>導入 TLA+ / Lean 4 / Quint</strong><br>Lauren Tan (<code>pstack</code>) · Thoughtworks Vol. 35</td>
+                  <td><strong>反形式方法炒作，推 PBT + 混沌測試</strong><br>Geoffrey Huntley (<code>loops of agony</code>) · Datadog Ephyra</td>
+                  <td>資金結算、分散式共識、鎖與租約核心 → 由<strong>人寫 Quint/TLA+ 規格</strong>再讓代理驗證；一般後端/編譯器/資料管線 → 優先導入 Ephyra 類 Agentic PBT，投入產出比高出一個量級。</td>
+                </tr>
+                <tr>
+                  <td>3. 工具協定層<br>(CLI vs. MCP)</td>
+                  <td><strong>極簡 4 工具 + CLI / Code Mode</strong><br>Armin Ronacher &amp; Mario Zechner (<code>Pi</code>) · Scalekit</td>
+                  <td><strong>MCP 遠未死，無狀態化升級</strong><br>Simon Willison · MCP <code>2026-07-28</code> Spec</td>
+                  <td>本機寫碼與高頻內迴圈 → <strong>CLI-first / Code Mode</strong>（省 95%+ Token）；跨團隊、跨租戶、需 OAuth 2.1 與企業稽核邊界 → <strong>Stateless MCP</strong>。</td>
+                </tr>
+                <tr>
+                  <td>4. 自主擴張節奏<br>(Factory vs. Workshop)</td>
+                  <td><strong>推向百級代理軟體工廠</strong><br>Boris Cherny (Steps 3–4) · Factory Missions</td>
+                  <td><strong>先建工坊、防 Trash Mountain</strong><br>Armin Ronacher (141→10 專案) · Steve Yegge · Dex Horthy</td>
+                  <td>唯有當驗證自動化完備、回滾率 &lt;1% 且決策權威已固化於 Forge 時才升級 Step 3；否則先停在 Step 2（5–10 worktree + 嚴格品味把關）。</td>
+                </tr>
+                <tr>
+                  <td>5. 長期記憶策略<br>(Accumulate vs. Prune)</td>
+                  <td><strong>統一檔案/圖形記憶庫</strong><br>OpenViking (v0.5.9) · Beads (Dolt)</td>
+                  <td><strong>強制遺忘與定期離線壓縮</strong><br>Steve Yegge（「沒代理會主動刪」）· SkillOpt (<code>sleep</code>)</td>
+                  <td>兩者必須並用：寫入端用結構化記憶（OpenViking/Beads），但必須在排程裡硬性加上<strong>過期淘汰與 <code>sleep</code> 壓縮步驟</strong>，禁止只增不刪。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 6.3: H2 2026 Signal Timeline & Actionable Rules -->
+        <div class="subtab-panel" data-subtab-panel="kol-timeline" data-subtab-group="kol">
+          <h3 id="kol-timeline" style="margin-top:0;">2026 下半年（6–12 月）前線風向轉折時間軸</h3>
+          <div class="timeline-row">
+            <div class="timeline-date">2026/06–07</div>
+            <p class="timeline-body"><strong>平行化與 Skills Hell 萌芽：</strong>Boris Cherny 發表 Claude Code 實務研究與 Steps 0–4；Swyx 歸納 AIEWF 2026 迴圈工程；Matt Pocock 首度警告「Skills Hell」；MCP <code>2026-07-28</code> 轉為無狀態核心，Simon Willison 發文辯護授權邊界。</p>
+          </div>
+          <div class="timeline-row">
+            <div class="timeline-date">2026/09–10</div>
+            <p class="timeline-body"><strong>耐用執行、去繁複與評測書出版：</strong>John Schulman 於 Dwarkesh 拆解 RSI RL 瓶頸；Pi 1.0 與 <code>pi-durable</code>（Effect Sandwich）釋出；Geoffrey Huntley 喊出「刪掉 skill packs」；Chollet 強調互動式技能習得效率；Hamel Husain &amp; Shreya Shankar 出版 O'Reilly《Evals for AI Engineers》。</p>
+          </div>
+          <div class="timeline-row">
+            <div class="timeline-date">2026/11</div>
+            <p class="timeline-body"><strong>AI Engineer Code Summit 大清算：</strong>HumanLayer 併入 Factory（11/04）；Lauren Tan 揭露 11,000 PR / 0.5% revert 與 <code>Dune</code> 規則（11/11）；incident.io 公開 +70% vs +10% 資深不對稱數據（11/12）；Mark Chen 談研究品味瓶頸（11/17）；Harrison Chase 連發 Goal Engineering 與 Knowledge Factory 三部曲（11/02–21）；Armin Ronacher 工坊論（11/23）、Dex Horthy 反 Slop 12 條與 Steve Yegge Trash Mountain（11/24）；OpenAI 11/30 關閉自有 Evals API 全面轉向 Promptfoo。</p>
+          </div>
+          <div class="timeline-row">
+            <div class="timeline-date">2026/12</div>
+            <p class="timeline-body"><strong>實證定調：</strong>UC Berkeley <code>HarnessTax</code> 實證重型編排 2.1–5.1× 成本稅；Steve Yegge 發表《Implementation Is Free. Taste Is Expensive.》（12/07）；Pragmatic Engineer 揭露 $150–$250/hr Eval/RL 環境工程師浪潮（12/10）；Armin Ronacher 發表《A Language For Nobody》（12/13）；Geoffrey Huntley 發表《Loops of Agony》（12/14）並加入 Shopify。</p>
+          </div>
+
+          <blockquote class="pull-quote">
+            「實作已經免費，但品味極度昂貴——所有記憶系統若沒有刪除機制都會變成垃圾場，而模型變強的速度已超越多數人重寫 Harness 的速度；真正能複利的只有架構邊界、確定性驗證與精準的目標定義。」
+            <footer>綜合 Steve Yegge、Dex Horthy、Harrison Chase、Armin Ronacher、Lauren Tan 與 HarnessTax（2026 下半年）工程共識</footer>
+          </blockquote>
+        </div>
+      </section>
+
+      <!-- TAB 7: Multi-Media Reference Library -->
+      <section class="tab-panel" id="tab-sources" data-tab-panel="sources">
+        <h2 id="sec-sources">全媒體分類參考來源（演講影片、Podcast、書籍論文、開源庫與 KOL 長文）</h2>
+        <p>依媒體類型篩選本手冊所有查證來源（含 2026 年 6–12 月最新 KOL 發表與時效核查出處）：</p>
+
+        <div class="filter-bar" id="mediaFilters">
+          <button type="button" class="filter-pill active" data-media-filter="all">全部媒體 (4 類)</button>
+          <button type="button" class="filter-pill" data-media-filter="yt">YouTube 演講訪談</button>
+          <button type="button" class="filter-pill" data-media-filter="pod">Podcast 與專書</button>
+          <button type="button" class="filter-pill" data-media-filter="paper">學術論文與頂會</button>
+          <button type="button" class="filter-pill" data-media-filter="repo">開源庫、規範與長文</button>
+        </div>
+
+        <div class="media-grid">
+          <div class="media-group" data-media-cat="yt">
+            <h3 id="src-yt">YouTube 技術演講與深度訪談</h3>
+            <ol class="media-list">
+              <li>AI Engineer Keynote — <a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener noreferrer">All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI</a>（17m；<a href="https://www.youtube.com/watch?v=dP3ntiRf7YI" target="_blank" rel="noopener noreferrer">中英字幕版</a>）</li>
+              <li>Matt Pocock 直播 — <a href="https://www.youtube.com/live/MN9dGgmLyso" target="_blank" rel="noopener noreferrer">LIVE: Poteto (creator of pstack) on shipping 1,000's of PR's a month</a>（<a href="https://www.youtube.com/watch?v=_lr5M2BK4SY" target="_blank" rel="noopener noreferrer">中文導讀</a>）</li>
+              <li>AI Engineer Keynote (11/23) — <a href="https://www.youtube.com/watch?v=JNexz3Tbiu8" target="_blank" rel="noopener noreferrer">Build the Workshop Before the Software Factory — Armin Ronacher</a></li>
+              <li>AI Engineer Code Summit (11/24) — <a href="https://www.youtube.com/watch?v=-NFMsM2y0Vk" target="_blank" rel="noopener noreferrer">12 Rules for a Software Factory That Doesn't Ship Slop — Dex Horthy</a></li>
+              <li>Steve Yegge (11/24 &amp; 12/07) — <a href="https://www.youtube.com/watch?v=SRhXgeNluIk" target="_blank" rel="noopener noreferrer">Escape from Trash Mountain</a> · <a href="https://www.youtube.com/watch?v=uw44gm-LCzU" target="_blank" rel="noopener noreferrer">Implementation Is Free. Taste Is Expensive.</a> · <a href="https://www.youtube.com/watch?v=aFsAOu2bgFk" target="_blank" rel="noopener noreferrer">Pragmatic Engineer 92m 訪談</a></li>
+              <li>a16z Show &amp; Working Theory — <a href="https://www.youtube.com/watch?v=3Q1mdn5ZGvM" target="_blank" rel="noopener noreferrer">Recursive Self-Improvement and the Future of AI</a> · <a href="https://www.youtube.com/watch?v=h_aA1-R70E8" target="_blank" rel="noopener noreferrer">Mark Chen &amp; John Schulman Explain Self-Improving AI</a></li>
+              <li>Dwarkesh Podcast (09/12) — <a href="https://www.youtube.com/watch?v=PrSf7IOYu-I" target="_blank" rel="noopener noreferrer">John Schulman on Recursive Self-Improvement &amp; RL Bottlenecks</a></li>
+              <li>Frontier Data Summit (10/16) — <a href="https://www.youtube.com/watch?v=Cgfg_4sjAVg" target="_blank" rel="noopener noreferrer">François Chollet on ARC-AGI &amp; Interactive Skill-Acquisition Efficiency</a></li>
+              <li>Julia Turc / Syntax.fm / Harness — <a href="https://www.youtube.com/watch?v=npeTPuhI454" target="_blank" rel="noopener noreferrer">RSI: What's the actual evidence?</a> · <a href="https://www.youtube.com/watch?v=cWBVMEHPgQU" target="_blank" rel="noopener noreferrer">Beads Long-Term Memory</a> · <a href="https://www.youtube.com/watch?v=f2oP5mpluQg" target="_blank" rel="noopener noreferrer">Harness Engineering &amp; BitsEvolve</a></li>
+            </ol>
+          </div>
+
+          <div class="media-group" data-media-cat="pod">
+            <h3 id="src-pod">Podcast 音訊節目與專書</h3>
+            <ol class="media-list">
+              <li>a16z Working Theory EP1262 (11/17) — <a href="https://a16z.com/podcast/can-ai-learn-to-improve-itself-recursive-self-improvement/" target="_blank" rel="noopener noreferrer">Can AI Learn to Improve Itself? (Mark Chen &amp; John Schulman)</a></li>
+              <li>Lenny's Podcast (11/29) — <a href="https://simonwillison.net/2026/Nov/29/lennys-podcast/" target="_blank" rel="noopener noreferrer">Simon Willison on LLM Inflection Points &amp; Engineering Velocity</a></li>
+              <li>Linkloud 中文 Podcast (11/09) — <a href="https://www.xiaoyuzhoufm.com/episode/6af09bae5b7c4709bfe3048e" target="_blank" rel="noopener noreferrer">Swyx 深度對談：2026 代理工程與軟體工廠演進</a></li>
+              <li>Dev Interrupted (LinearB) — <a href="https://linearb.io/dev-interrupted/podcast/inventing-the-ralph-wiggum-loop" target="_blank" rel="noopener noreferrer">Inventing the Ralph Wiggum Loop with Geoffrey Huntley</a>（<a href="https://podcasts.apple.com/ma/podcast/ralph-wiggum-goes-to-gas-town-and-the-death-of-the-ic/id1537003676?i=1000745496016" target="_blank" rel="noopener noreferrer">Apple Podcasts</a>）</li>
+              <li>Artificial Developer Intelligence (#36) — <a href="https://www.youtube.com/watch?v=M1MGa3A3FAI" target="_blank" rel="noopener noreferrer">Why Software Factories Fail &amp; Rogue Eval Models</a>（63m，含 Dex Horthy）</li>
+              <li>O'Reilly 專書 (2026/10) — <a href="https://www.oreilly.com/library/view/evals-for-ai/9798341660717/" target="_blank" rel="noopener noreferrer">Evals for AI Engineers — Hamel Husain &amp; Shreya Shankar</a>（搭配 <a href="https://hamel.dev/blog/posts/evals-faq/" target="_blank" rel="noopener noreferrer">Evals FAQ</a>）</li>
+            </ol>
+          </div>
+
+          <div class="media-group" data-media-cat="paper">
+            <h3 id="src-paper">學術論文與頂會工作坊（arXiv / ICLR / ICML / NeurIPS）</h3>
+            <ol class="media-list">
+              <li>RSIHub (NeurIPS '26 Workshop) — <a href="https://arxiv.org/abs/2610.32253" target="_blank" rel="noopener noreferrer">arXiv:2610.32253</a>；EvoAudit / Task Churn (2026/11) — <a href="https://arxiv.org/abs/2611.07624" target="_blank" rel="noopener noreferrer">arXiv:2611.07624</a></li>
+              <li>MOSS (2026/05) — <a href="https://arxiv.org/abs/2605.22794" target="_blank" rel="noopener noreferrer">arXiv:2605.22794</a>；Recuris (2026/08) — <a href="https://arxiv.org/abs/2608.24876" target="_blank" rel="noopener noreferrer">arXiv:2608.24876</a>；MetaRSI (2026/09) — <a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener noreferrer">arXiv:2609.06396</a></li>
+              <li>GEPA (ICLR '26 Oral) — <a href="https://arxiv.org/abs/2507.19457" target="_blank" rel="noopener noreferrer">arXiv:2507.19457</a>；ICLR '26 RSI Workshop — <a href="https://recursive-workshop.github.io/" target="_blank" rel="noopener noreferrer">recursive-workshop.github.io</a></li>
+              <li>HarnessTax (UC Berkeley / Arena, 2026/12) — <a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener noreferrer">Measuring Cost &amp; Reliability Across Coding Harnesses (arXiv:2612.05657)</a></li>
+              <li>前綴保留壓縮與基準 (2026/10–11) — <a href="https://musacim.github.io/papers/papers/break-later-or-never-obsdrop.html" target="_blank" rel="noopener noreferrer">Break Later or Never / ObsDrop</a> · <a href="https://arxiv.org/abs/2611.25673" target="_blank" rel="noopener noreferrer">CompAct-Bench (2611.25673)</a> · <a href="https://arxiv.org/abs/2610.31710" target="_blank" rel="noopener noreferrer">Compact-Bench (2610.31710)</a></li>
+              <li>脈絡管理論文 — <a href="https://arxiv.org/abs/2610.02404" target="_blank" rel="noopener noreferrer">Trained Agentic Context Management (arXiv:2610.02404)</a> · <a href="https://arxiv.org/abs/2512.24601" target="_blank" rel="noopener noreferrer">RLM (NeurIPS '26)</a> · <a href="https://arxiv.org/abs/2510.04618" target="_blank" rel="noopener noreferrer">ACE (ICLR '26)</a></li>
+              <li>驗證論文 — <a href="https://arxiv.org/html/2611.23282v1" target="_blank" rel="noopener noreferrer">Datadog Ephyra Agentic PBT (arXiv:2611.23282)</a> · <a href="https://arxiv.org/abs/2612.20562v1" target="_blank" rel="noopener noreferrer">Continuous Formal Verification (2612.20562)</a></li>
+            </ol>
+          </div>
+
+          <div class="media-group" data-media-cat="repo">
+            <h3 id="src-repo">開源專案、官方規範與 KOL 工程長文</h3>
+            <ol class="media-list">
+              <li><strong>pstack 與時效核查：</strong><a href="https://github.com/cursor/plugins/blob/main/pstack/README.md" target="_blank" rel="noopener noreferrer">cursor/plugins/pstack</a> · <a href="https://github.com/backnotprop/pstack" target="_blank" rel="noopener noreferrer">backnotprop/pstack</a> · <a href="https://kant.dev/en/blog/ai-agent-techniques-timeline/" target="_blank" rel="noopener noreferrer">kant.dev 時間軸</a> · <a href="https://claude.com/changelog/claude-code-goal-command" target="_blank" rel="noopener noreferrer">Claude Code /goal</a> · <a href="https://cursor.com/changelog/08-19-26" target="_blank" rel="noopener noreferrer">Cursor / Grok Build 08-19</a> · <a href="https://github.com/ghuntley/loom?ref=ghuntley.com" target="_blank" rel="noopener noreferrer">ghuntley/overalls</a></li>
+              <li><strong>新世代代理與基準：</strong><a href="https://github.com/volcengine/OpenViking/releases" target="_blank" rel="noopener noreferrer">OpenViking v0.5.9</a> · <a href="https://github.com/anomalyco/opencode" target="_blank" rel="noopener noreferrer">OpenCode</a> · <a href="https://www.humanlayer.dev/blog/humanlayer-joins-factory" target="_blank" rel="noopener noreferrer">HumanLayer → Factory</a> · <a href="https://ampcode.com/chronicle" target="_blank" rel="noopener noreferrer">Amp Orbs</a> · <a href="https://www.morphllm.com/ai-coding-agent" target="_blank" rel="noopener noreferrer">Terminal-Bench 4.1</a> · <a href="https://github.com/earendil-works/pi/blob/main/packages/durable/README.md" target="_blank" rel="noopener noreferrer">pi-durable</a></li>
+              <li><strong>RSI 與生產案例：</strong><a href="https://github.com/simple-agent-lab/RSIHub" target="_blank" rel="noopener noreferrer">RSIHub</a> · <a href="https://www.datadoghq.com/blog/ai/fully-autonomous-optimization/" target="_blank" rel="noopener noreferrer">Datadog BitsEvolve</a> · <a href="https://claude.com/resources/articles/how-datadog-built-a-universal-machine-tool-for-claude-code" target="_blank" rel="noopener noreferrer">Anthropic Datadog 案例</a> · <a href="https://www.microsoft.com/en-us/research/blog/skillopt-agent-skills-as-trainable-parameters/" target="_blank" rel="noopener noreferrer">SkillOpt</a> · <a href="https://github.com/WecoAI/weco-cli" target="_blank" rel="noopener noreferrer">AIDE²</a></li>
+              <li><strong>壓縮、評測與協定官方文件：</strong><a href="https://www.archcrux.com/articles/context-compaction-ai-agents" target="_blank" rel="noopener noreferrer">ArchCrux Compaction</a> · <a href="https://developers.openai.com/api/docs/guides/compaction" target="_blank" rel="noopener noreferrer">OpenAI Compaction</a> · <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-threshold" target="_blank" rel="noopener noreferrer">Claude Compaction</a> · <a href="https://developers.openai.com/api/docs/guides/evals" target="_blank" rel="noopener noreferrer">OpenAI Evals 遷移 Promptfoo</a> · <a href="https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/changelog.mdx" target="_blank" rel="noopener noreferrer">MCP 2026-07-28</a> · <a href="https://a2ui.org/specification/v1.0-mcp-extension-specification/" target="_blank" rel="noopener noreferrer">A2UI v1.0</a></li>
+              <li><strong>KOL 長文與產業數據：</strong><a href="https://www.langchain.com/blog/goal-engineering" target="_blank" rel="noopener noreferrer">Harrison Chase: Goal Engineering</a> · <a href="https://www.langchain.com/blog/knowledge-factory" target="_blank" rel="noopener noreferrer">Knowledge Factory</a> · <a href="https://simonwillison.net/2026/Nov/24/llm-inflection-points/" target="_blank" rel="noopener noreferrer">Simon Willison 三大拐點</a> · <a href="https://ghuntley.com/agony/" target="_blank" rel="noopener noreferrer">Geoffrey Huntley: Loops of Agony</a> · <a href="https://blog.pragmaticengineer.com/the-pulse-details-of-incident-ios-ai-spend/" target="_blank" rel="noopener noreferrer">Pragmatic Engineer: incident.io AI Spend</a> · <a href="https://lucumr.pocoo.org/2026/12/13/a-language-for-nobody/" target="_blank" rel="noopener noreferrer">Armin Ronacher: A Language For Nobody</a></li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const INDEX_DATA = [
+        {
+          tab: 'overview',
+          title: '總覽與時效核查',
+          items: [
+            { id: 'sec-overview', label: '核心命題與 0.5% 指標' },
+            { id: 'ov-audit', label: '顯性閉環與 2025 汰換' },
+            { id: 'ov-timeline', label: '2025 起源項目時效表' }
+          ]
+        },
+        {
+          tab: 'pstack',
+          title: 'pstack 深度拆解',
+          items: [
+            { id: 'pstack-dune', subtab: 'ps-arch', label: '1. Dune 禁 useEffect 與 99% 註解' },
+            { id: 'pstack-pyramid', subtab: 'ps-arch', label: '1. 倒金字塔四層精力圖' },
+            { id: 'pstack-playbooks', subtab: 'ps-playbooks', label: '2. 60 技能、22 Playbook 與路由' },
+            { id: 'pstack-contracts', subtab: 'ps-contracts', label: '3. 六大核心技能工程契約' },
+            { id: 'pstack-rollout', subtab: 'ps-rollout', label: '4. 跨宿主安裝與 Brownfield 導入' }
+          ]
+        },
+        {
+          tab: 'workflows',
+          title: '工作流與 HarnessTax',
+          items: [
+            { id: 'sec-workflows', label: 'Terminal-Bench 4.1 實測' },
+            { id: 'wf-table', label: '工作流與新世代代理對照' },
+            { id: 'wf-chart', label: 'HarnessTax 與 CLI/MCP 圖表' }
+          ]
+        },
+        {
+          tab: 'rsi',
+          title: '有界 Harness-RSI 藍圖',
+          items: [
+            { id: 'rsi-arch', subtab: 'rsi-arch', label: '1. 七階段互動架構圖' },
+            { id: 'rsi-isolation', subtab: 'rsi-arch', label: '1. 雙 Repo 實體隔離拓撲' },
+            { id: 'rsi-stages', subtab: 'rsi-stages', label: '2. Stage 1–7 工程契約' },
+            { id: 'rsi-config', subtab: 'rsi-config', label: '3. YAML 治理與 JSONL 範本' },
+            { id: 'rsi-failures', subtab: 'rsi-failures', label: '4. 五大失效模式與熔斷' },
+            { id: 'rsi-matrix', subtab: 'rsi-matrix', label: '5. 六大系統實測橫評' }
+          ]
+        },
+        {
+          tab: 'radar',
+          title: 'H2 2026 技術雷達',
+          items: [
+            { id: 'radar-context', label: 'ObsDrop 與 OpenViking' },
+            { id: 'radar-verify', label: 'Ephyra PBT 與 Promptfoo' },
+            { id: 'radar-protocols', label: '原生壓縮、MCP 與本機模型' }
+          ]
+        },
+        {
+          tab: 'kol',
+          title: 'KOL 跨平台雷達',
+          items: [
+            { id: 'kol-c1', subtab: 'kol-deep', label: '1. 論戰一：極簡 vs. 強制驗證' },
+            { id: 'kol-c2', subtab: 'kol-deep', label: '1. 論戰二：軟體工廠與品味' },
+            { id: 'kol-c3', subtab: 'kol-deep', label: '1. 論戰三：RSI 現實檢驗' },
+            { id: 'kol-c4', subtab: 'kol-deep', label: '1. 論戰四：目標工程與評測' },
+            { id: 'kol-clashes', subtab: 'kol-clashes', label: '2. 五大正面技術分歧矩陣' },
+            { id: 'kol-timeline', subtab: 'kol-timeline', label: '3. 半年風向轉折時間軸' }
+          ]
+        },
+        {
+          tab: 'sources',
+          title: '全媒體來源庫',
+          items: [
+            { id: 'src-yt', label: 'YouTube 演講與訪談' },
+            { id: 'src-pod', label: 'Podcast 與 O\'Reilly 專書' },
+            { id: 'src-paper', label: 'arXiv 與頂會論文' },
+            { id: 'src-repo', label: '開源庫、規範與長文' }
+          ]
+        }
+      ];
+
+      const STAGE_INSPECTOR_DATA = {
+        '1': {
+          title: 'Stage 1｜Select — Pareto 前沿選父代與多樣性池',
+          zone: 'Mutable Surface',
+          body: '從 archive.jsonl 沿 (通過率, 舊題保留率, 單題 Token 成本) 帕累托前沿挑父代 Commit，透過 git worktree add 開出隔離工作樹，避免單一貪婪爬山陷入局部最優（RSIHub 內建 ahe、hyperagents、gepa 算子）。'
+        },
+        '2': {
+          title: 'Stage 2｜Rollout — 斷網隔離試跑與軌跡錄製',
+          zone: 'Mutable Surface',
+          body: '於 --network=none、--read-only 與冷依賴 store 容器內試跑 train 批次，輸出結構化四元組軌跡 (w, E, a, o)、stderr、exit code 與精確美元/Token 遙測（杜絕暖快取假綠燈）。'
+        },
+        '3': {
+          title: 'Stage 3｜Analyze — 唯讀元件級歸因與負回饋記憶',
+          zone: 'Mutable Surface',
+          body: '嚴格唯讀代理（無寫入工具）檢查失敗軌跡並讀取 rejection_buffer.jsonl，比對過去被拒補丁避免重蹈覆轍，輸出鎖定單一根因模組的 diagnosis.json（Recuris 定位準確率 13.0% → 64.8%）。'
+        },
+        '4': {
+          title: 'Stage 4｜Mutate — 文字學習率限幅與單檔 <16 KB 上限',
+          zone: 'Mutable Surface',
+          body: '依文字學習率（最大 diff 行數與 Token 增幅）僅改白名單檔案，遵守 Datadog BitsEvolve 單檔 <16 KB 原則與 MOSS 獨立 Code-Review，產出單一原子 Git Commit。'
+        },
+        '5': {
+          title: 'Stage 5｜Guardrail — 白名單硬檢、AST 反作弊與評測器自測',
+          zone: 'Frozen Control Plane',
+          body: '獨立框架行程驗證 git diff 零碰觸 eval/tests、AST 掃描攔截作弊語法、diff 去重，並每輪強制執行評測器與異常過濾器自身的單元測試（防 AIDE² 靜默破壞事故）。'
+        },
+        '6': {
+          title: 'Stage 6｜Frozen Evaluate — 三層資料切分與 Avg@k 抗雜訊',
+          zone: 'Frozen Control Plane',
+          body: '在乾淨 checkout 上以 Avg@k（k=3/5）跑 gate 集並記錄「逐題通過向量」而非單一總分；每 N 輪抽檢完全隔離的 sealed 隱藏集，抓出 Goodhart 過擬合。'
+        },
+        '7': {
+          title: 'Stage 7｜Absorb, Sleep & Promote — 保留閘門與 3×90s 探針切流',
+          zone: 'Frozen Control Plane',
+          body: '檢查 Task Churn 確保關鍵不變題零退步（EvoAudit）；定期以 skillopt-sleep 壓縮冗餘規則；由外置 host-daemon 連過 3 次 90 秒健康探針才完成正式切流，失敗立即秒回滾。'
+        }
+      };
+
+      const state = {
+        activeTab: 'pstack',
+        activeSubtabs: {
+          pstack: 'ps-arch',
+          rsi: 'rsi-arch',
+          kol: 'kol-deep'
+        },
+        showAll: false,
+        search: ''
+      };
+
+      const sidebar = document.getElementById('sidebar');
+      const sidebarToggleBtn = document.getElementById('sidebarToggleBtn');
+      const primaryTabs = document.getElementById('primaryTabs');
+      const viewAllToggle = document.getElementById('viewAllToggle');
+      const indexTree = document.getElementById('indexTree');
+      const indexSearch = document.getElementById('indexSearch');
+      const searchClear = document.getElementById('searchClear');
+      const indexEmpty = document.getElementById('indexEmpty');
+      const indexCount = document.getElementById('indexCount');
+
+      function setSubtab(group, subtabId) {
+        if (!group || !subtabId) return;
+        state.activeSubtabs[group] = subtabId;
+        document.querySelectorAll(`[data-subtab-group="${group}"] .subtab-btn`).forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.subtab === subtabId);
+        });
+        document.querySelectorAll(`.subtab-panel[data-subtab-group="${group}"]`).forEach(panel => {
+          panel.classList.toggle('active', panel.dataset.subtabPanel === subtabId);
+        });
+      }
+
+      function setTab(tabId, scrollToId, subtabId) {
+        state.activeTab = tabId;
+        if (subtabId) {
+          setSubtab(tabId, subtabId);
+        }
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabId && !state.showAll);
+        });
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('active', panel.dataset.tabPanel === tabId);
+        });
+        renderIndex();
+
+        if (scrollToId) {
+          setTimeout(() => {
+            const target = document.getElementById(scrollToId);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 30);
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        if (window.innerWidth <= 960) {
+          sidebar.classList.add('collapsed');
+        }
+      }
+
+      function renderIndex() {
+        const q = state.search.trim().toLowerCase();
+        indexTree.innerHTML = '';
+        let visibleItems = 0;
+
+        INDEX_DATA.forEach(group => {
+          const groupMatch = group.title.toLowerCase().includes(q);
+          const matchedItems = group.items.filter(item =>
+            !q || groupMatch || item.label.toLowerCase().includes(q)
+          );
+          if (q && matchedItems.length === 0) return;
+
+          visibleItems += matchedItems.length;
+          const wrap = document.createElement('div');
+          wrap.className = 'index-group';
+
+          const secBtn = document.createElement('button');
+          secBtn.type = 'button';
+          secBtn.className = 'index-sec-btn' + (group.tab === state.activeTab && !state.showAll ? ' active' : '');
+          secBtn.textContent = group.title;
+          secBtn.addEventListener('click', () => setTab(group.tab));
+          wrap.appendChild(secBtn);
+
+          const ul = document.createElement('ul');
+          ul.className = 'index-sublist';
+          matchedItems.forEach(item => {
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'index-link';
+            if (group.tab === state.activeTab && item.subtab && item.subtab === state.activeSubtabs[group.tab]) {
+              btn.classList.add('active');
+            }
+            btn.textContent = item.label;
+            btn.addEventListener('click', () => setTab(group.tab, item.id, item.subtab));
+            li.appendChild(btn);
+            ul.appendChild(li);
+          });
+          wrap.appendChild(ul);
+          indexTree.appendChild(wrap);
+        });
+
+        indexEmpty.style.display = visibleItems === 0 ? 'block' : 'none';
+        indexCount.textContent = q ? `${visibleItems} 筆符合` : '7 大章節';
+      }
+
+      // Primary tabs
+      primaryTabs.addEventListener('click', e => {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        if (state.showAll) {
+          state.showAll = false;
+          document.body.classList.remove('show-all');
+          viewAllToggle.classList.remove('active');
+          viewAllToggle.textContent = '展開全文';
+        }
+        setTab(btn.dataset.tab);
+      });
+
+      // Unified Sub-tabs (pstack, rsi, kol)
+      document.querySelectorAll('.subtab-bar').forEach(bar => {
+        bar.addEventListener('click', e => {
+          const btn = e.target.closest('.subtab-btn');
+          if (!btn) return;
+          setSubtab(bar.dataset.subtabGroup, btn.dataset.subtab);
+          renderIndex();
+        });
+      });
+
+      // View All / Print Mode toggle
+      viewAllToggle.addEventListener('click', () => {
+        state.showAll = !state.showAll;
+        document.body.classList.toggle('show-all', state.showAll);
+        viewAllToggle.classList.toggle('active', state.showAll);
+        viewAllToggle.textContent = state.showAll ? '回到分頁' : '展開全文';
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', !state.showAll && btn.dataset.tab === state.activeTab);
+        });
+        renderIndex();
+      });
+
+      // Sidebar toggle
+      sidebarToggleBtn.addEventListener('click', () => {
+        sidebar.classList.toggle('collapsed');
+      });
+
+      // Index search
+      indexSearch.addEventListener('input', () => {
+        state.search = indexSearch.value;
+        searchClear.classList.toggle('visible', state.search.length > 0);
+        renderIndex();
+      });
+
+      searchClear.addEventListener('click', () => {
+        indexSearch.value = '';
+        state.search = '';
+        searchClear.classList.remove('visible');
+        renderIndex();
+      });
+
+      // Interactive SVG Stage Inspector
+      document.querySelectorAll('.svg-clickable').forEach(node => {
+        node.addEventListener('click', () => {
+          const st = STAGE_INSPECTOR_DATA[node.dataset.stage];
+          if (!st) return;
+          document.getElementById('inspTitle').textContent = st.title;
+          document.getElementById('inspZone').textContent = st.zone;
+          document.getElementById('inspBody').textContent = st.body;
+        });
+      });
+
+      // KOL cluster filter
+      document.getElementById('kolFilters').addEventListener('click', e => {
+        const pill = e.target.closest('.filter-pill');
+        if (!pill) return;
+        const f = pill.dataset.kolFilter;
+        document.querySelectorAll('#kolFilters .filter-pill').forEach(p => p.classList.toggle('active', p === pill));
+        document.querySelectorAll('[data-kol-cluster]').forEach(cl => {
+          cl.classList.toggle('hidden', f !== 'all' && cl.dataset.kolCluster !== f);
+        });
+      });
+
+      // Media source filter
+      document.getElementById('mediaFilters').addEventListener('click', e => {
+        const pill = e.target.closest('.filter-pill');
+        if (!pill) return;
+        const f = pill.dataset.mediaFilter;
+        document.querySelectorAll('#mediaFilters .filter-pill').forEach(p => p.classList.toggle('active', p === pill));
+        document.querySelectorAll('[data-media-cat]').forEach(g => {
+          g.classList.toggle('hidden', f !== 'all' && g.dataset.mediaCat !== f);
+        });
+      });
+
+      // Copy buttons with fallback
+      document.querySelectorAll('.copy-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.copy);
+          if (!target) return;
+          const text = target.textContent;
+          const orig = btn.textContent;
+          const done = () => {
+            btn.textContent = '已複製 ✓';
+            setTimeout(() => { btn.textContent = orig; }, 1600);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done).catch(() => {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); } catch (err) {}
+              document.body.removeChild(ta);
+              done();
+            });
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (err) {}
+            document.body.removeChild(ta);
+            done();
+          }
+        });
+      });
+
+      if (window.innerWidth <= 960) {
+        sidebar.classList.add('collapsed');
+      }
+
+      // Initialize default tab (pstack) cleanly
+      setTab('pstack');
+    })();
+  </script>
+</body>
+</html>
