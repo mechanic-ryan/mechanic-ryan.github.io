@@ -115,6 +115,69 @@ function initSearch() {
 
       lunr.tokenizer.separator = {{ site.search.tokenizer_separator | default: site.search_tokenizer_separator | default: "/[\s\-/]+/" }}
 
+      // Site addition: Chinese has no spaces between words, so the default tokenizer
+      // treats a whole Chinese sentence as one token and queries like "類比" never match.
+      // Split every run of CJK characters into overlapping bigrams, plus single characters
+      // so one-character queries still match. Latin tokens are left unchanged.
+      // Used both when building the index and when tokenizing the query.
+      ;(function(){
+        if (lunr.tokenizer.__cjkBigrams) { return; }
+        var baseTokenizer = lunr.tokenizer;
+        var cjkClass = '\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff\\u3040-\\u30ff\\uac00-\\ud7af';
+        var cjkTest = new RegExp('[' + cjkClass + ']');
+        function cloneToken(token, str, start, length) {
+          var meta = lunr.utils.clone(token.metadata) || {};
+          if (token.metadata && token.metadata.position) { meta.position = [start, length]; }
+          return new lunr.Token(str, meta);
+        }
+        function wrapped(obj, metadata) {
+          var tokens = baseTokenizer(obj, metadata);
+          var out = [];
+          for (var i = 0; i < tokens.length; i++) {
+            var token = tokens[i];
+            var str = token.str;
+            if (!cjkTest.test(str)) { out.push(token); continue; }
+            var pos = token.metadata && token.metadata.position ? token.metadata.position : null;
+            var base = pos ? pos[0] : 0;
+            var re = new RegExp('[' + cjkClass + ']+|[^' + cjkClass + ']+', 'g');
+            var m;
+            while ((m = re.exec(str)) !== null) {
+              var piece = m[0];
+              var start = m.index;
+              if (!cjkTest.test(piece)) {
+                out.push(cloneToken(token, piece, base + start, piece.length));
+                continue;
+              }
+              if (piece.length === 1) {
+                out.push(cloneToken(token, piece, base + start, 1));
+              }
+              for (var k = 0; k + 1 < piece.length; k++) {
+                out.push(cloneToken(token, piece.substr(k, 2), base + start + k, 2));
+              }
+            }
+          }
+          return out;
+        }
+        wrapped.__cjkBigrams = true;
+        // lunr's trimmer strips leading/trailing \W characters, and \W matches every CJK
+        // character, which would erase the bigrams. Keep CJK characters when trimming.
+        if (!lunr.trimmer.__cjkSafe) {
+          var cjkKeep = '\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af';
+          var lead = new RegExp('^[^\\w' + cjkKeep + ']+');
+          var tail = new RegExp('[^\\w' + cjkKeep + ']+$');
+          var safeTrimmer = function (token) {
+            return token.update(function (str) { return str.replace(lead, '').replace(tail, ''); });
+          };
+          safeTrimmer.__cjkSafe = true;
+          lunr.trimmer = safeTrimmer;
+        }
+        lunr.tokenizer = wrapped;
+        Object.defineProperty(lunr.tokenizer, 'separator', {
+          get: function(){ return baseTokenizer.separator; },
+          set: function(v){ baseTokenizer.separator = v; }
+        });
+      })();
+
       var index = lunr(function(){
         this.ref('id');
         this.field('title', { boost: 200 });
@@ -226,7 +289,7 @@ function searchLoaded(index, docs) {
     if (results.length == 0) {
       var noResultsDiv = document.createElement('div');
       noResultsDiv.classList.add('search-no-result');
-      noResultsDiv.innerText = 'No results found';
+      noResultsDiv.innerText = (location.pathname === '/en' || location.pathname === '/en/' || location.pathname.indexOf('/en/') === 0) ? 'No results found' : '找不到符合的結果';
       searchResults.appendChild(noResultsDiv);
 
     } else {
@@ -409,6 +472,18 @@ function searchLoaded(index, docs) {
     }
 
     function addHighlightedText(parent, text, start, end, positions) {
+      // Site addition: CJK bigrams overlap, so merge overlapping highlight ranges first.
+      var merged = [];
+      positions.forEach(function (position) {
+        var from = position[0], to = position[0] + position[1];
+        var last = merged[merged.length - 1];
+        if (last && from <= last[0] + last[1]) {
+          last[1] = Math.max(last[0] + last[1], to) - last[0];
+        } else {
+          merged.push([from, to - from]);
+        }
+      });
+      positions = merged;
       var index = start;
       for (var i in positions) {
         var position = positions[i];

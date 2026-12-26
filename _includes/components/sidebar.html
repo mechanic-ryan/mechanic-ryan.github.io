@@ -15,7 +15,11 @@
     {%- assign sb_head = page.url | slice: 0, 4 -%}
     {%- assign sb_lang = 'zh' -%}
     {%- if sb_head == '/en/' or page.url == '/en' -%}{%- assign sb_lang = 'en' -%}{%- endif -%}
-    {%- if sb_lang == 'en' -%}
+    {%- if page.url == '/404.html' -%}
+    {%- comment -%}Site addition: the 404 page is shared by both languages; script below shows the matching title and nav.{%- endcomment -%}
+    <a href="{{ '/en/' | relative_url }}" class="site-title lh-tight" lang="en" data-404-lang="en" hidden>Ryan's Notes</a>
+    <a href="{{ '/' | relative_url }}" class="site-title lh-tight" data-404-lang="zh">{% include title.html %}</a>
+    {%- elsif sb_lang == 'en' -%}
     <a href="{{ '/en/' | relative_url }}" class="site-title lh-tight" lang="en">Ryan's Notes</a>
     {%- else -%}
     <a href="{{ '/' | relative_url }}" class="site-title lh-tight">{% include title.html %}</a>
@@ -28,7 +32,12 @@
   </div>
 
   {%- comment -%}Site addition (bilingual): list only the pages of the current language.{%- endcomment -%}
+  {%- if page.url == '/404.html' -%}
+  <div data-404-lang="zh">{% include_cached components/site_nav.html lang="zh" %}</div>
+  <div data-404-lang="en" hidden>{% include_cached components/site_nav.html lang="en" %}</div>
+  {%- else -%}
   {% include_cached components/site_nav.html lang=sb_lang %}
+  {%- endif -%}
 
   {%- comment -%}
     Site addition: optional "on this page" index in the sidebar.

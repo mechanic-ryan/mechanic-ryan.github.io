@@ -1,0 +1,48 @@
+---
+layout: default
+title: 404
+permalink: /404.html
+nav_exclude: true
+search_exclude: true
+lang_switch: false
+---
+
+<div id="not-found-zh" lang="zh-Hant">
+  <h1>找不到這個頁面</h1>
+  <p>你要找的頁面不存在，可能已經移動或刪除。可以用左側目錄（手機上是右上角的選單）或上方的搜尋框尋找，或回到 <a href="{{ '/' | relative_url }}">首頁</a>。</p>
+</div>
+
+<div id="not-found-en" lang="en" hidden>
+  <h1>Page not found</h1>
+  <p>The page you requested does not exist. It may have been moved or deleted. Use the navigation or the search box to find what you are looking for, or go to the <a href="{{ '/en/' | relative_url }}">English home page</a>.</p>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var en = location.pathname === '/en' || location.pathname.indexOf('/en/') === 0;
+  var zhBlock = document.getElementById('not-found-zh');
+  var enBlock = document.getElementById('not-found-en');
+  document.querySelectorAll('[data-404-lang]').forEach(function (el) {
+    el.hidden = el.getAttribute('data-404-lang') !== (en ? 'en' : 'zh');
+  });
+  if (en) {
+    zhBlock.hidden = true;
+    enBlock.hidden = false;
+    document.documentElement.lang = 'en';
+    document.title = "Page not found | Ryan's Notes";
+    var aux = document.querySelector('.aux-nav-list-item a');
+    if (aux && aux.textContent.trim() === 'GitHub 原始檔') { aux.textContent = 'GitHub source'; }
+    var search = document.getElementById('search-input');
+    if (search) { search.placeholder = "Search Ryan's Notes"; }
+    var label = document.querySelector('.search-label .sr-only');
+    if (label) { label.textContent = "Search Ryan's Notes"; }
+    var back = document.getElementById('back-to-top');
+    if (back) { back.textContent = 'Back to top'; }
+    document.querySelectorAll('footer p.text-small, .site-footer').forEach(function (el) {
+      if (el.children.length === 0 && el.textContent.trim() === 'Ryan 的筆記') { el.textContent = "Ryan's Notes"; }
+    });
+  } else {
+    document.title = '找不到這個頁面 | Ryan 的筆記';
+  }
+});
+</script>

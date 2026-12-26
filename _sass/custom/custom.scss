@@ -151,3 +151,8 @@
     display: none;
   }
 }
+
+// Site addition: the 404 page carries both site titles and both navs; keep the hidden one hidden.
+[data-404-lang][hidden] {
+  display: none !important;
+}

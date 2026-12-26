@@ -45,12 +45,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   {% include_cached favicon.html %}
+  {%- comment -%}Site addition: SVG icon, PNG fallback and Apple touch icon. favicon.ico is picked up by the include above.{%- endcomment -%}
+  <link rel="icon" href="{{ '/favicon.svg' | relative_url }}" type="image/svg+xml">
+  <link rel="icon" href="{{ '/favicon-32.png' | relative_url }}" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | relative_url }}">
 
-  {%- comment -%}Site addition (bilingual): English pages use the English site name in <title> and og:site_name.{%- endcomment -%}
+  {%- comment -%}Site addition (bilingual): English pages use the English site name in <title> and og:site_name, and an English meta description.{%- endcomment -%}
   {%- capture seo_tags -%}{% seo %}{%- endcapture -%}
   {%- assign seo_head = page.url | slice: 0, 4 -%}
   {%- if seo_head == '/en/' or page.url == '/en' -%}
-    {%- assign seo_tags = seo_tags | replace: ' | Ryan 的筆記</title>', " | Ryan's Notes</title>" | replace: 'og:site_name" content="Ryan 的筆記"', 'og:site_name" content="Ryan&#39;s Notes"' -%}
+    {%- assign seo_tags = seo_tags | replace: ' | Ryan 的筆記</title>', " | Ryan's Notes</title>" | replace: 'og:site_name" content="Ryan 的筆記"', 'og:site_name" content="Ryan&#39;s Notes"' | replace: 'content="Ryan 的技術文件與心得整理"', 'content="Ryan’s technical docs and reading notes"' | replace: '"description":"Ryan 的技術文件與心得整理"', '"description":"Ryan’s technical docs and reading notes"' -%}
   {%- endif -%}
   {{ seo_tags }}
 
