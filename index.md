@@ -14,6 +14,14 @@ nav_order: 1
 
 ## 最新文章
 
+[LLM 後訓練技術讀書筆記（2026）]({{ '/notes/llm-post-training-techniques/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
+
+整理一份以類比佈局為範例的後訓練教學：SFT、LoRA、RLHF、DPO、RLVR、GRPO 與 Agent RL，核對原文引用，並補充 DPO 變體、GRPO 改良、資料整理與評測。
+
+[LLM 後訓練的商業模式讀書筆記（2026）]({{ '/notes/llm-post-training-business-model/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
+
+整理閉源模型供應商代管後訓練的架構、收費、蒸餾限制與供應商鎖定，並逐項核對四個企業案例的公開來源。
+
 [Agentic EDA 業界脈動與急迫需求（2026）]({{ '/notes/agentic-eda-industry-landscape-2026/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
 
 整理新創、EDA 大廠與晶片廠內部的 Agentic 流程，結合學界進展，排序最急迫的需求與可行方法。
