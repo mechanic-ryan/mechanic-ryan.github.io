@@ -1,15 +1,15 @@
 ---
-title: LLM 後訓練技術讀書筆記（2026）
+title: LLM 後訓練技術整理（2026）
 layout: default
-parent: 心得整理
-nav_order: 4
+parent: 技術文件
+nav_order: 3
 sidebar_toc: true
 ---
 
-# LLM 後訓練技術讀書筆記（2026）
+# LLM 後訓練技術整理（2026）
 {: .no_toc }
 
-整理日期：2026-12-26（Asia/Taipei）｜來源：我從公司信箱寄給自己的〈A Practical Tutorial on Modern LLM Post-Training〉（2026 Edition）｜搭配原文查核與技術補充
+整理日期：2026-12-26（Asia/Taipei）｜主題：SFT、LoRA、RLHF、DPO、RLVR、GRPO、Agent RL，以類比佈局為貫穿範例
 {: .fs-5 .fw-300 }
 
 <details open markdown="block">
@@ -24,16 +24,15 @@ sidebar_toc: true
 ## 導讀
 {: #intro}
 
-原文是一份以**類比佈局**為貫穿範例的後訓練（post-training）教學：從 SFT、LoRA，到 RLHF、DPO、RLVR、GRPO，再到多步驟的 Agent RL。它的核心觀點很清楚：
+後訓練（post-training）是模型在預訓練之後，進一步學會特定能力與行為的階段。本文以**類比佈局**為貫穿範例，依序整理 SFT、LoRA、RLHF、DPO、RLVR、GRPO，以及多步驟的 Agent RL，並補上各種損失函數的形式、DPO 的變體、GRPO 的 2025 年改良、獎勵模型、資料整理與評測。
+
+理解這些技術，最重要的一個區分是：
 
 > SFT 教模型「專家會怎麼做」；偏好最佳化教模型「哪個方案比較好」；強化學習教模型「哪些決策會帶來成功的結果」。
 
-本筆記做三件事：
-1. 依原文順序整理各技術的原理與適用情境。
-2. 把原文引用的 12 個來源逐一打開核對（見[原文查核](#fact-check)）。
-3. 補上原文較薄的部分：各種損失函數的形式、DPO 的變體、GRPO 的 2025 年改良、獎勵模型、資料整理與評測（見[技術補充](#deep-dive)）。
+這些技術彼此互補，現代推理模型通常組合使用，而不是只選其中一種（[DeepSeek-R1](https://arxiv.org/abs/2501.12948)、[Qwen3](https://arxiv.org/abs/2505.09388)）。
 
-相關閱讀：[LLM 後訓練的商業模式讀書筆記](/notes/llm-post-training-business-model/)、[Agentic EDA 與類比佈局論文讀書心得](/notes/eda-analog-layout-papers-2025-2026/)、[Agentic EDA 業界脈動與急迫需求](/notes/agentic-eda-industry-landscape-2026/)。
+相關閱讀：[LLM 後訓練的商業模式](/notes/llm-post-training-business-model/)、[Agentic EDA 與類比佈局論文讀書心得](/notes/eda-analog-layout-papers-2025-2026/)、[Agentic EDA 業界脈動與急迫需求](/notes/agentic-eda-industry-landscape-2026/)。
 
 ## 一、基本概念
 {: #basics}
@@ -44,7 +43,7 @@ sidebar_toc: true
 - **訓練時與推論時**：SKILL.md、RAG、工具呼叫改變的是模型**推論時看到的內容**，不改權重；後訓練則改權重。兩者互補。
 - **對齊與領域適應**：對齊是讓行為符合期望目標，領域適應是提升特定領域的能力。兩者都可以用 SFT、偏好或 RL，並不是後訓練的兩種互斥定義。
 
-原文用培養一位初階類比佈局工程師來類比：閱讀原理（預訓練）、模仿資深工程師（SFT）、比較哪個擺置較好（偏好學習）、動手嘗試並看驗證結果（RL）、累積跨電路經驗（Agent RL）。
+可以用培養一位初階類比佈局工程師來類比：閱讀原理（預訓練）、模仿資深工程師（SFT）、比較哪個擺置較好（偏好學習）、動手嘗試並看驗證結果（RL）、累積跨電路經驗（Agent RL）。
 
 ## 二、SFT：監督式微調
 {: #sft}
@@ -58,6 +57,8 @@ SFT 是模仿學習。給模型「輸入 → 專家輸出」的示範，例如�
 **SFT 能做到**：辨識 common-centroid 等常見結構、產生合法的結構化佈局指令、重現示範過的除錯流程。
 **限制**：它不會直接教模型判斷一個沒見過的佈局是否滿足電氣需求。模型可能很會模仿「看起來像專家」的佈局，卻不是好的最佳化器。
 
+SFT 在推理模型的開發中仍然是基礎步驟，例如 [Qwen3](https://arxiv.org/abs/2505.09388) 的後訓練流程包含長思維鏈的冷啟動 SFT，[DeepSeekMath](https://arxiv.org/abs/2402.03300) 也先在數學語料上做指令微調，再進行 GRPO。
+
 ## 三、LoRA 與 QLoRA：讓微調變得負擔得起
 {: #lora}
 
@@ -66,6 +67,8 @@ LoRA 與 QLoRA **不是**新的學習目標，而是減少訓練成本的參數�
 - **LoRA**（[Hu et al., 2021](https://arxiv.org/abs/2106.09685)）：凍結原權重 W，只學一個低秩修正 `W' = W + (α/r)·BA`，其中 B、A 的秩 r 遠小於 W 的維度。α/r 是縮放係數。
 - **QLoRA**（[Dettmers et al., 2023](https://arxiv.org/abs/2305.14314)）：把凍結的基底模型量化成 4-bit（NF4），搭配 double quantization 與 paged optimizer，在單張 48GB GPU 上微調 65B 模型。
 - LoRA 也能用在偏好最佳化或 RL 的更新上，不只限於 SFT。
+
+簡單記：SFT 決定模型學什麼；LoRA 決定訓練哪些參數；QLoRA 進一步降低記憶體需求。
 
 ## 四、RLHF、RLAIF 與 DPO：從偏好學習
 {: #preference}
@@ -80,7 +83,7 @@ LoRA 與 QLoRA **不是**新的學習目標，而是減少訓練成本的參數�
 2. 收集人類對多個回答的排序，訓練**獎勵模型**。常用 Bradley–Terry 模型：`L_RM = − log σ(r(x, y_w) − r(x, y_l))`。
 3. 用 PPO 最佳化策略，同時以 KL 懲罰限制它不要偏離參考模型太遠：`max E[r(x, y)] − β·KL(π_θ ‖ π_ref)`。
 
-原文提醒：人類偏好不等於客觀的物理正確性。專家可能偏好看起來對稱的佈局，但萃取後的電氣表現較差。偏好資料應補足、而不是取代工程驗證。
+要注意：人類偏好不等於客觀的物理正確性。專家可能偏好看起來對稱的佈局，但萃取後的電氣表現較差。偏好資料應補足、而不是取代工程驗證。
 
 ### RLAIF
 {: #rlaif}
@@ -94,14 +97,14 @@ LoRA 與 QLoRA **不是**新的學習目標，而是減少訓練成本的參數�
 
 `L_DPO = − log σ( β·log[π_θ(y_w|x)/π_ref(y_w|x)] − β·log[π_θ(y_l|x)/π_ref(y_l|x)] )`
 
-DPO 適合已經有可靠偏好對的情況；但它主要從既有比較的分布中學習，不會主動探索新的物理方案。變體見[技術補充](#dpo-variants)。
+DPO 適合已經有可靠偏好對的情況；但它主要從既有比較的分布中學習，不會主動探索新的物理方案。變體見[延伸閱讀](#dpo-variants)。
 
 ## 五、RLVR：從可驗證的結果學習
 {: #rlvr}
 
 2025–2026 年的推理模型，愈來愈多改問：「環境能不能判斷模型是否真的解出問題？」這類做法稱為**可驗證獎勵的強化學習（RLVR）**。[DeepSeek-R1](https://arxiv.org/abs/2501.12948) 展示了以 RL 大幅提升推理能力；「RLVR」這個名稱則由 [Tülu 3](https://arxiv.org/abs/2411.15124) 推廣。
 
-佈局例子（原文的分數是教學用的假設值）：
+佈局例子（分數為示意用的假設值）：
 
 | 候選 | DRC | LVS | 電氣檢查 | 示意獎勵 |
 | :--- | :--- | :--- | :--- | :--- |
@@ -109,7 +112,7 @@ DPO 適合已經有可靠偏好對的情況；但它主要從既有比較的分�
 | B | 通過 | 通過 | 勉強 | 0.6 |
 | C | 通過 | 通過 | 良好 | 0.9 |
 
-重點：**RLVR 描述的是回饋的來源，不是特定演算法**。PPO、GRPO 等都可以搭配可驗證獎勵。
+和 SFT 不同，RLVR 不一定要事先給出理想解；模型可以抽樣候選方案、觀察評估結果，再把策略調整到成功的決策上。重點是：**RLVR 描述的是回饋的來源，不是特定演算法**。PPO、GRPO 等都可以搭配可驗證獎勵。
 
 ## 六、GRPO：為什麼要比較多次嘗試
 {: #grpo}
@@ -120,19 +123,36 @@ GRPO（Group Relative Policy Optimization）出自 [DeepSeekMath](https://arxiv.
 
 再用類似 PPO 的裁剪機率比更新策略，並可加上對參考策略的 KL 懲罰。因為基準線來自同組其他樣本，**不需要 PPO 的價值（critic）模型**，省下大量記憶體。
 
-限制：如果一組內所有回答的獎勵都相同，優勢全為 0，這一組就沒有學習訊號。
+限制：如果一組內所有回答的獎勵都相同，優勢全為 0，這一組就沒有學習訊號。訓練需要結果有差異、能觀察到不同選擇後果的題目。
 
 ## 七、Agent RL：學習多步驟的設計決策
 {: #agent-rl}
 
 真實的類比佈局是一連串相依的決策：分組、擺置匹配元件、設定繞線限制、繞線、跑 DRC/LVS、檢查失敗、修改、評估萃取後的電氣行為。一條軌跡記錄整個過程的狀態、動作、觀察與結果。
 
-原文引用的 EMNLP 2026 研究（[From Agent Skills to Executable Environments](https://aclanthology.org/2026.emnlp-main.305/)）從 agent skills 合成可執行環境，第一輪產出 500 個環境與約 12K 條已驗證的多輪軌跡，再用迭代式 GRPO（Fathoming）訓練 4B 模型。
+2026 年的研究愈來愈多使用可執行環境與已驗證的軌跡來訓練工具使用能力。例如 EMNLP 2026 的 [From Agent Skills to Executable Environments](https://aclanthology.org/2026.emnlp-main.305/) 從 agent skills 合成可執行環境，第一輪產出 500 個環境與約 12K 條已驗證的多輪軌跡，再用迭代式 GRPO（Fathoming）訓練 4B 模型。
 
-訓練要成功，需要**可還原的狀態、可重現的工具執行，以及準確的驗證回饋**。原文特別註明，圖中的訓練環境是概念示意，並非已存在的產品整合。
+一個簡化的訓練流程：
+
+```
+對每個訓練電路：
+    還原初始狀態
+    產生多條 agent 軌跡
+    對每條軌跡：
+        執行允許的擺置／繞線動作
+        記錄觀察
+        執行獨立驗證
+        給定獎勵
+    比較各軌跡的獎勵
+    用策略最佳化更新模型
+```
+
+這樣訓練出的模型，不只知道該建議什麼解，也可能學會下一步該採取哪個工程動作。訓練要成功，需要**可還原的狀態、可重現的工具執行，以及準確的驗證回饋**。
 
 ## 八、結果獎勵與過程獎勵
 {: #prm}
+
+RL 的一個難題是判斷哪個中間決策造成了成功或失敗。
 
 | 特性 | 結果獎勵（ORM） | 過程獎勵（PRM） |
 | :--- | :--- | :--- |
@@ -141,13 +161,15 @@ GRPO（Group Relative Policy Optimization）出自 [DeepSeekMath](https://arxiv.
 | 診斷失敗 | 有限 | 較有資訊 |
 | 主要風險 | 回饋稀疏 | 中間判斷錯誤 |
 
-過程獎勵模型的資料生成、建模與用法，可參考 [2026 年 ACL 綜述](https://aclanthology.org/2026.acl-long.163/)。原文的區分很實用：工具狀態轉換的驗證結果，比 AI 對模型推理過程的主觀判斷更有權威。
+在佈局中，結果獎勵回答「最終佈局是否通過驗證並滿足電氣限制」；過程獎勵則檢查中間步驟，例如是否正確辨識匹配限制、擺置是否合法、繞線是否保持連通、修改是否真的消除違規。
+
+過程獎勵模型的資料生成、建模與用法，可參考 [2026 年 ACL 綜述](https://aclanthology.org/2026.acl-long.163/)。一個實用的區分是：工具狀態轉換的驗證結果，比 AI 對模型推理過程的主觀判斷更有權威。
 
 ## 九、合成資料與蒸餾
 {: #distill}
 
 - **合成資料**：產生電路變化或候選佈局，跑驗證工具，剔除不合法的，保留多樣且已驗證的樣本。
-- **拒絕採樣微調（RFT）**：對每題抽樣多個回答，只留下通過驗證的，再用 SFT 訓練。它和 RL 不同：SFT 損失不會依連續的獎勵值去強化或懲罰輸出。
+- **拒絕採樣微調**：對每題抽樣多個回答，只留下通過驗證的，再用 SFT 訓練。它和 RL 不同：SFT 損失不會依連續的獎勵值去強化或懲罰輸出（[DeepSeekMath](https://arxiv.org/abs/2402.03300)）。
 - **蒸餾**：讓較小的學生模型學習較強教師模型的輸出或機率分布。DeepSeek-R1 與 [Qwen3](https://arxiv.org/abs/2505.09388) 都報告把推理能力轉移到較小模型。蒸餾不保證學生能重現教師在新問題上的全部能力。
 
 ## 十、同一個佈局問題的三種學法
@@ -160,6 +182,8 @@ GRPO（Group Relative Policy Optimization）出自 [DeepSeekMath](https://arxiv.
 | SFT | 電路限制 → 專家的 common-centroid 流程 | 模仿損失 | 更可能重現示範流程 |
 | DPO | 偏好與被拒的方案 | 成對偏好損失 | 更偏好某類方案 |
 | Agent RL + 可驗證獎勵 | 初始佈局狀態與限制 | 驗證結果與中間獎勵 | 更可能選擇結果較好的動作序列 |
+
+對物理最佳化而言，第三種方法特別值得關注，因為學習訊號可以納入真實的工程結果；但它的實作難度也明顯較高。
 
 ## 十一、技術對照表
 {: #map}
@@ -178,7 +202,7 @@ GRPO（Group Relative Policy Optimization）出自 [DeepSeekMath](https://arxiv.
 | 蒸餾 | 教師輸出 | 模仿／分布損失 | 中 | 較小的專用模型 |
 | Agent RL | 有狀態的工具軌跡 | 環境回饋 | 很高 | 多步驟最佳化 |
 
-一種合理的組合順序：SFT → 已驗證候選生成 → 偏好最佳化 → 環境 RL → 蒸餾。推論時仍保留 SKILL.md、檢索與確定性工具作為獨立元件。
+複雜度為定性評估，會隨模型大小與基礎設施而異。一種合理的組合順序：SFT → 已驗證候選生成 → 偏好最佳化 → 環境 RL → 蒸餾。推論時仍保留 SKILL.md、檢索與確定性工具作為獨立元件。
 
 ## 十二、三個工程陷阱
 {: #pitfalls}
@@ -187,31 +211,9 @@ GRPO（Group Relative Policy Optimization）出自 [DeepSeekMath](https://arxiv.
 2. **資料洩漏**：用同一電路的變化同時訓練與測試，會高估泛化能力。應保留獨立的電路家族，可能的話也保留不同製程。
 3. **過度擬合單一 PDK**：模型學到的特定模式可能無法轉移到其他製程。
 
-原文引用 [AnalogLayoutWorld](https://arxiv.org/abs/2611.16991) 說明：產生 GDS 檔比通過完整的物理與電氣驗收容易得多。該基準有 40 個經專家審查的任務；在 13 種模型–harness 組合中，91.1% 的嘗試產生了 GDS，但只有 21.3% 通過驗收標準。
+[AnalogLayoutWorld](https://arxiv.org/abs/2611.16991) 的結果說明了為什麼這些問題重要：產生 GDS 檔比通過完整的物理與電氣驗收容易得多。該基準有 40 個經專家審查的任務；在 13 種模型–harness 組合中，91.1% 的嘗試產生了 GDS，但只有 21.3% 通過驗收標準。
 
-## 十三、原文查核
-{: #fact-check}
-
-| 原文引用 | 連結指向 | 核對結果 |
-| :--- | :--- | :--- |
-| 1 | [DeepSeek-R1（arXiv 2501.12948）](https://arxiv.org/abs/2501.12948) | 正確 |
-| 2 | [Qwen3 Technical Report（arXiv 2505.09388）](https://arxiv.org/abs/2505.09388) | 正確 |
-| 3 | [DeepSeek-R1 的 Nature 版本](https://www.nature.com/articles/s41586-025-09422-z) | 正確，是同一研究的期刊版 |
-| 4 | [DeepSeekMath（arXiv 2402.03300）](https://arxiv.org/abs/2402.03300) | 正確，GRPO 出自此文 |
-| 5 | LoRA（Microsoft Research 頁面） | 正確 |
-| 6 | [QLoRA（arXiv 2305.14314）](https://arxiv.org/abs/2305.14314) | 正確；「單張 48GB GPU 微調 65B」與原文相符 |
-| 7 | [InstructGPT（arXiv 2203.02155）](https://arxiv.org/abs/2203.02155) | 正確 |
-| 8 | [Constitutional AI](https://www.anthropic.com/research/constitutional-ai-harmlessness-from-ai-feedback) | 正確 |
-| 9 | [DPO（arXiv 2305.18290）](https://arxiv.org/abs/2305.18290) | 正確 |
-| 10 | [EMNLP 2026: From Agent Skills to Executable Environments](https://aclanthology.org/2026.emnlp-main.305/) | 正確；摘要確認 500 個環境、約 12K 條已驗證軌跡、迭代式 GRPO |
-| 11 | [ACL 2026: Process Reward Models 綜述](https://aclanthology.org/2026.acl-long.163/) | 正確 |
-| 12 | [AnalogLayoutWorld（arXiv 2611.16991）](https://arxiv.org/abs/2611.16991) | 正確 |
-
-**結論**：原文的技術描述與引用都經得起核對，沒有發現事實錯誤。以下是兩點小補充，不是錯誤：
-- 原文提到一份附件〈post_training_vs_skill_md_full.html〉，但它只以內部連結形式出現，並不在這兩封信的附件中，因此本筆記無法核對該文件。
-- 原文說「SFT 機制在推理模型開發中仍然重要，包括 Qwen3 與 DeepSeekMath」。DeepSeekMath 的主要貢獻是 GRPO，但它的流程同樣包含指令微調，所以這個說法可以成立。
-
-## 十四、技術補充
+## 十三、延伸閱讀：2025–2026 年的發展
 {: #deep-dive}
 
 ### DPO 的變體
@@ -249,11 +251,23 @@ GRPO（Group Relative Policy Optimization）出自 [DeepSeekMath](https://arxiv.
 - **獎勵設計**：把硬性限制（DRC、LVS、連通性）當作門檻，通過後才計算品質分數（匹配、寄生、面積）。避免只用容易量測的代理指標。
 - **評測**：分開報告「產生合法輸出」與「通過完整驗收」；用保留的電路家族與製程測試；同時看 pass@1 與 pass@k，以區分「更穩定」與「更有能力」。
 
-## 十五、對 Agent Harness 與 RSI 的啟示
+## 十四、對 Agent Harness 與 RSI 的啟示
 {: #harness-rsi}
 
 - **Harness 決定回饋品質**：Agent RL 需要可還原狀態、可重現工具與獨立驗證器。這些正是 harness 的責任；模型學到什麼，取決於 harness 提供的回饋是否可信。AnalogLayoutWorld 中「產生 GDS」與「通過驗收」的巨大差距，也說明評測 harness 必須檢查完整的物理與電氣條件。
 - **RSI 的邊界**：讓模型從自己的驗證結果持續改進，前提是驗證器比模型更可靠。若獎勵可被破解，自我改進會放大錯誤。因此確定性的物理驗證應優先於 AI 評審。
+
+## 十五、小結
+{: #summary}
+
+不要把 RLHF、DPO、GRPO 看成一代取代一代的技術，而要把它們看成取得與利用學習訊號的不同方式：
+
+- **SFT**：這是一個好的解法。
+- **DPO**：這個解法比那個好。
+- **RLVR**：這是獨立驗證器量測到的結果。
+- **Agent RL**：你一連串的工程決策如何影響最終結果。
+
+對進階類比佈局而言，最後一點——從已驗證的工程結果學習，而不只是從看似合理的輸出學習——是最關鍵的觀念。
 
 ## 參考來源
 {: #sources}

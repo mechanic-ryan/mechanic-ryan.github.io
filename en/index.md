@@ -15,13 +15,13 @@ This site collects my technical documents and reading notes. It reads well on a 
 
 ## Latest Articles
 
-[Reading Notes: LLM Post-Training Techniques (2026)]({{ '/en/notes/llm-post-training-techniques/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
+[LLM Post-Training Techniques (2026)]({{ '/en/tech/llm-post-training-techniques/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
 
-Summarizes a post-training tutorial built around analog layout examples: SFT, LoRA, RLHF, DPO, RLVR, GRPO and agent RL. Checks the document's citations and adds DPO variants, GRPO improvements, data curation and evaluation.
+Explains SFT, LoRA, RLHF, DPO, RLVR, GRPO and agent RL with analog layout as the running example, plus DPO variants, GRPO improvements, data curation and evaluation.
 
-[Reading Notes: The Business Model of LLM Post-Training (2026)]({{ '/en/notes/llm-post-training-business-model/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
+[The Business Model of LLM Post-Training (2026)]({{ '/en/notes/llm-post-training-business-model/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
 
-Summarizes the architecture, pricing, distillation limits and vendor lock-in of provider-managed post-training for closed models, and checks four enterprise cases against public sources.
+Summarizes the architecture, pricing, distillation limits and vendor lock-in of provider-managed post-training for closed models, and reviews four enterprise cases using public sources.
 
 [Agentic EDA Industry Landscape and Urgent Needs (2026)]({{ '/en/notes/agentic-eda-industry-landscape-2026/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
 

@@ -156,3 +156,164 @@
 [data-404-lang][hidden] {
   display: none !important;
 }
+
+
+/* ===== Site addition: typography (Noto Sans TC for CJK and Latin) ===== */
+body {
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", roboto, "Helvetica Neue", arial, sans-serif;
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html:not([lang="en"]) body {
+  letter-spacing: 0.02em;
+}
+
+.main-content {
+  line-height: 1.8;
+}
+
+.main-content p,
+.main-content li,
+.main-content td,
+.main-content th,
+.main-content blockquote {
+  line-height: 1.8;
+}
+
+.main-content h1,
+.main-content h2,
+.main-content h3,
+.main-content h4,
+.main-content h5,
+.main-content h6 {
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+}
+
+.main-content h1 { font-size: 2rem; }
+.main-content h2 { font-size: 1.5rem; margin-top: 2em; }
+.main-content h3 { font-size: 1.2rem; font-weight: 700; }
+
+.main-content strong,
+.main-content b {
+  font-weight: 700;
+}
+
+.main-content table {
+  font-size: 0.95em;
+  line-height: 1.65;
+}
+
+/* Code stays monospace, with no extra CJK letter spacing. */
+code,
+pre,
+kbd,
+samp,
+.highlight,
+.main-content code,
+.main-content pre {
+  font-family: "SFMono-Regular", menlo, consolas, "Noto Sans Mono", "Noto Sans TC", monospace;
+  letter-spacing: normal;
+}
+
+.main-content pre,
+.main-content code {
+  line-height: 1.6;
+}
+
+/* Sidebar text: slightly tighter line height than body text. */
+.site-nav,
+.page-toc {
+  line-height: 1.5;
+}
+
+/* ===== Site addition: desktop sidebar anchored to the left edge ===== */
+@media (min-width: 50rem) {
+  :root {
+    --site-sidebar-width: clamp(220px, 18vw, 320px);
+  }
+
+  .side-bar {
+    left: 0;
+    width: var(--site-sidebar-width);
+    min-width: 0;
+    align-items: stretch;
+  }
+
+  .side-bar + .main {
+    margin-left: var(--site-sidebar-width);
+    margin-right: auto;
+  }
+
+  .main {
+    max-width: 68rem; /* readable line length, left-aligned after the sidebar */
+  }
+
+  .site-nav,
+  .site-header,
+  .site-footer,
+  .page-toc {
+    width: 100%;
+  }
+}
+
+/* ===== Site addition: separate the site navigation from the page index ===== */
+.site-nav::before {
+  content: "網站導覽";
+  display: block;
+  margin: 0 1rem 0.5rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid #e3e1e8;
+  color: #7a7684;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+html[lang="en"] .site-nav::before {
+  content: "Site navigation";
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 50rem) {
+  .site-nav::before {
+    margin-left: 2rem;
+    margin-right: 1.5rem;
+  }
+}
+
+.page-toc {
+  margin-top: 0.75rem;
+  border-top: 1px solid #dcd9e4;
+  background-color: rgba(114, 83, 237, 0.045);
+}
+
+.page-toc-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0.5rem;
+  color: #5b45c9;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+html[lang="en"] .page-toc-title {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.page-toc-title::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 2px;
+  background-color: #7253ed;
+}
+
