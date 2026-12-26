@@ -14,6 +14,10 @@ nav_order: 1
 
 ## 最新文章
 
+[Agentic EDA 業界脈動與急迫需求（2026）]({{ '/notes/agentic-eda-industry-landscape-2026/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
+
+整理新創、EDA 大廠與晶片廠內部的 Agentic 流程，結合學界進展，排序最急迫的需求與可行方法。
+
 [Agentic EDA 與類比佈局論文讀書心得（2025–2026）]({{ '/notes/eda-analog-layout-papers-2025-2026/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
 
 核實 Agentic EDA 常見引用的論文說法，並補讀 2025–2026 年類比／混合訊號佈局的重點論文。
