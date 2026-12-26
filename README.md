@@ -49,4 +49,3 @@ parent: 心得整理
 
 ## 刪除範例頁面
 
-`tech/example.md` 和 `notes/example.md` 是範例，不需要時直接刪除即可。
