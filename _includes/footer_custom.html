@@ -1,0 +1,5 @@
+{%- if site.footer_content -%}
+  {%- comment -%}Site addition (bilingual): English site name in the footer of English pages.{%- endcomment -%}
+  {%- assign fc_head = page.url | slice: 0, 4 -%}
+  <p class="text-small mb-0">{% if fc_head == '/en/' or page.url == '/en' %}Ryan's Notes{% else %}{{ site.footer_content }}{% endif %}</p>
+{%- endif -%}

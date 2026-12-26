@@ -1,0 +1,21 @@
+<nav aria-label="Auxiliary" class="aux-nav">
+  <ul class="aux-nav-list">
+    {% for link in site.aux_links %}
+      <li class="aux-nav-list-item">
+        <a href="{{ link.last }}" class="site-button"
+          {% if site.aux_links_new_tab %}
+          target="_blank" rel="noopener noreferrer"
+          {% endif %}
+        >
+          {%- comment -%}Site addition (bilingual): English label on English pages.{%- endcomment -%}
+          {%- assign aux_head = page.url | slice: 0, 4 -%}
+          {%- if aux_head == '/en/' or page.url == '/en' -%}
+            {%- if link.first == 'GitHub 原始檔' -%}GitHub source{%- else -%}{{ link.first }}{%- endif -%}
+          {%- else -%}
+            {{ link.first }}
+          {%- endif -%}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</nav>

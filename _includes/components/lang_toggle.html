@@ -1,0 +1,37 @@
+{%- comment -%}
+  Site addition (bilingual): "中 / EN" language switch.
+  Include as: {%- include components/lang_toggle.html place="desktop" -%}  (or place="mobile")
+  Language is derived from the URL: pages under /en/ are English, everything else is Chinese.
+  The counterpart is the same path with /en added or removed. Optional front matter overrides:
+    alt_url: /some/other/path/   -> link to this counterpart instead
+    lang_switch: false           -> hide the switch on this page
+  If the counterpart page does not exist, the switch is hidden.
+{%- endcomment -%}
+{%- assign lt_url = page.url -%}
+{%- assign lt_head = lt_url | slice: 0, 4 -%}
+{%- assign lt_is_en = false -%}
+{%- if lt_head == '/en/' or lt_url == '/en' -%}{%- assign lt_is_en = true -%}{%- endif -%}
+{%- if lt_is_en -%}
+  {%- assign lt_alt = lt_url | remove_first: '/en' -%}
+  {%- if lt_alt == '' -%}{%- assign lt_alt = '/' -%}{%- endif -%}
+{%- else -%}
+  {%- assign lt_alt = lt_url | prepend: '/en' -%}
+{%- endif -%}
+{%- if page.alt_url -%}{%- assign lt_alt = page.alt_url -%}{%- endif -%}
+{%- assign lt_found = false -%}
+{%- for lt_p in site.pages -%}
+  {%- if lt_p.url == lt_alt -%}{%- assign lt_found = true -%}{%- break -%}{%- endif -%}
+{%- endfor -%}
+{%- unless lt_found -%}
+  {%- assign lt_alt_index = lt_alt | append: 'index.html' -%}
+  {%- for lt_s in site.static_files -%}
+    {%- if lt_s.path == lt_alt_index -%}{%- assign lt_found = true -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+{%- endunless -%}
+{%- if lt_found and page.lang_switch != false -%}
+<a class="lang-switch lang-switch-{{ include.place | default: 'desktop' }}" href="{{ lt_alt | relative_url }}" hreflang="{% if lt_is_en %}zh-Hant{% else %}en{% endif %}" lang="{% if lt_is_en %}zh-Hant{% else %}en{% endif %}" aria-label="{% if lt_is_en %}切換為中文{% else %}Switch to English{% endif %}" title="{% if lt_is_en %}切換為中文{% else %}Switch to English{% endif %}">
+  <span class="lang-switch-opt{% unless lt_is_en %} is-current{% endunless %}" lang="zh-Hant">中</span><span class="lang-switch-sep" aria-hidden="true">/</span><span class="lang-switch-opt{% if lt_is_en %} is-current{% endif %}" lang="en">EN</span>
+</a>
+{%- endif -%}
+{%- comment -%}Site addition (bilingual): keep the #anchor when switching language (anchor ids are the same in both languages).{%- endcomment -%}
+<script>(function(){document.querySelectorAll('a.lang-switch').forEach(function(a){a.addEventListener('click',function(){if(location.hash&&a.getAttribute('href').indexOf('#')<0){a.setAttribute('href',a.getAttribute('href')+location.hash);}});});})();</script>

@@ -837,6 +837,37 @@
     .audit-banner strong { color: #92400e; }
 
       .xref { border-bottom: 1px dashed currentColor; text-decoration: none; }
+  
+    /* Bilingual site addition: "中 / EN" language switch at the right end of the top bar */
+    .lang-switch {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3em;
+      min-width: 64px;
+      min-height: 40px;
+      padding: 0 10px;
+      border: 1px solid var(--hair);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink2);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .lang-switch:hover { background: var(--surface-alt); border-color: var(--ink2); }
+    .lang-switch .is-current { color: var(--ink); font-weight: 700; }
+    .lang-switch .sep { opacity: 0.6; }
+    @media print { .lang-switch { display: none !important; } }
+
+    /* Bilingual site addition: slightly tighter tab padding on wide screens so all 8 tabs fit at 1440px. Phones and tablets are unchanged. */
+    @media screen and (min-width: 1280px) {
+      .tab-btn { padding-left: 8px; padding-right: 8px; }
+    }
   </style>
 </head>
 <body>
@@ -854,6 +885,7 @@
       <button type="button" class="tab-btn" data-tab="sources" role="tab">全媒體來源庫</button>
     </nav>
     <button type="button" id="viewAllToggle" class="mode-toggle" title="切換分頁閱讀或全篇展開列印">展開全文</button>
+    <a class="lang-switch" href="/en/tech/agentic-ai-handbook-2026/" hreflang="en" lang="en" aria-label="Switch to English" title="Switch to English"><span lang="zh-Hant" class="is-current">中</span><span class="sep" aria-hidden="true">/</span><span>EN</span></a>
   </header>
 
   <div class="shell">
@@ -2583,5 +2615,7 @@ circuit_breakers:
       setTab('pstack');
     })();
   </script>
+<!-- lang-switch-hash: keep the #anchor when switching language -->
+<script>(function(){document.querySelectorAll('a.lang-switch').forEach(function(a){a.addEventListener('click',function(){if(location.hash&&a.getAttribute('href').indexOf('#')<0){a.setAttribute('href',a.getAttribute('href')+location.hash);}});});})();</script>
 </body>
 </html>

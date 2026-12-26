@@ -94,3 +94,60 @@
   text-overflow: clip;
   text-align: left;
 }
+// Site addition (bilingual): "中 / EN" language switch.
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  min-width: 64px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: $border $border-color;
+  border-radius: 999px;
+  background-color: $body-background-color;
+  color: $grey-dk-100;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  @include fs-2;
+
+  &:hover {
+    border-color: $link-color;
+    color: $link-color;
+    text-decoration: none;
+  }
+
+  .lang-switch-opt.is-current {
+    color: $body-heading-color;
+    font-weight: 700;
+  }
+
+  .lang-switch-sep {
+    opacity: 0.6;
+  }
+}
+
+// Desktop / tablet landscape: in the top header, after the auxiliary links, at the far right.
+.lang-switch-desktop {
+  display: none;
+  align-self: center;
+  margin-right: $gutter-spacing-sm;
+  margin-left: $sp-2;
+
+  @include mq(md) {
+    display: inline-flex;
+    margin-right: $gutter-spacing;
+  }
+}
+
+// Phones / small tablets: in the site header, just left of the menu button.
+.lang-switch-mobile {
+  align-self: center;
+  margin-right: $sp-1;
+
+  @include mq(md) {
+    display: none;
+  }
+}

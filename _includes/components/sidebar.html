@@ -11,13 +11,24 @@
 
 <header class="side-bar">
   <div class="site-header">
+    {%- comment -%}Site addition (bilingual): the English sidebar links to the English home and shows the English site title.{%- endcomment -%}
+    {%- assign sb_head = page.url | slice: 0, 4 -%}
+    {%- assign sb_lang = 'zh' -%}
+    {%- if sb_head == '/en/' or page.url == '/en' -%}{%- assign sb_lang = 'en' -%}{%- endif -%}
+    {%- if sb_lang == 'en' -%}
+    <a href="{{ '/en/' | relative_url }}" class="site-title lh-tight" lang="en">Ryan's Notes</a>
+    {%- else -%}
     <a href="{{ '/' | relative_url }}" class="site-title lh-tight">{% include title.html %}</a>
+    {%- endif -%}
+    {%- comment -%}Site addition (bilingual): language switch, shown on phones/tablets left of the menu button.{%- endcomment -%}
+    {%- include components/lang_toggle.html place="mobile" -%}
     <button id="menu-button" class="site-button btn-reset" aria-label="Menu" aria-expanded="false">
       <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use xlink:href="#svg-menu"></use></svg>
     </button>
   </div>
 
-  {% include_cached components/site_nav.html %}
+  {%- comment -%}Site addition (bilingual): list only the pages of the current language.{%- endcomment -%}
+  {% include_cached components/site_nav.html lang=sb_lang %}
 
   {%- comment -%}
     Site addition: optional "on this page" index in the sidebar.
