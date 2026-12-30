@@ -17,7 +17,8 @@ This site collects my technical documents and reading notes. It reads well on a 
 
 [Recursive Self-Improvement (RSI) in Agentic AI (2026)]({{ '/en/tech/recursive-self-improvement/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
 
-Surveys bounded RSI across memory/skill libraries, prompt and harness evolution (MIPROv2, GEPA, TextGrad), workflow and algorithm search (ADAS, AFlow, AlphaEvolve), self-modifying agent code (STOP, DGM, SICA, AIDE²), zero-data self-play, AI R&D benchmarks, immutable safety control planes, and analog layout synthesis.
+Covers the four levels of recursive self-improvement in agentic AI, the key methods and benchmarks, and how to apply them to an analog layout agent harness.
+
 [LLM Post-Training Techniques (2026)]({{ '/en/tech/llm-post-training-techniques/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
 
 Explains SFT, LoRA, RLHF, DPO, RLVR, GRPO and agent RL with analog layout as the running example, plus DPO variants, GRPO improvements, data curation and evaluation.

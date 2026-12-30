@@ -16,7 +16,8 @@ nav_order: 1
 
 [Agentic AI 遞迴式自我改進（RSI）技術整理（2026）]({{ '/tech/recursive-self-improvement/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
 
-系統整理有界 RSI、記憶與技能庫、Prompt／Harness 演化（MIPROv2、GEPA、TextGrad）、工作流與演算法演化（ADAS、AFlow、AlphaEvolve）、程式碼自改（STOP、DGM、SICA、AIDE²）、零資料自我對弈、評測基準、安全控制平面，以及類比佈局合成與生產級 Agent Harness 落地路線。
+整理 Agentic AI 遞迴式自我改進的四個層級、關鍵方法與評測基準，並說明如何落地到類比佈局的 Agent Harness。
+
 [LLM 後訓練技術整理（2026）]({{ '/tech/llm-post-training-techniques/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
 
 以類比佈局為貫穿範例，整理 SFT、LoRA、RLHF、DPO、RLVR、GRPO 與 Agent RL，並補充 DPO 變體、GRPO 改良、資料整理與評測。
