@@ -1103,11 +1103,14 @@
         <h2 id="sec-pstack">pstack 深度技術拆解：60 技能架構、22 套 Playbook 與確定性防線</h2>
         <p>由前 Meta/Netflix 工程師、React 核心團隊成員（React Compiler 維護者）Lauren Tan（<code>@poteto</code>，現於 SpaceXSI 擔任 Principal Engineer 帶領 Grok Bot 團隊）開源維護的 <a href="https://github.com/cursor/plugins/blob/main/pstack/README.md" target="_blank" rel="noopener noreferrer">cursor/plugins/pstack</a>（v0.15.51，MIT，主庫 27.7k★（2026/12/25））與跨宿主純 <code>SKILL.md</code> 鏡像 <a href="https://github.com/backnotprop/pstack" target="_blank" rel="noopener noreferrer">backnotprop/pstack</a>（9.2k★，2026/12/25），核心命題極度務實：<strong>「無懼的平行化（Fearless Parallelism）」與「多模型互審」</strong>——只有當你信任單一代理在硬性環境約束下能產出可驗證程式碼，才能同時開出多條代理線而不被 Slop 淹沒。</p>
 
+        <p class="kol-takeaway">最新補充：<a href="#pstack-2026-12" class="xref" data-goto-tab="pstack" data-goto-id="pstack-2026-12" data-goto-subtab="ps-update">2026-12 更新：Lauren Tan 的三個基本 skill</a></p>
+
         <div class="subtab-bar" data-subtab-group="pstack" role="tablist" aria-label="pstack 技術拆解子分頁">
           <button type="button" class="subtab-btn active" data-subtab="ps-arch">1. 倒金字塔與 Dune 確定性實戰</button>
           <button type="button" class="subtab-btn" data-subtab="ps-playbooks">2. 60 技能依賴圖、22 套 Playbook 與模型路由</button>
           <button type="button" class="subtab-btn" data-subtab="ps-contracts">3. 六大核心技能底層工程契約</button>
           <button type="button" class="subtab-btn" data-subtab="ps-rollout">4. 跨宿主安裝、Brownfield 導入與真實代價</button>
+          <button type="button" class="subtab-btn" data-subtab="ps-update">5. 2026-12 更新：三個基本 skill</button>
         </div>
 
         <!-- SUB-TAB 2.1 -->
@@ -1363,6 +1366,170 @@
             </div>
           </div>
         </div>
+        <!-- SUB-TAB 2.5: 2026-12 update -->
+        <div class="subtab-panel" data-subtab-panel="ps-update" data-subtab-group="pstack">
+          <h3 id="pstack-2026-12" style="margin-top:0;">2026-12 更新：Lauren Tan 的三個基本 skill</h3>
+          <p>我在 2026-12-30 補充這一段。Lauren Tan 在 2026-12-29（台北時間）分享了她在新專案使用的三個 skill，以及這個專案前七天的開發數據。這延伸了前面提到的方向：能由程式碼、型別與測試強制執行的規則交給它們，留下的 skill 只負責教代理替人做判斷。以下重點放在一般軟體團隊的寫碼代理、skill、CI 與程式碼審查。</p>
+
+          <div class="stage-card" id="pstack-2026-12-skills">
+            <div class="stage-card-header">
+              <h3>1. 三個基本 skill</h3>
+              <span class="zone-tag mut">原文 <a href="https://x.com/poteto/status/2137630422595231887" target="_blank" rel="noopener noreferrer">@poteto</a></span>
+            </div>
+            <blockquote lang="en" style="margin:0 0 12px; padding:4px 0 4px 16px; border-left:3px solid var(--hair);">
+              <p>i've been enjoying using these 3 skills in my new project</p>
+              <ul class="clean-list">
+                <li>/design-principles: durable principles that you use to make decisions</li>
+                <li>/project-goals: how do you measure success of the overall project and its subsystems?</li>
+                <li>/empirical-research: research new asks and ideas against your principles and skills, empirically checked</li>
+              </ul>
+              <p>i think in 2027 you will probably only need these 3 elemental ones so your agents can work more autonomously. you will need to stay in the loop in the beginning as you flesh these principles and goals out, but when you have enough, and you eval them, you will find that models become very capable at making decisions on your behalf</p>
+            </blockquote>
+            <ul class="clean-list">
+              <li><strong><code>/design-principles</code>：</strong>長期有效、用來做決策的原則。</li>
+              <li><strong><code>/project-goals</code>：</strong>如何衡量整個專案及其子系統是否成功。</li>
+              <li><strong><code>/empirical-research</code>：</strong>用實證方式，對照原則與 skill 來研究新需求和想法。原文寫的是 “principles and skills”，下面多數社群實作則是對照原則和目標。</li>
+              <li>她說到 2027 年「可能」只需要這三個基本 skill。初期仍要有人參與，把原則和目標補完整並加以評測，模型才能替人做決定。</li>
+              <li>有人問 <a href="https://x.com/sungyongcho/status/2137630570658288127" target="_blank" rel="noopener noreferrer">“is pstack retiring?”</a>，她回答 <a href="https://x.com/poteto/status/2137646172231909722" target="_blank" rel="noopener noreferrer">“it will shrink more”</a>。回應 Muratcan Koylan 時，她也說自己會盡量把檢查往前移，所以剩下的 skill 只教代理如何替她做決定（<a href="https://x.com/poteto/status/2137671948754923576" target="_blank" rel="noopener noreferrer">她的回覆</a>）。</li>
+            </ul>
+            <div class="gotcha-box">截至 2026-12-30，我沒有找到 Lauren 公開這三個 skill 的內容；她只公開了名稱、簡短說明和架構圖。下面各開發者的版本都是第三方依她的描述自行實作的。</div>
+          </div>
+
+          <div class="stage-card immutable" id="pstack-2026-12-arch">
+            <div class="stage-card-header">
+              <h3>2. 新專案七天數據與架構</h3>
+              <span class="zone-tag imm">自述數據</span>
+            </div>
+            <p>專案全部在 Grok Build 中管理。Lauren 仍深度參與主協調 Project，負責研究和思考專案方向；主協調 Project 管理另外兩個 Project（其中一個叫 Perf Demon），另有四位同事參與。她形容這個專案：<q lang="en">it's very light on skills and unstructured text. instead, there's a ton of mechanical enforcement and extreme Shift Lefts</q>，並表示之後會分享更多細節（<a href="https://x.com/poteto/status/2137749795133354178" target="_blank" rel="noopener noreferrer">Lauren Tan 的數據貼文與附圖</a>）。</p>
+            <div class="gotcha-box" style="margin:0 0 8px;">下列數字與架構都來自她的附圖，是她自行公布的資料。專案當時尚未公開推出，我無法獨立驗證，也沒有對照資料能證明這些成果是由三個 skill 單獨造成的。</div>
+
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>指標（七天）</th><th>內容</th></tr></thead>
+                <tbody>
+                  <tr><td>提交</td><td>4,654 個 commit 進入 main，不使用 PR；99.98% 標記為 clean，revert 1 次。單日最高 1,058 個，平均每小時 29 個。期間曾重寫整個儲存庫。</td></tr>
+                  <tr><td>代理數量</td><td>啟動 67,223 個平行雲端代理，平均每天 9,918 個。貼文沒有說明成本。</td></tr>
+                  <tr><td>品質</td><td>關閉 1,232 個 issue；序列化的合併佇列在進入 main 前擋下 227 個缺陷；3,218 個 commit 附帶測試（69%，重寫後為 91%）；共 9,133 個測試與快照檔案。</td></tr>
+                  <tr><td>效能</td><td>冷啟動延遲從 15.81 秒降到 1.55 秒（快 10.2 倍）；驗證閘門記憶體從 4.6 GiB 降到 1.5 GiB（減少 67%）。</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4 style="margin:18px 0 8px;">代理協作與合併流程</h4>
+            <ul class="clean-list">
+              <li><strong>三個 Project：</strong>Coordinator 負責策略、分流與稽核；Feature Engine 負責核心功能與修正；Performance Engine 負責建置與執行期速度。</li>
+              <li><strong>盲測的實作與審查：</strong>一個任務分給 2 個 blinded builder，再由 2 個 blinded reviewer 審查，共 4 個獨立模型。不開 PR，也不讓代理審查自己的產出。</li>
+              <li><strong>Merge Queue 是 main 的唯一寫入者：</strong>每批最多 3 個變更，核心變更單獨處理。閘門針對確切的 commit SHA，在 Linux、macOS、Windows 上驗證，失敗時拒絕合併（fail-closed），再用 O(log N) 二分找出有問題的變更。main 上沒有 merge commit。</li>
+            </ul>
+
+            <h4 style="margin:18px 0 4px;">Skill 分層：Decide／Ship／Evolve</h4>
+            <p style="margin-bottom:0;"><code>.agents/skills/</code> 只放簡短的判斷準則，機械性規則寫進程式碼。</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>層</th><th>Skill 與內容</th></tr></thead>
+                <tbody>
+                  <tr><td>Decide</td><td><strong>Design Principles</strong>：取捨、預設值、硬性不變條件。<strong>Project Goals</strong>：優先順序、驗證門檻。<strong>Empirical Research</strong>：第一手來源、用來否證的原型。</td></tr>
+                  <tr><td>Ship</td><td><strong>Code Review</strong>：實際問題稽核，最多 1 到 2 輪。<strong>Perf Analysis</strong>：即時計數器、交錯的 ABBA 測試。另一張圖還列出 Prioritization。</td></tr>
+                  <tr><td>Evolve</td><td><strong>Create Skill</strong>：盲測 A/B 評測與消融刪減。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>圖中的總結是：<q lang="en">Code, types, and tests enforce mechanics. Skills hold only durable judgment.</q></p>
+            <p><strong>每次修改 skill 都要過閘門：</strong>從定期稽核發現問題後修改 skill，每次修改都要通過盲測 A/B 評測；通過才上線，退步就丟棄。</p>
+
+            <h4 style="margin:18px 0 4px;">把檢查移到合併之前（Shift Left）</h4>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>較晚才發現的問題</th><th>改成合併前自動檢查</th></tr></thead>
+                <tbody>
+                  <tr><td>邊界情況的計算與狀態錯誤，只靠人工挑出的單元測試</td><td>機器檢查的形式化證明，證明不變條件對所有可能輸入成立</td></tr>
+                  <tr><td>薄弱的測試與只看覆蓋率的檢查</td><td>自動故障注入；植入的錯誤若沒有被抓到，就擋下 commit</td></tr>
+                  <tr><td>無法重現的並行競態</td><td>確定性模擬，用固定 seed 的排程逐位元組重播錯誤</td></tr>
+                  <tr><td>幾週後才在正式環境發現的速度與記憶體退步</td><td>交錯 ABBA 基準測試閘門，硬體計數器或記憶體退步就不合併</td></tr>
+                  <tr><td>main 壞掉、測試被默默略過，部署後才人工回滾</td><td>fail-closed 的三系統合併閘門，另有防止「沒有執行任何工作」的檢查</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4 style="margin:18px 0 8px;">她給其他團隊的四個步驟</h4>
+            <ol class="clean-list">
+              <li><strong>寫短的 skill：</strong>放在 <code>.agents/skills/</code> 並每次重新讀取，內容是原則、目標與審查門檻；機械性規則用型別和測試處理。</li>
+              <li><strong>分開實作與審查：</strong>使用獨立模型，不做自我審查；只有能實際重現的問題才阻擋合併，最多審查 1 到 2 輪。</li>
+              <li><strong>序列化 main：</strong>由單一合併佇列寫入，不開 PR；對小批次執行針對確切 SHA 的 CI；fail-closed，失敗時二分定位。</li>
+              <li><strong>每次修改 skill 都評測：</strong>把實際遇到的摩擦轉成修改，用盲測 A/B 評測把關，刪除沒有帶來改善的規則。</li>
+            </ol>
+            <p>她表示這套流程適用於 Grok Build Projects 或任何平行代理環境（<a href="https://x.com/poteto/status/2137749795133354178" target="_blank" rel="noopener noreferrer">來源</a>）。</p>
+          </div>
+
+          <div class="stage-card" id="pstack-2026-12-community">
+            <div class="stage-card-header">
+              <h3>3. 其他開發者的實作</h3>
+              <span class="zone-tag mut">第三方，非官方</span>
+            </div>
+            <div class="table-wrap" style="margin-top:0;">
+              <table>
+                <thead><tr><th style="min-width:130px;">開發者</th><th style="min-width:220px;">做法</th><th style="min-width:200px;">結果與限制</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>Frank Chu<br><a href="https://github.com/frankchu91/elemental-agent-skills" target="_blank" rel="noopener noreferrer">elemental-agent-skills</a><br><a href="https://dev.to/frankchu/i-built-potetos-3-elemental-agent-skills-2j4h" target="_blank" rel="noopener noreferrer">dev.to 文章</a></td>
+                    <td>三個 skill 組成閉環。原則寫成「當 X 與 Y 衝突時選 X，因為 Z」，建議 5 到 9 條。每個目標包含指標、基準、目標值和不可退步的護欄。新想法先用最便宜、能推翻它的方法檢查，結論只能是 adopt、adapt、reject 或 ask。Python 檢查工具會在目標缺少護欄、基準過時或引用不存在的原則編號時報錯或警告，可接進 CI。</td>
+                    <td>11 項工具測試通過，包含數個刻意植入的格式錯誤。他直言自己只有結構上的驗證，還沒有證明代理的決策會因此變好。他認為純文字的建議在脈絡壓力下會被代理略過，這也是他第一版的問題。</td>
+                  </tr>
+                  <tr>
+                    <td>Dan McAteer<br><a href="https://github.com/DannyMac180/skills/tree/main/empirical-research" target="_blank" rel="noopener noreferrer">empirical-research</a><br><a href="https://www.attentionheads.ai/p/empirical-research" target="_blank" rel="noopener noreferrer">Attention Heads 文章</a></td>
+                    <td>只實作第三個 skill。測試前先寫下什麼結果會推翻提案，並設定預算；先跑最便宜的否證檢查，得出初步結論後再實際嘗試推翻它。逐條原則與目標標示 supports、violates、untouched 或 unknown，多數支持不能抵銷違反硬性限制。規則有缺口時，提出建議條文，但不自行套用。</td>
+                    <td>我沒有看到量化的成效報告，文章和檔案中的範例是說明用的。他特別說明，研究結論本身不授權代理去實作、部署或修改政策。</td>
+                  </tr>
+                  <tr>
+                    <td>Elberte Plínio<br><a href="https://github.com/ElbertePlinio/dotfiles/pull/123" target="_blank" rel="noopener noreferrer">dotfiles PR #123</a></td>
+                    <td>原則分為個人與工作區、共用設計系統、個別專案三層，每條原則註明證據和執行方式。目標避免使用 commit 數、issue 數或程式碼行數這類活動量指標。</td>
+                    <td>自述小測試：8 個問題交給 6 個代理，其中 3 個讀過試行文件，3 個沒有。只有 1 題不同：要不要讓不確定的程式碼通過；讀過的 3 個都放行，沒讀的 3 個都沒放行。在另一個應用試用後，三個 skill 都做了修正。我沒有找到原始測試紀錄，樣本也很小。</td>
+                  </tr>
+                  <tr>
+                    <td>SorinAlexB<br><a href="https://github.com/SorinAlexB/NightForge/pull/4" target="_blank" rel="noopener noreferrer">NightForge PR #4</a></td>
+                    <td>保留 <a href="https://github.com/cursor/plugins/tree/main/pstack" target="_blank" rel="noopener noreferrer">pstack</a>，再把三個 skill 接進整個 bot 團隊，目標儲存庫內的版本優先於共用版本。原則必須有理由和反例，否則仍算草稿；原則與目標衝突時要提出來。另設只做研究、不能改碼或合併的研究角色。</td>
+                    <td>用過去的決策和一個保留案例評測原則，刪除不會改變任何決策的原則。PR 只回報腳本與模板檢查通過，沒有回報代理行為的改善。</td>
+                  </tr>
+                  <tr>
+                    <td>p10ns11y<br><a href="https://github.com/p10ns11y/visualizer/pull/267" target="_blank" rel="noopener noreferrer">visualizer PR #267</a></td>
+                    <td>寫成三份文件，從 <code>AGENTS.md</code> 依決策順序連結，skill 只是指向文件的入口。每條原則註明由哪個指令檢查，或標明由人判斷。實證方法沿用 pstack 的 prototype playbook。</td>
+                    <td>實際跑了兩次：比較兩種 UI 原型的截圖後，定下畫面配置原則；實際建置則發現代理寫入的是暫存資料夾而非開啟的專案，而且在監督模式下讀取暫存範圍外的檔案時沒有出現核准請求。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin-top:14px;"><strong>Elberte 後續的調整：</strong><a href="https://github.com/ElbertePlinio/dotfiles/pull/125" target="_blank" rel="noopener noreferrer">PR #125</a> 改成單一寫入者的合併引擎。他的七天稽核發現，85–88% 的排隊等待時間來自佔住合併鎖卻最終沒有合併的輪次，所以他把驗證移到鎖之外，並且防止變更悄悄放寬閘門、目標或原則。這個引擎預設關閉，建議先以觀察模式試行。兩組不同模型家族的審查經過三輪仍要求修改，分數最高只到 6/10；作者之後修正了問題，PR 最終已合併。<a href="https://github.com/ElbertePlinio/dotfiles/pull/127" target="_blank" rel="noopener noreferrer">PR #127</a> 依風險調整審查強度，並把審查證明綁定到確切的候選版本。<a href="https://github.com/ElbertePlinio/dotfiles/pull/131" target="_blank" rel="noopener noreferrer">PR #131</a> 要求保留一部分預算，測試能區分不同解釋的案例；該修改的配對比較是 23 勝 26 敗，沒有達到事先設定的門檻，他註明這個比較衡量的是檢索而非避免的缺陷。以上皆為作者自行公布。</p>
+          </div>
+
+          <div class="stage-card" id="pstack-2026-12-criticism">
+            <div class="stage-card-header">
+              <h3>4. 批評與尚未解決的問題</h3>
+              <span class="zone-tag mut">社群討論</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>大型正式程式庫仍需要 skill：</strong><a href="https://x.com/muratcan/status/2137663635300499768" target="_blank" rel="noopener noreferrer">Muratcan Koylan</a> 指出，脈絡變長後代理會開始忽略 <code>AGENTS.md</code>，而且過度專注眼前任務；負責審查 PR 的代理也需要和寫碼代理相同的工程原則；代理判定「已驗證」的門檻很低，所以要明確定義什麼才算實證證據。他建議用簡短的 <code>AGENTS.md</code>，加上按需載入的小型模組化 skill。Lauren <a href="https://x.com/poteto/status/2137671948754923576" target="_blank" rel="noopener noreferrer">回應</a>說，她會盡量把檢查往前移，剩下的 skill 是教代理替她做決定。</li>
+              <li><strong>哪些 skill 會消失：</strong><a href="https://x.com/sudomagus/status/2138243758265409636" target="_blank" rel="noopener noreferrer">@sudomagus</a> 認為教寫碼方式的 playbook 可能消失，但用來觸發常用動作的 skill 仍會有用。</li>
+              <li><strong>原則和目標互相衝突：</strong><a href="https://x.com/UncleJAI/status/2138271963693117859" target="_blank" rel="noopener noreferrer">@UncleJAI</a> 舉例，成長目標偏好提高轉換率，設計原則卻禁止預設替使用者註冊；他認為需要給代理範例，說明哪條原則優先、何時必須發問。</li>
+              <li><strong>保留一定要人核准的事項：</strong><a href="https://x.com/Silentlnquiry/status/2138269363572797597" target="_blank" rel="noopener noreferrer">@Silentlnquiry</a> 建議另外列出永遠需要人類核准的事項，邊界先寫好，自主才成立。</li>
+              <li><strong>證據仍不足：</strong>Lauren 的數據是自述的，而且投入了大量代理。4 個獨立模型和大量平行代理對一般團隊可能成本太高，但她沒有公布成本。Elberte 的測試中 8 題有 7 題沒有差異（<a href="https://github.com/ElbertePlinio/dotfiles/pull/123" target="_blank" rel="noopener noreferrer">PR #123</a>），表示很多通用規則不必重複寫。這套流程來自一個新專案，能否直接套用到有大量舊程式碼、必須保留 PR 審查的團隊，目前還沒有公開證據。</li>
+            </ul>
+          </div>
+
+          <div class="stage-card immutable" id="pstack-2026-12-takeaways">
+            <div class="stage-card-header">
+              <h3>5. 我會怎麼用在軟體團隊的代理工作流</h3>
+              <span class="zone-tag imm">我的建議，範例為示意</span>
+            </div>
+            <ol class="clean-list">
+              <li><strong>依程式庫的實際取捨寫原則和目標：</strong>從審查留言、被退回的方案和 revert 中找出團隊反覆做的決定，而不要從「保持簡單」這類口號開始（<a href="https://github.com/frankchu91/elemental-agent-skills" target="_blank" rel="noopener noreferrer">Frank Chu</a>、<a href="https://github.com/ElbertePlinio/dotfiles/pull/123" target="_blank" rel="noopener noreferrer">Elberte</a>）。每條原則寫明理由、證據，以及發生衝突時的優先順序。例如：<code>P1：共用 API 的相容性與重構便利性衝突時，選相容性，因為外部服務仍依賴舊介面。</code>目標則為整個服務和各子系統記錄實測的基準、目標值和護欄，例如：<code>G1：API p95 延遲從實測的 400 ms 降到 250 ms，錯誤率不得上升。</code>優先寫下只有團隊自己知道的規則。原則和目標由人核准，代理只能提出修改建議（<a href="https://github.com/DannyMac180/skills/tree/main/empirical-research" target="_blank" rel="noopener noreferrer">Dan McAteer</a>）。</li>
+              <li><strong>能自動判斷的規則移進 lint、型別、測試和 CI：</strong>每次糾正代理，就檢查這個錯誤能否變成自動檢查。模組邊界交給 lint，不合法的狀態交給型別，修過的 bug 留一條迴歸測試，再全部放進合併前的 CI。像 <a href="https://github.com/p10ns11y/visualizer/pull/267" target="_blank" rel="noopener noreferrer">visualizer</a> 一樣，在文件裡註明每條規則由哪個檢查執行；已完全自動化的文字規則就刪掉，做法與前面的 <code>/correct</code>、<code>/no-prose</code> 相同。CI 也要檢查是否真的執行了測試，並保護閘門、原則和目標本身，避免代理為了通過而放寬規則（<a href="https://x.com/poteto/status/2137749795133354178" target="_blank" rel="noopener noreferrer">Lauren Tan</a>、<a href="https://github.com/ElbertePlinio/dotfiles/pull/125" target="_blank" rel="noopener noreferrer">Elberte PR #125</a>）。</li>
+              <li><strong>分開實作與審查：</strong>寫碼代理和審查代理使用不同的 session，最好是不同模型，兩者讀同一份原則和目標（<a href="https://x.com/poteto/status/2137749795133354178" target="_blank" rel="noopener noreferrer">Lauren Tan</a>、<a href="https://x.com/muratcan/status/2137663635300499768" target="_blank" rel="noopener noreferrer">Muratcan Koylan</a>）。要求審查者提出可重現的失敗或測試結果，並限制審查輪數。一般團隊不必一開始就每個任務用 4 個模型，可以依風險調整：可輕易還原的變更用一個獨立審查者，敏感變更用兩個（<a href="https://github.com/ElbertePlinio/dotfiles/pull/127" target="_blank" rel="noopener noreferrer">Elberte PR #127</a>）。</li>
+              <li><strong>序列化合併：</strong>讓多個代理平行開發，但只由一個合併佇列寫入 main，並對即將合併的確切版本跑 CI；未跑完或失敗就不合併，批次失敗時二分定位。既有團隊可以保留 PR，改用 CI 的合併佇列，不必照搬「不用 PR」。高風險路徑，以及刪除資料、對外發布等操作，仍由人核准。先在一個儲存庫以觀察模式試行（<a href="https://x.com/poteto/status/2137749795133354178" target="_blank" rel="noopener noreferrer">Lauren Tan</a>、<a href="https://github.com/ElbertePlinio/dotfiles/pull/125" target="_blank" rel="noopener noreferrer">Elberte PR #125</a>、<a href="https://saythis.dev/guides/lauren-tan-three-skills" target="_blank" rel="noopener noreferrer">Say This</a>）。</li>
+              <li><strong>用過去的決策評測 skill 修改：</strong>收集 5 到 10 個團隊過去已做的設計與審查決策，其中要有一部分沒有被用來撰寫原則。把當時的問題交給新的代理，隱藏實際答案，分別用舊版和新版 skill 作答，比較答案和理由是否符合團隊的決定（<a href="https://saythis.dev/guides/lauren-tan-three-skills" target="_blank" rel="noopener noreferrer">Say This</a>、<a href="https://github.com/SorinAlexB/NightForge/pull/4" target="_blank" rel="noopener noreferrer">NightForge</a>）。事先定好通過門檻；只有新版較好且沒有退步才合併，刪除沒有改變任何決策的規則（<a href="https://x.com/poteto/status/2137749795133354178" target="_blank" rel="noopener noreferrer">Lauren Tan</a>）。初期先由人看代理的決定，等結果一致後，再把容易還原的決策交給代理。</li>
+            </ol>
+          </div>
+        </div>
+
       </section>
 
       <!-- TAB 3: Workflows & HarnessTax -->
@@ -2278,7 +2445,12 @@ circuit_breakers:
             { id: 'pstack-pyramid', subtab: 'ps-arch', label: '1. 倒金字塔四層精力圖' },
             { id: 'pstack-playbooks', subtab: 'ps-playbooks', label: '2. 60 技能、22 Playbook 與路由' },
             { id: 'pstack-contracts', subtab: 'ps-contracts', label: '3. 六大核心技能工程契約' },
-            { id: 'pstack-rollout', subtab: 'ps-rollout', label: '4. 跨宿主安裝與 Brownfield 導入' }
+            { id: 'pstack-rollout', subtab: 'ps-rollout', label: '4. 跨宿主安裝與 Brownfield 導入' },
+            { id: 'pstack-2026-12', subtab: 'ps-update', label: '5. 2026-12 更新：三個基本 skill' },
+            { id: 'pstack-2026-12-arch', subtab: 'ps-update', label: '5. 新專案七天數據與架構' },
+            { id: 'pstack-2026-12-community', subtab: 'ps-update', label: '5. 其他開發者的實作' },
+            { id: 'pstack-2026-12-criticism', subtab: 'ps-update', label: '5. 批評與尚未解決的問題' },
+            { id: 'pstack-2026-12-takeaways', subtab: 'ps-update', label: '5. 軟體團隊的代理工作流建議' }
           ]
         },
         {
@@ -2617,6 +2789,14 @@ circuit_breakers:
 
       // Initialize default tab (pstack) cleanly
       setTab('pstack');
+
+      function openUpdateFromHash() {
+        const h = window.location.hash.slice(1);
+        if (h !== 'pstack-2026-12' && h.indexOf('pstack-2026-12-') !== 0) return;
+        if (document.getElementById(h)) setTab('pstack', h, 'ps-update');
+      }
+      window.addEventListener('hashchange', openUpdateFromHash);
+      openUpdateFromHash();
     })();
   </script>
 <!-- lang-switch-hash: keep the #anchor when switching language -->

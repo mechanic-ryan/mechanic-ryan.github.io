@@ -1103,11 +1103,14 @@
         <h2 id="sec-pstack">pstack Technical Deep Dive: 60-Skill Architecture, 22 Playbooks and Deterministic Defenses</h2>
         <p>Open-sourced and maintained by Lauren Tan (<code>@poteto</code>, formerly a Meta/Netflix engineer and React core team member (React Compiler maintainer), now a Principal Engineer at SpaceXSI leading the Grok Bot team),  <a href="https://github.com/cursor/plugins/blob/main/pstack/README.md" target="_blank" rel="noopener noreferrer">cursor/plugins/pstack</a> (v0.15.51, MIT, main repo 27.7k★ as of 2026/12/25) and the cross-host pure  <code>SKILL.md</code>  mirror  <a href="https://github.com/backnotprop/pstack" target="_blank" rel="noopener noreferrer">backnotprop/pstack</a> (9.2k★, 2026/12/25) have an extremely pragmatic core thesis: <strong>"Fearless Parallelism" and "multi-model cross-review"</strong> — only when you trust a single agent to produce verifiable code under hard environment constraints can you run many agent threads at once without being drowned in slop.</p>
 
+        <p class="kol-takeaway">Latest addition: <a href="#pstack-2026-12" class="xref" data-goto-tab="pstack" data-goto-id="pstack-2026-12" data-goto-subtab="ps-update">2026-12 update: Lauren Tan’s three elemental skills</a></p>
+
         <div class="subtab-bar" data-subtab-group="pstack" role="tablist" aria-label="pstack technical breakdown sub-tabs">
           <button type="button" class="subtab-btn active" data-subtab="ps-arch">1. Inverted Pyramid and Dune Determinism in Practice</button>
           <button type="button" class="subtab-btn" data-subtab="ps-playbooks">2. 60-Skill Dependency Graph, 22 Playbooks and Model Routing</button>
           <button type="button" class="subtab-btn" data-subtab="ps-contracts">3. Low-Level Engineering Contracts of the Six Core Skills</button>
           <button type="button" class="subtab-btn" data-subtab="ps-rollout">4. Cross-Host Installation, Brownfield Adoption and Real Costs</button>
+          <button type="button" class="subtab-btn" data-subtab="ps-update">5. 2026-12 Update: Three Elemental Skills</button>
         </div>
 
         <!-- SUB-TAB 2.1 -->
@@ -1363,6 +1366,170 @@
             </div>
           </div>
         </div>
+        <!-- SUB-TAB 2.5: 2026-12 update -->
+        <div class="subtab-panel" data-subtab-panel="ps-update" data-subtab-group="pstack">
+          <h3 id="pstack-2026-12" style="margin-top:0;">2026-12 Update: Lauren Tan’s Three Elemental Skills</h3>
+          <p>I added this section on 2026-12-30. On 2026-12-29 (Taipei time), Lauren Tan shared the three skills she uses in a new project and the project’s first seven days of development data. It extends the direction described above: whatever code, types, and tests can enforce is left to them, and the remaining skills teach agents to make judgments on the developer’s behalf. The focus here is on the coding agents, skills, CI, and code review of a typical software team.</p>
+
+          <div class="stage-card" id="pstack-2026-12-skills">
+            <div class="stage-card-header">
+              <h3>1. The Three Elemental Skills</h3>
+              <span class="zone-tag mut">Source <a href="https://x.com/poteto/status/2137630422595231887" target="_blank" rel="noopener noreferrer">@poteto</a></span>
+            </div>
+            <blockquote lang="en" style="margin:0 0 12px; padding:4px 0 4px 16px; border-left:3px solid var(--hair);">
+              <p>i've been enjoying using these 3 skills in my new project</p>
+              <ul class="clean-list">
+                <li>/design-principles: durable principles that you use to make decisions</li>
+                <li>/project-goals: how do you measure success of the overall project and its subsystems?</li>
+                <li>/empirical-research: research new asks and ideas against your principles and skills, empirically checked</li>
+              </ul>
+              <p>i think in 2027 you will probably only need these 3 elemental ones so your agents can work more autonomously. you will need to stay in the loop in the beginning as you flesh these principles and goals out, but when you have enough, and you eval them, you will find that models become very capable at making decisions on your behalf</p>
+            </blockquote>
+            <ul class="clean-list">
+              <li><strong><code>/design-principles</code>: </strong>Durable principles used to make decisions.</li>
+              <li><strong><code>/project-goals</code>: </strong>How to measure the success of the overall project and its subsystems.</li>
+              <li><strong><code>/empirical-research</code>: </strong>Use empirical checks to investigate new requests and ideas against the principles and skills. The original says “principles and skills”; most community implementations below compare ideas against principles and goals.</li>
+              <li>She says that in 2027 these three elemental skills will “probably” be all that is needed. A person still has to stay involved at first to flesh out and evaluate the principles and goals before models can make decisions for them.</li>
+              <li>When asked <a href="https://x.com/sungyongcho/status/2137630570658288127" target="_blank" rel="noopener noreferrer">“is pstack retiring?”</a>, she replied <a href="https://x.com/poteto/status/2137646172231909722" target="_blank" rel="noopener noreferrer">“it will shrink more”</a>. Replying to Muratcan Koylan, she added that she shifts checks as far left as possible, so her remaining skills only teach agents how to make decisions on her behalf (<a href="https://x.com/poteto/status/2137671948754923576" target="_blank" rel="noopener noreferrer">her reply</a>).</li>
+            </ul>
+            <div class="gotcha-box">As of 2026-12-30, I found no public version of the contents of Lauren’s three skills; she has shared only their names, short descriptions, and architecture diagrams. The developer implementations below are third-party versions written from her description.</div>
+          </div>
+
+          <div class="stage-card immutable" id="pstack-2026-12-arch">
+            <div class="stage-card-header">
+              <h3>2. Seven Days of the New Project: Numbers and Architecture</h3>
+              <span class="zone-tag imm">Self-reported</span>
+            </div>
+            <p>Everything is managed in Grok Build. Lauren is still quite involved with the main coordinator Project, doing research and thinking about project direction; that Project manages two others (one called Perf Demon), and four other people also take part. She describes the project this way: <q lang="en">it's very light on skills and unstructured text. instead, there's a ton of mechanical enforcement and extreme Shift Lefts</q>, and says she will share more details later (<a href="https://x.com/poteto/status/2137749795133354178" target="_blank" rel="noopener noreferrer">Lauren Tan’s stats post and images</a>).</p>
+            <div class="gotcha-box" style="margin:0 0 8px;">The numbers and architecture below come from her images and are self-reported. The project had not yet launched, I could not verify them independently, and there is no controlled comparison showing that the three skills alone produced these results.</div>
+
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Metric (seven days)</th><th>Reported value</th></tr></thead>
+                <tbody>
+                  <tr><td>Commits</td><td>4,654 commits landed on main without PRs; 99.98% are marked clean, with 1 revert. The peak was 1,058 in one day, and the average was 29 per hour. The repository was rewritten during this period.</td></tr>
+                  <tr><td>Agents</td><td>67,223 parallel cloud agents were spawned, averaging 9,918 per day. The post does not state the cost.</td></tr>
+                  <tr><td>Quality</td><td>1,232 issues closed; the serialized merge queue blocked 227 defects before main; 3,218 commits carried tests (69%, and 91% after the reset); 9,133 test and snapshot files.</td></tr>
+                  <tr><td>Performance</td><td>Cold load latency fell from 15.81 s to 1.55 s (10.2× faster); verification gate memory fell from 4.6 GiB to 1.5 GiB (−67%).</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4 style="margin:18px 0 8px;">Agent collaboration and merging</h4>
+            <ul class="clean-list">
+              <li><strong>Three Projects: </strong>The Coordinator handles strategy, triage, and audits; the Feature Engine handles core builds and fixes; the Performance Engine handles build and runtime speed.</li>
+              <li><strong>Blinded builders and reviewers: </strong>Each task goes to 2 blinded builders and then to 2 blinded reviewers, using 4 independent models. There are no PRs, and agents do not review their own work.</li>
+              <li><strong>Merge Queue as the sole writer of main: </strong>Each batch has at most 3 changes, and core changes go alone. The gate verifies the exact commit SHA on Linux, macOS, and Windows and is fail-closed; an O(log N) bisect then isolates the faulty change. Main has no merge commits.</li>
+            </ul>
+
+            <h4 style="margin:18px 0 4px;">Skill layers: Decide / Ship / Evolve</h4>
+            <p style="margin-bottom:0;"><code>.agents/skills/</code> contains only short judgment files; mechanical rules live in code.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Layer</th><th>Skills and contents</th></tr></thead>
+                <tbody>
+                  <tr><td>Decide</td><td><strong>Design Principles</strong>: tradeoffs, defaults, hard invariants. <strong>Project Goals</strong>: priority order, verification bars. <strong>Empirical Research</strong>: primary sources, falsifying prototypes.</td></tr>
+                  <tr><td>Ship</td><td><strong>Code Review</strong>: live issue audit, 1 to 2 rounds max. <strong>Perf Analysis</strong>: live counters, interleaved ABBA runs. Another image also lists Prioritization.</td></tr>
+                  <tr><td>Evolve</td><td><strong>Create Skill</strong>: blinded A/B evals and ablation cuts.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The diagram summarizes this as: <q lang="en">Code, types, and tests enforce mechanics. Skills hold only durable judgment.</q></p>
+            <p><strong>Every skill change is gated: </strong>Scheduled audits lead to skill edits, and every edit goes through a blinded A/B eval. It ships if it passes and is dropped if it regresses.</p>
+
+            <h4 style="margin:18px 0 4px;">Shift-left mechanisms before merge</h4>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Caught late</th><th>Automated check before merge</th></tr></thead>
+                <tbody>
+                  <tr><td>Edge-case math and state bugs, covered by hand-picked unit tests</td><td>Machine-checked formal proofs of invariants across every possible input</td></tr>
+                  <tr><td>Weak tests and lint focused on vanity metrics such as coverage</td><td>Automated fault injection; the commit is blocked unless the planted bugs are caught</td></tr>
+                  <tr><td>Flaky, non-reproducible concurrency races</td><td>Deterministic simulation with seeded schedules that replay any fault byte-for-byte</td></tr>
+                  <tr><td>Silent speed and memory regressions noticed in production weeks later</td><td>Interleaved ABBA benchmark gates that fail on hardware-counter or RAM regressions</td></tr>
+                  <tr><td>Broken main and silent skips, fixed by manual rollback after deploy</td><td>Fail-closed 3-OS merge gate with zero-work guards</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4 style="margin:18px 0 8px;">Her four steps for other teams</h4>
+            <ol class="clean-list">
+              <li><strong>Write short skills: </strong>Keep them in <code>.agents/skills/</code> and read them fresh. Include principles, goals, and review bars; use types and tests for mechanics.</li>
+              <li><strong>Split build and review: </strong>Use independent models and no self-review. Block only on live reproductions, with 1 to 2 rounds at most.</li>
+              <li><strong>Serialize main: </strong>Use one merge-queue writer and no PRs; run exact-SHA CI on small batches; fail closed and bisect failures.</li>
+              <li><strong>Eval every skill edit: </strong>Turn real friction into edits, gate them with blinded A/B evals, and delete rules with zero lift.</li>
+            </ol>
+            <p>She says this runs across Grok Build Projects or any parallel agent setup (<a href="https://x.com/poteto/status/2137749795133354178" target="_blank" rel="noopener noreferrer">source</a>).</p>
+          </div>
+
+          <div class="stage-card" id="pstack-2026-12-community">
+            <div class="stage-card-header">
+              <h3>3. Implementations by Other Developers</h3>
+              <span class="zone-tag mut">Third-party, unofficial</span>
+            </div>
+            <div class="table-wrap" style="margin-top:0;">
+              <table>
+                <thead><tr><th style="min-width:130px;">Developer</th><th style="min-width:220px;">Approach</th><th style="min-width:200px;">Results and limits</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>Frank Chu<br><a href="https://github.com/frankchu91/elemental-agent-skills" target="_blank" rel="noopener noreferrer">elemental-agent-skills</a><br><a href="https://dev.to/frankchu/i-built-potetos-3-elemental-agent-skills-2j4h" target="_blank" rel="noopener noreferrer">dev.to article</a></td>
+                    <td>Three skills form a closed loop. Each principle reads “when X conflicts with Y, choose X, because Z”; he suggests 5 to 9 of them. Every goal has a metric, baseline, target, and guardrail. New ideas are tested with the cheapest check that could disprove them, ending in adopt, adapt, reject, or ask. A Python checker, usable in CI, reports errors or warnings for missing guardrails, stale baselines, or citations to unknown principle IDs.</td>
+                    <td>11 tests of the tooling passed, including several intentionally introduced structural errors. He says plainly that this verifies structure only; he has not shown that agents make better decisions. He notes that plain prose advice, his first version, gets skipped under context pressure.</td>
+                  </tr>
+                  <tr>
+                    <td>Dan McAteer<br><a href="https://github.com/DannyMac180/skills/tree/main/empirical-research" target="_blank" rel="noopener noreferrer">empirical-research</a><br><a href="https://www.attentionheads.ai/p/empirical-research" target="_blank" rel="noopener noreferrer">Attention Heads article</a></td>
+                    <td>Implements only the third skill. Before testing, the agent writes down what result would rule out the proposal and sets a budget. It runs the cheapest falsifying check first, then actually tries to overturn its provisional conclusion. Each principle and goal is marked supports, violates, untouched, or unknown; a favorable tally cannot override a hard constraint. If the rules have a gap, it proposes wording without applying it.</td>
+                    <td>I found no quantitative report of results; the examples in the article and skill are illustrative. He states that a research verdict itself grants no permission to implement, deploy, or change policy.</td>
+                  </tr>
+                  <tr>
+                    <td>Elberte Plínio<br><a href="https://github.com/ElbertePlinio/dotfiles/pull/123" target="_blank" rel="noopener noreferrer">dotfiles PR #123</a></td>
+                    <td>Principles are layered as owner and workspace, shared design system, and project, and each names its evidence and enforcement. Goals avoid activity counts such as commits, issues, or lines of code.</td>
+                    <td>Self-reported small test: 8 questions went to 6 agents, 3 with the pilot documents and 3 without. Only one answer changed, on whether to let uncertain code pass: all 3 with the documents let it through, and none of the other 3 did. Trials on another app led to fixes in all three skills. I found no raw test records, and the sample is very small.</td>
+                  </tr>
+                  <tr>
+                    <td>SorinAlexB<br><a href="https://github.com/SorinAlexB/NightForge/pull/4" target="_blank" rel="noopener noreferrer">NightForge PR #4</a></td>
+                    <td>Keeps <a href="https://github.com/cursor/plugins/tree/main/pstack" target="_blank" rel="noopener noreferrer">pstack</a> and wires the three skills into the whole bot team, with the target repository’s copy taking precedence over the shared one. A principle remains a draft until it has a rationale and a counter-example, and conflicts between principles and goals must be surfaced. A separate research role can only research; it cannot modify code or merge.</td>
+                    <td>Principles are evaluated against past decisions and a held-out case, and any that do not change a decision are dropped. The PR reports only that script and template checks passed; it reports no improvement in agent behavior.</td>
+                  </tr>
+                  <tr>
+                    <td>p10ns11y<br><a href="https://github.com/p10ns11y/visualizer/pull/267" target="_blank" rel="noopener noreferrer">visualizer PR #267</a></td>
+                    <td>Three documents are linked from <code>AGENTS.md</code> in decision order, and thin skills simply point to them. Each principle names the command that checks it or says a person judges it. The empirical method follows pstack’s prototype playbook.</td>
+                    <td>Two real trials are recorded: comparing screenshots of two UI prototypes established a layout principle, and a live build found that the agent wrote to a temporary folder rather than the opened project and read files outside the scratch folder in supervised mode without an approval request.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p style="margin-top:14px;"><strong>Elberte’s follow-up changes: </strong><a href="https://github.com/ElbertePlinio/dotfiles/pull/125" target="_blank" rel="noopener noreferrer">PR #125</a> switches to a sole-writer landing engine. His seven-day audit found that 85–88% of queue wait came from turns that held the merge lock and never landed, so he moved verification outside the lock and prevented changes from silently loosening gates, goals, or principles. The engine is disabled by default, with an observe-mode pilot recommended. Reviewers from two independent model families still requested changes after three rounds, with scores no higher than 6/10; the author then made fixes, and the PR was ultimately merged. <a href="https://github.com/ElbertePlinio/dotfiles/pull/127" target="_blank" rel="noopener noreferrer">PR #127</a> matches review effort to risk and binds review evidence to the exact candidate. <a href="https://github.com/ElbertePlinio/dotfiles/pull/131" target="_blank" rel="noopener noreferrer">PR #131</a> reserves part of the budget for a case that distinguishes between competing explanations; its paired comparison had 23 wins and 26 losses and did not meet the predeclared threshold, and he notes that it measured retrieval rather than avoided defects. All of this is self-reported.</p>
+          </div>
+
+          <div class="stage-card" id="pstack-2026-12-criticism">
+            <div class="stage-card-header">
+              <h3>4. Criticisms and Open Questions</h3>
+              <span class="zone-tag mut">Community discussion</span>
+            </div>
+            <ul class="clean-list">
+              <li><strong>Large production codebases still need skills: </strong><a href="https://x.com/muratcan/status/2137663635300499768" target="_blank" rel="noopener noreferrer">Muratcan Koylan</a> points out that agents start ignoring <code>AGENTS.md</code> as context grows and are too focused on the immediate task; PR review agents need the same engineering principles as coding agents; and agents have a very low bar for “verified,” so teams should define what qualifies as empirical evidence. He recommends a short <code>AGENTS.md</code> and small modular skills loaded on demand. Lauren <a href="https://x.com/poteto/status/2137671948754923576" target="_blank" rel="noopener noreferrer">replied</a> that she shifts checks as far left as possible, so her remaining skills teach agents to decide on her behalf.</li>
+              <li><strong>Which skills will disappear: </strong><a href="https://x.com/sudomagus/status/2138243758265409636" target="_blank" rel="noopener noreferrer">@sudomagus</a> agrees that playbooks teaching a way of coding may disappear, but argues that skills triggering frequently used actions will remain useful.</li>
+              <li><strong>Conflicts between principles and goals: </strong><a href="https://x.com/UncleJAI/status/2138271963693117859" target="_blank" rel="noopener noreferrer">@UncleJAI</a> gives the example of a growth goal favoring higher conversion and a design principle ruling out enrolling users by default. He argues that agents need examples of which principle wins and when to ask.</li>
+              <li><strong>Decisions always reserved for humans: </strong><a href="https://x.com/Silentlnquiry/status/2138269363572797597" target="_blank" rel="noopener noreferrer">@Silentlnquiry</a> suggests a separate list of actions that always require human approval, arguing that autonomy depends on writing down these boundaries first.</li>
+              <li><strong>Limited evidence: </strong>Lauren’s numbers are self-reported and involved a very large number of agents. Four independent models and large-scale parallel agents may be too costly for an ordinary team, but she did not publish costs. In Elberte’s test, 7 of 8 questions showed no difference (<a href="https://github.com/ElbertePlinio/dotfiles/pull/123" target="_blank" rel="noopener noreferrer">PR #123</a>), which suggests that many general rules do not need to be rewritten. Her workflow comes from a new project, and there is no public evidence yet that it transfers directly to teams with legacy code that must retain PR review.</li>
+            </ul>
+          </div>
+
+          <div class="stage-card immutable" id="pstack-2026-12-takeaways">
+            <div class="stage-card-header">
+              <h3>5. How I Would Apply This to a Software Team’s Agent Workflow</h3>
+              <span class="zone-tag imm">My recommendations; illustrative examples</span>
+            </div>
+            <ol class="clean-list">
+              <li><strong>Write principles and goals from the codebase’s actual tradeoffs: </strong>Mine review comments, rejected proposals, and reverts for decisions the team makes repeatedly, rather than starting from slogans such as “keep it simple” (<a href="https://github.com/frankchu91/elemental-agent-skills" target="_blank" rel="noopener noreferrer">Frank Chu</a>, <a href="https://github.com/ElbertePlinio/dotfiles/pull/123" target="_blank" rel="noopener noreferrer">Elberte</a>). Record a rationale, evidence, and priority for each principle. For example: <code>P1: When compatibility of a shared API conflicts with ease of refactoring, choose compatibility, because external services still depend on the old interface.</code> For the whole service and each subsystem, record a measured baseline, a target, and a guardrail, for example: <code>G1: Reduce API p95 latency from a measured 400 ms to 250 ms without increasing the error rate.</code> Prioritize rules only the team knows. People approve principles and goals, and agents can only propose changes (<a href="https://github.com/DannyMac180/skills/tree/main/empirical-research" target="_blank" rel="noopener noreferrer">Dan McAteer</a>).</li>
+              <li><strong>Move mechanically checkable rules into lint, types, tests, and CI: </strong>Whenever an agent is corrected, check whether that error can become an automated check. Enforce module boundaries with lint, prevent invalid states with types, add a regression test for each fixed bug, and run all of them in pre-merge CI. As in <a href="https://github.com/p10ns11y/visualizer/pull/267" target="_blank" rel="noopener noreferrer">visualizer</a>, note in the docs which check enforces each rule; delete written rules that are fully automated, following <code>/correct</code> and <code>/no-prose</code> above. CI should also verify that tests actually ran, and protect the gates, principles, and goals themselves so agents cannot loosen them to get a change through (<a href="https://x.com/poteto/status/2137749795133354178" target="_blank" rel="noopener noreferrer">Lauren Tan</a>, <a href="https://github.com/ElbertePlinio/dotfiles/pull/125" target="_blank" rel="noopener noreferrer">Elberte PR #125</a>).</li>
+              <li><strong>Separate building from review: </strong>Use separate sessions for coding and review agents, preferably different models, and have both read the same principles and goals (<a href="https://x.com/poteto/status/2137749795133354178" target="_blank" rel="noopener noreferrer">Lauren Tan</a>, <a href="https://x.com/muratcan/status/2137663635300499768" target="_blank" rel="noopener noreferrer">Muratcan Koylan</a>). Ask reviewers for reproducible failures or test results, and limit the number of rounds. An ordinary team does not need four models per task from the start; scale review with risk, using one independent reviewer for easily reversible changes and two for sensitive ones (<a href="https://github.com/ElbertePlinio/dotfiles/pull/127" target="_blank" rel="noopener noreferrer">Elberte PR #127</a>).</li>
+              <li><strong>Serialize merges: </strong>Let agents develop in parallel, but allow only one merge queue to write to main, and run CI on the exact version about to land. Do not merge if checks are incomplete or fail, and bisect failed batches. An existing team can keep PRs and use its CI merge queue rather than copying the no-PR approach. High-risk paths and actions such as deleting data or publishing externally should still need human approval. Start with an observe-mode pilot in one repository (<a href="https://x.com/poteto/status/2137749795133354178" target="_blank" rel="noopener noreferrer">Lauren Tan</a>, <a href="https://github.com/ElbertePlinio/dotfiles/pull/125" target="_blank" rel="noopener noreferrer">Elberte PR #125</a>, <a href="https://saythis.dev/guides/lauren-tan-three-skills" target="_blank" rel="noopener noreferrer">Say This</a>).</li>
+              <li><strong>Evaluate skill changes against past decisions: </strong>Collect 5 to 10 past design and review decisions, including some that were not used to write the principles. Give a fresh agent the original question without the actual answer, run it with the old and new versions of the skill, and compare whether its answer and reasoning match the team’s decision (<a href="https://saythis.dev/guides/lauren-tan-three-skills" target="_blank" rel="noopener noreferrer">Say This</a>, <a href="https://github.com/SorinAlexB/NightForge/pull/4" target="_blank" rel="noopener noreferrer">NightForge</a>). Set the pass threshold in advance; merge only if the new version is better and does not regress, and delete rules that never change a decision (<a href="https://x.com/poteto/status/2137749795133354178" target="_blank" rel="noopener noreferrer">Lauren Tan</a>). Have a person review agent decisions at first, and delegate easily reversible decisions once the results are consistent.</li>
+            </ol>
+          </div>
+        </div>
+
       </section>
 
       <!-- TAB 3: Workflows & HarnessTax -->
@@ -2278,7 +2445,12 @@ circuit_breakers:
             { id: 'pstack-pyramid', subtab: 'ps-arch', label: '1. Four-layer inverted-pyramid effort diagram' },
             { id: 'pstack-playbooks', subtab: 'ps-playbooks', label: '2. 60 skills, 22 playbooks and routing' },
             { id: 'pstack-contracts', subtab: 'ps-contracts', label: '3. Engineering contracts of the six core skills' },
-            { id: 'pstack-rollout', subtab: 'ps-rollout', label: '4. Cross-host installation and Brownfield adoption' }
+            { id: 'pstack-rollout', subtab: 'ps-rollout', label: '4. Cross-host installation and Brownfield adoption' },
+            { id: 'pstack-2026-12', subtab: 'ps-update', label: '5. 2026-12 update: three elemental skills' },
+            { id: 'pstack-2026-12-arch', subtab: 'ps-update', label: '5. Seven-day stats and architecture' },
+            { id: 'pstack-2026-12-community', subtab: 'ps-update', label: '5. Implementations by other developers' },
+            { id: 'pstack-2026-12-criticism', subtab: 'ps-update', label: '5. Criticisms and open questions' },
+            { id: 'pstack-2026-12-takeaways', subtab: 'ps-update', label: '5. Recommendations for software teams' }
           ]
         },
         {
@@ -2617,6 +2789,14 @@ circuit_breakers:
 
       // Initialize default tab (pstack) cleanly
       setTab('pstack');
+
+      function openUpdateFromHash() {
+        const h = window.location.hash.slice(1);
+        if (h !== 'pstack-2026-12' && h.indexOf('pstack-2026-12-') !== 0) return;
+        if (document.getElementById(h)) setTab('pstack', h, 'ps-update');
+      }
+      window.addEventListener('hashchange', openUpdateFromHash);
+      openUpdateFromHash();
     })();
   </script>
 <!-- lang-switch-hash: keep the #anchor when switching language -->
