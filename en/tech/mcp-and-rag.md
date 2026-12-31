@@ -184,64 +184,19 @@ Because MCP connects LLM output directly to external actions, enforce defense-in
 
 ---
 
-## 6. RAG Frontiers (2025–2026): Beyond the 8 Basic Architectures
+## 6. RAG Summary (See Standalone Complete Guide)
 {: #rag-frontiers}
 
-Introductory visual guides typically stop at eight basic patterns (Naive, Multi-Query, Hybrid, Self-RAG, CRAG, GraphRAG, Agentic, Multi-Hop) without covering the trade-offs and 2024–2026 advances that determine production quality. This section fills those gaps:
+The complete end-to-end RAG technical guide—covering ingestion, chunking, embeddings, hybrid retrieval, reranking, architectures from Naive to Agentic, evaluation and production security—now lives in its own standalone document:
 
-### 6.1 Long Context vs RAG
+- **[RAG Complete Technical Guide (2026): From Core Pipelines and Retrieval Architectures to Production Engineering](/en/tech/rag/)**
 
-- **When to skip RAG**: As Anthropic notes in [Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval), if your entire knowledge base is under **200,000 tokens (~500 pages)**, placing it directly in the prompt with prompt caching is often simpler and avoids retrieval misses.
-- **When RAG is mandatory**: Multi-million-token corpora cannot fit in any window, and even when content fits, **Context Rot** degrades accuracy. Chroma's July 2025 [Context Rot study](https://www.trychroma.com/research/context-rot) across **18 models** showed performance declining with input length even on trivial tasks, consistent with long-context vs RAG evaluations ([Li et al., 2024](https://arxiv.org/abs/2407.16833); [2026 domain study](https://arxiv.org/abs/2606.20898)). In ComputingForGeeks' 92,072-token corpus (276 chunks), top-5 retrieval costs **1,778 tokens (1.9% of the corpus)** and stays constant as the corpus grows.
+For the MCP integration context in this article, four engineering takeaways matter most:
 
-### 6.2 Chunking, Embeddings, Metadata Filtering and Access Control
-
-- **Structure-aware & AST chunking**: Split documents on heading/section boundaries and code on AST function/class boundaries while preserving parent headings and file paths.
-- **Hybrid dense + sparse retrieval**: Combine dense embeddings with BM25 lexical search via Reciprocal Rank Fusion (RRF, typically `k=60`) so exact error codes, part numbers and API names are never lost. Use Matryoshka embeddings when storage/latency budgets require truncated dimensions.
-- **Pre-filtering & document-level ACLs**: Enforce user permissions **before** vector similarity ranking ([Qdrant Filtering](https://qdrant.tech/documentation/concepts/filtering/)), never as post-filtering, to prevent cross-tenant leakage ([OWASP LLM08:2025](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/)).
-
-### 6.3 Contextual Retrieval, Rerankers and Late Interaction (ColBERT)
-
-- **Contextual Retrieval + Reranking**: Prepending a short LLM-generated 50–100 token context summary to each chunk before embedding and BM25 indexing cuts top-20 retrieval failure rates by **49%**, and by **67%** when paired with cross-encoder reranking ([Anthropic](https://www.anthropic.com/news/contextual-retrieval)).
-- **Late Interaction (ColBERT)**: [ColBERT](https://arxiv.org/abs/2004.12832) preserves per-token embeddings and scores via MaxSim, bridging bi-encoder speed and cross-encoder precision—especially effective for jargon-heavy technical documentation.
-
-### 6.4 GraphRAG Evolution: LightRAG and LazyGraphRAG
-
-Microsoft's original [GraphRAG](https://arxiv.org/abs/2404.16130) excels at global corpus-level questions via Leiden community summaries, but upfront LLM indexing is costly and the [microsoft/graphrag](https://github.com/microsoft/graphrag) repository is largely in maintenance mode. Two successors address the cost bottleneck:
-
-- **LightRAG** ([Guo et al., 2024](https://arxiv.org/abs/2410.05779)): Uses dual-level (entity + thematic) graph retrieval with incremental updates at far lower token cost.
-- **LazyGraphRAG** ([Microsoft Research](https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/)): Eliminates upfront LLM summarization altogether, deferring summarization to query time. Microsoft Research reports **indexing costs identical to vector RAG—0.1% of full GraphRAG**—while outperforming vector RAG, RAPTOR and GraphRAG Local/DRIFT at comparable query cost.
-
-### 6.5 Advanced Variants and Multimodal RAG
-
-- **HyDE** ([Gao et al., 2022](https://arxiv.org/abs/2212.10496)): Embeds a hypothetical answer to bridge query/document phrasing gaps (ineffective for proprietary internal identifiers unknown to the LLM).
-- **RAPTOR** ([Sarthi et al., 2024](https://arxiv.org/abs/2401.18059)): Builds a recursive summary tree for simultaneous detail and high-level retrieval.
-- **Adaptive-RAG** ([Jeong et al., 2024](https://arxiv.org/abs/2403.14403)): Routes simple queries to no/single-shot retrieval and reserves multi-step loops for complex queries.
-- **Multimodal RAG (ColPali)** ([Faysse et al., 2024](https://arxiv.org/abs/2407.01449)): Uses a vision-language model to embed full document page images directly with late interaction, bypassing brittle OCR/layout parsing on schematics, waveforms, charts and dense PDF tables.
-
-### 6.6 Agentic Retrieval, Deep Research and Managed Cloud Offerings
-
-- **Search-R1** ([Jin et al., 2025](https://arxiv.org/abs/2503.09516)): Trains LLMs end-to-end with reinforcement learning to interleave reasoning and search calls.
-- **Multi-Agent Deep Research**: Anthropic's [Multi-Agent Research System](https://www.anthropic.com/research/multi-agent-research-system) fans out parallel subagents under a lead orchestrator—at roughly **15× the token usage** of standard chat, justifying it only for high-value synthesis.
-- **Managed Agentic Retrieval**: Both major clouds productized agentic retrieval: **[Foundry IQ (Azure AI Search)](https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-overview)** performs LLM query planning, parallel subqueries, semantic reranking and cited grounding; **[Amazon Bedrock Managed Knowledge Bases](https://aws.amazon.com/blogs/machine-learning/single-shot-and-agentic-retrieval-with-amazon-bedrock-managed-knowledge-base/)** (Nov 2026) supports choosing between single-shot and agentic retrieval per request.
-
-### 6.7 Code Retrieval: Why Coding Agents Prefer Grep/AST over Embeddings
-
-Modern coding agents largely favor live lexical/structural search over static vector indexes ([Anthropic](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents); [LlamaIndex](https://www.llamaindex.ai/blog/is-grep-all-you-need-lexical-vs-sematic-search-for-agents)):
-
-1. **Exact symbols & zero staleness**: `ripgrep`, `glob` and LSP always match the live working tree—even uncommitted edits—whereas vector indexes lag behind every save.
-2. **Structural navigation beats semantic similarity**: AST outlines and LSP `go-to-definition`/`find-references` trace true call graphs rather than merely similar-looking code.
-3. **Where embeddings still help**: On unfamiliar multi-million-line monorepos where the agent does not know symbol names yet, a lightweight AST-chunked hybrid index can narrow down candidate directories before handing off to `ripgrep`/LSP.
-
-### 6.8 Agent Memory vs Corpus RAG
-
-Corpus RAG is a mostly read-only, permission-scoped evidence store focused on recall and citations. Agent Memory (episodic, semantic, procedural) is a mutable read/write state store whose hardest engineering problem is the **write path**: conflict resolution, decay/eviction and preventing one-off reasoning errors from hardening into permanent memory.
-
-### 6.9 Evaluation, Latency Budgets and Indirect Prompt Injection
-
-- **Evaluation**: Separate retrieval from generation using [RAGAS](https://arxiv.org/abs/2309.15217) (Context Precision, Context Recall, Faithfulness, Answer Relevancy) and [Sufficient Context](https://arxiv.org/abs/2411.06037) diagnostics (inject gold chunks directly to isolate whether failure is retrieval or generation).
-- **Cost & latency**: Single-shot hybrid + rerank runs in ~100–500 ms; agentic multi-hop retrieval takes 3–30 seconds with 5–15× token overhead and requires strict `max_steps` and token budgets.
-- **Indirect Prompt Injection**: Retrieved documents may embed hostile instructions ([OWASP LLM01:2025](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)). Always fence retrieved text as untrusted data and isolate it from privileged write-capable MCP tools.
+1. **Long Context vs RAG**: Static corpora under **200,000 tokens** can sit directly in prompt with prompt caching ([Anthropic](https://www.anthropic.com/news/contextual-retrieval)); larger corpora require RAG to avoid **Context Rot** ([Chroma 2025](https://www.trychroma.com/research/context-rot)) and runaway token costs.
+2. **Production baseline**: Hybrid BM25 + dense search (RRF), Contextual Retrieval (-49% retrieval failures; -67% with reranking), and index-time ACL pre-filtering ([OWASP LLM08:2025](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/)).
+3. **Modern architectures**: Legacy Microsoft GraphRAG is largely in maintenance mode, replaced by **LazyGraphRAG** (0.1% of full GraphRAG indexing cost) and **LightRAG**; complex retrieval has moved to **Search-R1**, **Foundry IQ (Azure AI Search)** and **Amazon Bedrock Managed Knowledge Bases**.
+4. **Code and memory boundaries**: Coding agents rely primarily on live `ripgrep`/AST/LSP rather than stale code embeddings, and mutable Agent Memory must be separated from read-only Corpus RAG.
 
 ---
 

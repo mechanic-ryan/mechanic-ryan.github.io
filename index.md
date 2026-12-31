@@ -14,6 +14,10 @@ nav_order: 1
 
 ## 最新文章
 
+[RAG 完整技術文件（2026）：從基礎管線、檢索架構到生產級工程實踐]({{ '/tech/rag/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
+
+從原理、切段與索引、混合檢索與精排、接地生成、主流與 Agentic 架構、評測體系到生產級安全，完整整理端到端 RAG 工程實踐。
+
 [MCP 與 RAG 深度技術整理（2026）：規格演進、檢索前沿與工程實戰]({{ '/tech/mcp-and-rag/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
 
 深入解析 MCP 2026-07-28 無狀態核心規格、擴充套件與開發實踐，補完 2025–2026 年 RAG 前沿技術，並附上五個軟體工程實戰架構與程式碼範例。

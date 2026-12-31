@@ -182,69 +182,19 @@ MCP 把「模型輸出」直接連到「可執行外部動作」，風險遠高�
 
 ---
 
-## 六、RAG 進階補完：2025–2026 年關鍵技術與未解取捨
+## 六、RAG 技術摘要（完整內容已獨立成篇）
 {: #rag-frontiers}
 
-早期的 RAG 入門文章多半停留在八種基本架構（Naive、Multi-Query、Hybrid、Self-RAG、CRAG、GraphRAG、Agentic、Multi-Hop），但未觸及 2024–2026 年真正決定系統成敗的關鍵取捨與新方法。以下補完這些缺口：
+RAG 從資料攝取、切段索引、混合檢索、主流與 Agentic 架構、評測體系到生產級安全的完整端到端說明，已整理為獨立技術文件：
 
-### 6.1 長上下文（Long Context）與 RAG 的工程取捨
+- **[RAG 完整技術文件（2026）：從基礎管線、檢索架構到生產級工程實踐](/tech/rag/)**
 
-「百萬 token 視窗是否殺死了 RAG？」答案是否定的，但界線變得非常清楚：
+在本篇聚焦 MCP 與整合實戰的脈絡下，與 RAG 最相關的四個工程結論如下：
 
-- **何時不必做 RAG**：Anthropic 在 [Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval) 中給出明確的實務門檻——如果整個知識庫小於 **200,000 tokens（約 500 頁文件）**，直接整包放進 prompt 搭配 Prompt Caching 往往最簡單、延遲可控且不會漏段。
-- **何時必須做 RAG**：一旦語料達數百萬至數億 tokens，不可能塞進任何視窗；而且即使塞得進去，**Context Rot（上下文腐化）** 仍是硬傷。Chroma 於 2025 年 7 月針對 **18 個主流模型**發表的 [Context Rot 研究](https://www.trychroma.com/research/context-rot)證實，隨著輸入長度增加，模型即使在簡單檢索任務上的表現也會穩定衰退；2024 年與 2026 年的長上下文 vs RAG 比較研究（[Li et al., 2024](https://arxiv.org/abs/2407.16833)；[2026 領域比較](https://arxiv.org/abs/2606.20898)）也一致指出長上下文成本高且仍會漏看細節。在前述 ComputingForGeeks 的實測語料（92,072 tokens、276 個 chunks）中，單次 top-5 檢索只消耗 **1,778 tokens（僅佔全語料 1.9%）**，且語料翻倍時檢索載荷維持不變。
-
-### 6.2 Chunking、Embedding、Metadata 過濾與權限控制
-
-- **結構感知切分取代固定字數切分**：固定 500 字元硬切會把表格、程式碼函式與例外條款腰斬。實務上文件應依 Markdown 標題／段落層級切分，程式碼應依 **AST（抽象語法樹）** 按函式／類別邊界切分，並保留父級標題與路徑脈絡。
-- **Embedding 與檢索融合**：單純稠密向量（Dense Embedding）對精確錯誤碼、型號、API 名稱表現脆弱；生產系統的底線是 **Dense + Sparse（BM25）混合檢索並以 RRF（Reciprocal Rank Fusion，常見 `k=60`）融合**。若向量維度成本高，可選用支援 **Matryoshka Representation Learning** 的模型按需截斷維度。
-- **Metadata Pre-filtering 與文件層級 ACL**：在企業環境，權限過濾絕對不能在取完 top-k 後才做（Post-filtering 會導致回傳 0 筆或洩漏存在性），必須在向量索引查詢階段直接做 **Pre-filtering**（[Qdrant Filtering](https://qdrant.tech/documentation/concepts/filtering/)），並強制對齊文件層級 ACL／RBAC，防範 [OWASP LLM08:2025（Vector and Embedding Weaknesses）](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/) 中的跨租戶資料洩漏。
-
-### 6.3 Contextual Retrieval、Reranker 與 Late Interaction（ColBERT）
-
-- **Contextual Retrieval + Reranking**：切段後最大的問題是段落失去前文（例如「該數值比上一季成長 3%」完全看不出是哪家公司、哪個季度）。Anthropic 提出的 [Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval) 在建索引前，先用低成本 LLM 為每個 chunk 補上 50–100 tokens 的上下文摘要，再同時建立 Contextual Embeddings 與 Contextual BM25。官方實驗顯示，這讓 top-20 檢索失敗率降低 **49%**；若再疊加 Cross-Encoder Reranker（先召回 150 段再精排取前 20 段），失敗率降幅擴大至 **67%**。
-- **Late Interaction（ColBERT）**：標準雙編碼器（Bi-encoder）把整段文字壓成單一向量，細節流失嚴重；Cross-Encoder 精準但無法預先建索引。**ColBERT**（[Khattab & Zaharia, 2020](https://arxiv.org/abs/2004.12832)）保留每個 token 的向量並以 MaxSim 計算細粒度相似度，在延遲與精度之間取得極佳平衡，特別適合專有名詞密集的技術文件。
-
-### 6.4 GraphRAG 的演進：從昂貴摘要到 LightRAG 與 LazyGraphRAG
-
-Microsoft 原始 [GraphRAG](https://arxiv.org/abs/2404.16130) 透過 LLM 萃取實體關係、建立 Leiden 社群層級並預先生成社群摘要，擅長回答「整份語料的宏觀主題是什麼」這類全域問題，但建索引階段需要大量 LLM 呼叫，費用高昂且增量更新困難；目前 [microsoft/graphrag](https://github.com/microsoft/graphrag) 官方 repo 也已註明大致處於維護模式，不再接受新功能。2024–2026 年的演進聚焦在大幅壓低建圖成本：
-
-- **LightRAG**（[Guo et al., 2024](https://arxiv.org/abs/2410.05779)）：結合雙層檢索（低層具體實體 + 高層抽象主題）與增量圖譜更新，顯著降低索引與查詢的 token 消耗。
-- **LazyGraphRAG**（[Microsoft Research](https://www.microsoft.com/en-us/research/blog/lazygraphrag-setting-a-new-standard-for-quality-and-cost/)）：徹底移除建索引階段的 LLM 預先摘要，改在查詢時才按需結合圖結構與最佳優先搜尋展開摘要。Microsoft Research 實測顯示，**LazyGraphRAG 的建索引成本與標準 Vector RAG 相同，僅為完整 GraphRAG 的 0.1%**，且在與 Vector RAG 相近的查詢成本下，於本地與全域查詢均優於 Vector RAG、RAPTOR 與 GraphRAG Local／DRIFT。
-
-### 6.5 進階檢索變體與多模態 RAG
-
-- **HyDE（Hypothetical Document Embeddings）**（[Gao et al., 2022](https://arxiv.org/abs/2212.10496)）：先讓 LLM 生成一段「假設性答案」，再用該答案的向量去搜真實文件，拉近「問題語氣」與「文件語氣」的向量落差（但對高度專有、模型沒見過的內部代號無效）。
-- **RAPTOR**（[Sarthi et al., 2024](https://arxiv.org/abs/2401.18059)）：對文件段落做遞迴分群與摘要，建出樹狀索引，讓系統能同時檢索細部原句與高層章節摘要。
-- **Adaptive-RAG**（[Jeong et al., 2024](https://arxiv.org/abs/2403.14403)）：在檢索前先分類問題複雜度——簡單事實不檢索、單跳問題走單次檢索、多跳問題才啟動迭代檢索，避免把慢路徑套用在所有請求上。
-- **多模態 RAG（ColPali）**（[Faysse et al., 2024](https://arxiv.org/abs/2407.01449)）：傳統 PDF 管線靠 OCR + 版面分析，遇到電路圖、時序圖、複雜表格幾乎必壞。ColPali 直接用視覺語言模型（VLM）將整頁文件影像編碼成多向量（搭配 ColBERT 式 Late Interaction）進行檢索，完全跳過脆弱的文字抽取流程，對工程規格書與 datasheet 特別有價值。
-
-### 6.6 Agentic Retrieval、Deep Research 與雲端託管演進
-
-- **Search-R1**（[Jin et al., 2025](https://arxiv.org/abs/2503.09516)）：不再只靠 prompt 教模型叫搜尋引擎，而是用強化學習（RL）端到端訓練模型在推理鏈中自主交錯「思考 → 產生搜尋詞 → 閱讀結果 → 決定是否再搜」。
-- **多 Agent 深度研究系統**：Anthropic 公開的 [Multi-Agent Research System](https://www.anthropic.com/research/multi-agent-research-system) 由主 Agent 規劃研究面向，平行派發多個子 Agent 同時搜尋不同來源再彙整。代價也很明確：多 Agent 系統的 token 消耗約為一般聊天的 **15 倍**，因此只適合高價值、跨多源的深度分析。
-- **企業級託管 Agentic Retrieval**：兩大雲端平台皆已把 Agentic RAG 產品化。Microsoft 的 **[Foundry IQ（Azure AI Search）](https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-overview)** 內建 LLM 查詢規劃、多子查詢平行執行、語意重排序與來源引用活動日誌；AWS 於 2026 年 11 月推出的 **[Amazon Bedrock Managed Knowledge Bases Agentic Retrieval](https://aws.amazon.com/blogs/machine-learning/single-shot-and-agentic-retrieval-with-amazon-bedrock-managed-knowledge-base/)** 則支援在單次快速檢索（single-shot）與多步代理檢索（agentic）之間依問題難度調配成本與深度。
-
-### 6.7 程式碼庫檢索：為什麼 Coding Agent 偏好 Grep／AST 而非靜態 Embedding？
-
-在軟體工程領域，一個非常鮮明的 2025–2026 趨勢是：**頂尖 Coding Agent 大多不依賴傳統向量資料庫來搜程式碼**（[Anthropic: Effective Context Engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)；[LlamaIndex: Lexical vs Semantic Search](https://www.llamaindex.ai/blog/is-grep-all-you-need-lexical-vs-sematic-search-for-agents)），原因有三：
-
-1. **精確符號與零延遲一致性**：寫程式需要的是精確的函式名、型別定義、呼叫鏈與錯誤堆疊；每次修改檔案後向量索引就會過時，而 `ripgrep`、`glob` 與 LSP（Language Server Protocol）永遠反映工作樹當下的真實狀態。
-2. **結構導航遠勝語意相似度**：透過 AST 與 LSP 的 `go-to-definition`／`find-references` 追蹤相依性，遠比找「語意看起來很像的另一段程式碼」可靠。
-3. **Embedding 何時仍有價值**：在數千萬行、跨上百個 repo 的陌生大型 monorepo 中，當工程師或 Agent 根本不知道某個商業邏輯或硬體模組叫什麼名字時，用輕量混合索引（BM25 + 程式碼 Embedding）先做「粗定位找到候選檔案」，再交給 `ripgrep`／LSP 精讀，是務實的混合策略。
-
-### 6.8 Agent Memory 與 Corpus RAG 的差異
-
-兩者常共用向量資料庫，但工程本質完全不同：
-
-- **Corpus RAG** 是「幾乎唯讀的外部知識庫」，強調高召回、權限隔離、版本追溯與可驗證引用。
-- **Agent Memory**（情節記憶、語意偏好、程序性技能）則是「持續讀寫的個人／專案狀態」，核心難題在**寫入路徑**：何時寫入、如何合併新舊事實衝突、如何過期淘汰，以及如何避免把一次性錯誤推理污染成永久記憶。把兩者混在同一個索引裡不加區分，極易造成幻覺與資訊污染。
-
-### 6.9 評測、延遲成本與間接提示注入安全
-
-- **系統化評測（RAGAS 與 Sufficient Context）**：不能只看檢索是否召回（Recall@k），必須拆開評估「檢索層」與「生成層」。[RAGAS](https://arxiv.org/abs/2309.15217) 提供四項標準自動指標：**Context Precision**、**Context Recall**、**Faithfulness（忠實度，是否瞎編）** 與 **Answer Relevancy**；[Sufficient Context 研究](https://arxiv.org/abs/2411.06037) 進一步區分「證據不足」與「證據已齊全但模型沒用對」兩種失敗模式，診斷時直接把黃金段落貼進 prompt 測試即可立刻定位瓶頸。
-- **成本與延遲預算**：單次 Hybrid + Rerank 通常在 **100–500 ms** 內完成，適合即時互動；Agentic Multi-hop 檢索因含多次 LLM 規劃與工具往返，延遲常落在 **3–30 秒**且 token 放大 5–15 倍，必須設計明確的 `max_steps` 與 token 預算上限。
-- **間接提示注入（Indirect Prompt Injection）**：被檢索出來的外部文件、Issue 留言或網頁段落可能藏有惡意指令（[OWASP LLM01:2025](https://genai.owasp.org/llmrisk/llm01-prompt-injection/)），一旦模型把檢索文本當成系統指令執行，又同時握有可寫入的 MCP 工具，就會演變成資料外洩。所有檢索片段必須以明確資料邊界包裹，並與高權限寫入工具做權限隔離。
+1. **長上下文 vs RAG 界線明確**：小於 **200,000 tokens** 的靜態語料可直接進 prompt 搭配 Prompt Caching（[Anthropic](https://www.anthropic.com/news/contextual-retrieval)）；大規模語料仍須靠 RAG，否則會面臨 **Context Rot**（[Chroma 2025](https://www.trychroma.com/research/context-rot)）與高推論成本。
+2. **生產級底線是 Hybrid + Contextual + Rerank + ACL Pre-filter**：BM25 與稠密向量以 RRF 融合、搭配 Contextual Retrieval（失敗率 -49%，加 Reranker 達 -67%）與查詢前權限過濾（防範 [OWASP LLM08:2025](https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/)）。
+3. **進階架構走向低成本圖檢索與託管 Agentic Retrieval**：Microsoft 舊版 GraphRAG 已進入維護模式，實務轉向 **LazyGraphRAG**（索引成本為完整 GraphRAG 的 0.1%）與 **LightRAG**；多步推理與研究則發展出 **Search-R1**、**Foundry IQ（Azure AI Search）** 與 **Amazon Bedrock Managed Knowledge Bases**。
+4. **程式碼庫與記憶須分開處理**：Coding Agent 主力仍為即時 `ripgrep`／AST／LSP（而非靜態向量索引）；Agent Memory 與唯讀 Corpus RAG 亦須隔離索引與寫入路徑。
 
 ---
 

@@ -15,6 +15,10 @@ This site collects my technical documents and reading notes. It reads well on a 
 
 ## Latest Articles
 
+[RAG Complete Technical Guide (2026): From Core Pipelines and Retrieval Architectures to Production Engineering]({{ '/en/tech/rag/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
+
+End-to-end guide covering RAG fundamentals, ingestion and chunking, hybrid retrieval and reranking, grounded generation, architectures from Naive to Agentic, evaluation, and production security.
+
 [MCP and RAG Technical Deep Dive (2026): Protocol Evolution, Retrieval Frontiers and Engineering Practice]({{ '/en/tech/mcp-and-rag/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
 
 Deep dive into MCP's 2026-07-28 stateless core, extensions and production best practices, 2025–2026 RAG frontiers, a comparison guide, and five worked engineering examples.
