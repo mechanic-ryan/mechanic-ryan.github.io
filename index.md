@@ -14,6 +14,10 @@ nav_order: 1
 
 ## 最新文章
 
+[MCP 與 RAG 深度技術整理（2026）：規格演進、檢索前沿與工程實戰]({{ '/tech/mcp-and-rag/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
+
+深入解析 MCP 2026-07-28 無狀態核心規格、擴充套件與開發實踐，補完 2025–2026 年 RAG 前沿技術，並附上五個軟體工程實戰架構與程式碼範例。
+
 [Agentic AI 遞迴式自我改進（RSI）技術整理（2026）]({{ '/tech/recursive-self-improvement/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
 
 整理 Agentic AI 遞迴式自我改進的四個層級、關鍵方法與評測基準，並說明如何落地到類比佈局的 Agent Harness。

@@ -15,6 +15,10 @@ This site collects my technical documents and reading notes. It reads well on a 
 
 ## Latest Articles
 
+[MCP and RAG Technical Deep Dive (2026): Protocol Evolution, Retrieval Frontiers and Engineering Practice]({{ '/en/tech/mcp-and-rag/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
+
+Deep dive into MCP's 2026-07-28 stateless core, extensions and production best practices, 2025–2026 RAG frontiers, a comparison guide, and five worked engineering examples.
+
 [Recursive Self-Improvement (RSI) in Agentic AI (2026)]({{ '/en/tech/recursive-self-improvement/' | relative_url }}){: .btn .btn-primary .btn-wrap .fs-5 .mb-2 }
 
 Covers the four levels of recursive self-improvement in agentic AI, the key methods and benchmarks, and how to apply them to an analog layout agent harness.
