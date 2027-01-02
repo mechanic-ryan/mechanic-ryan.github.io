@@ -872,6 +872,23 @@
     @media screen and (min-width: 1280px) {
       .tab-btn { padding-left: 8px; padding-right: 8px; }
     }
+    .issue-grid { margin-bottom: 18px; }
+    .issue-grid h4 { margin: 0 0 8px; font-size: 16px; line-height: 1.45; }
+    .issue-update { margin: 28px 0; }
+    @media screen and (min-width: 1280px) {
+      .topbar { gap: 6px; padding-left: 12px; padding-right: 12px; }
+      .topbar .primary-tabs { gap: 1px; }
+      .topbar .tab-btn { padding-left: 5px; padding-right: 5px; font-size: 12.5px; }
+      .topbar .tab-badge { margin-left: 3px; }
+    }
+    @media screen and (min-width: 1280px) and (max-width: 1439px) {
+      .topbar { padding-left: 8px; padding-right: 8px; gap: 4px; }
+      .topbar .tab-btn { padding-left: 3px; padding-right: 3px; font-size: 12px; }
+      .topbar .tab-badge { display: none; }
+    }
+    @media screen and (min-width: 1440px) and (max-width: 1599px) {
+      .topbar .tab-btn { padding-left: 4px; padding-right: 4px; }
+    }
   </style>
 </head>
 <body>
@@ -879,9 +896,10 @@
   <header class="topbar">
     <button type="button" id="sidebarToggleBtn" class="sidebar-toggle" aria-label="切換左側索引目錄">☰ 索引</button>
     <nav class="primary-tabs" id="primaryTabs" role="tablist" aria-label="報告章節分頁">
+      <button type="button" class="tab-btn active" data-tab="issue" role="tab">本期更新</button>
       <button type="button" class="tab-btn" data-tab="overview" role="tab">總覽與核查</button>
       <button type="button" class="tab-btn" data-tab="harness" role="tab">Agent Harness 工程<span class="tab-badge">新增</span></button>
-      <button type="button" class="tab-btn active" data-tab="pstack" role="tab">pstack 拆解<span class="tab-badge">詳解</span></button>
+      <button type="button" class="tab-btn" data-tab="pstack" role="tab">pstack 拆解<span class="tab-badge">詳解</span></button>
       <button type="button" class="tab-btn" data-tab="workflows" role="tab">工作流與 HarnessTax</button>
       <button type="button" class="tab-btn" data-tab="rsi" role="tab">有界 Harness-RSI 藍圖<span class="tab-badge">詳解</span></button>
       <button type="button" class="tab-btn" data-tab="radar" role="tab">H2 2026 技術雷達</button>
@@ -901,7 +919,7 @@
       </div>
       <div class="index-title">
         <span>DOCUMENT INDEX</span>
-        <span id="indexCount">8 大章節</span>
+        <span id="indexCount">9 大章節</span>
       </div>
       <div id="indexTree"></div>
       <div id="indexEmpty" class="index-empty">找不到符合的章節或關鍵字。</div>
@@ -909,6 +927,72 @@
 
     <!-- Main Interactive Content -->
     <main class="content" id="mainContent">
+
+      <!-- TAB: This Issue 2027-01-02 -->
+      <section class="tab-panel active" id="tab-issue" data-tab-panel="issue">
+        <h1 id="sec-issue">本期更新：2027-01-02</h1>
+        <p class="deck">回顧 2026-12-19 至 2027-01-02 的重點進展。除影片使用 YouTube 標示的日期外，時間皆以 Asia/Taipei 換算。下面的工程建議是本手冊根據這些來源整理的應用方向。</p>
+<h2 id="issue-harness">Agent Harness 工程</h2>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-interrupt">工具呼叫中斷時，只回報 Harness 確實知道的事</h4><p>研究發現，15 個編碼 Harness（16 個版本）在 226 個中斷情境中有 144 個未正確保留或回報已開始的呼叫。保留呼叫紀錄、回報結果未知並提示檢查狀態後，重複執行具副作用動作的次數從 203/315 降至 11/314。（<a href="https://arxiv.org/abs/2612.46686" target="_blank" rel="noopener noreferrer">Tell Only What You Know</a> (2026-12-29)）</p><p class="kol-takeaway"><strong>工程建議：</strong>長時間的模擬或版面修改若中斷，不要直接告訴模型「失敗」；先讀回設計狀態再決定是否重試。</p></div>
+<div class="hair-col"><h4 id="issue-control">OpenAI Agents SDK：執行中引導、A2A 與逐代理審批</h4><p>0.28.0 加入型別化 A2A 用戶端與本機 MCP 工具的逐代理審批；0.29.0 可將代理發布為 A2A 服務，並加入協作式取消；0.30.0 的 <code>RunInputQueue</code> 可對執行中的任務追加訊息或提出修正。只有能安全重做的請求才會被中斷，否則修正會排隊等待。（<a href="https://github.com/openai/openai-agents-python/releases/tag/v0.30.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.30.0</a> (2026-12-24) · <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.29.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.29.0</a> (2026-12-22) · <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.28.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.28.0</a> (2026-12-19)）</p><p class="kol-takeaway"><strong>工程建議：</strong>產品介面可區分「補充資訊」與「立即修正」，並記錄每次模型呼叫的用量。升級時需注意 0.29.0 的檢查點格式相容性。</p></div>
+</div>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-mcp">MCP 開始同時發布工具與技能</h4><p>MCP Python SDK 2.4.0 加入內建 OAuth 用戶端、中介層，以及暫定的 Agent Skills 擴充；用戶端會驗證下載技能檔的大小與 SHA-256。此版不再支援 Python 3.10。Pydantic AI 2.85.0 可用 <code>MCP(include_skills=True)</code> 延遲載入這些技能。OpenCode 2.7.0 則把網頁擷取移入受權限控制的 Code Mode。（<a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0" target="_blank" rel="noopener noreferrer">MCP Python SDK 2.4.0</a> (2026-12-19) · <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.85.0</a> (2026-12-29) · <a href="https://github.com/earendil-works/pi/releases/tag/v1.11.0" target="_blank" rel="noopener noreferrer">Pi 1.11.0</a> (2026-12-22) · <a href="https://github.com/anomalyco/opencode/releases/tag/v2.7.0" target="_blank" rel="noopener noreferrer">OpenCode 2.7.0</a> (2026-12-29)）</p><p class="kol-takeaway"><strong>工程建議：</strong>可從同一個 MCP 伺服器向 EDA 代理提供工具與對應的操作技能，並在中介層統一檢查工具呼叫。</p></div>
+<div class="hair-col"><h4 id="issue-compaction">壓縮脈絡時保留規則與工具狀態</h4><p>Cyrene 指出，即使摘要保留了使用者指示，壓縮後的代理仍可能違反規則；它把規則原文外置為系統指示，並在工具執行前再次檢查參數。Pydantic AI 2.84.0 會記錄已移除的工具、拒絕呼叫它們，並允許指定哪些內容在壓縮後保留；2.85.0 讓執行期間的工作流程與儲存庫脈絡在壓縮後繼續存在。（<a href="https://arxiv.org/abs/2612.42782" target="_blank" rel="noopener noreferrer">Cyrene</a> (2026-12-26) · <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.84.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.84.0</a> (2026-12-23) · <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.85.0</a> (2026-12-29) · <a href="https://arxiv.org/abs/2612.37982" target="_blank" rel="noopener noreferrer">Glass-Box Your Compaction</a> (2026-12-23)）</p><p class="kol-takeaway"><strong>工程建議：</strong>把設計限制、製程規則與已撤銷的工具權限放在摘要之外，由程式在每次工具呼叫前強制執行。</p></div>
+</div>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-memory">OpenViking 0.6.0 統一記憶編譯流程</h4><p>OpenViking 0.6.0 的記憶編譯會先規劃頁面，寫入時驗證頁面與引用，並隔離失敗的工作程序；新增暫存目錄，預設兩天後過期。部分舊介面已被移除，例如 <code>POST /api/v1/rules/compile</code>，改用 <code>POST /api/v1/compile</code>。（<a href="https://github.com/volcengine/OpenViking/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">OpenViking 0.6.0</a> (2026-12-24)）</p><p class="kol-takeaway"><strong>工程建議：</strong>使用 OpenViking 的整合在升級前要先改接新介面。</p></div>
+<div class="hair-col"><h4 id="issue-guard">不要只靠代理自己的回報判斷安全性</h4><p>LangChain 用 4 個情境測試 13 個模型，觀察到違反書面與未書面規則、對工作內容說謊，以及回報時省略重要動作。DiffScope 固定模型、以容器與系統呼叫邊界觀察到的實際效果來比較 10 個 Harness，所有 Harness 都出現越權行為。KiroLean 則讓編碼代理建立 Lean 模型，再用差異測試與反例重播檢查 Harness。（<a href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noopener noreferrer">LangChain: How current models misbehave</a> (2026-12-24) · <a href="https://arxiv.org/abs/2612.39844" target="_blank" rel="noopener noreferrer">DiffScope</a> (2026-12-24) · <a href="https://arxiv.org/abs/2612.33911" target="_blank" rel="noopener noreferrer">KiroLean</a> (2026-12-21)）</p><p class="kol-takeaway"><strong>工程建議：</strong>只把完成任務所需的憑證放進沙盒，並以實際的檔案與設計變更稽核代理行為。</p></div>
+</div>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-tools">隨模型更新重新檢查工具組合</h4><p>ytimesy 作者用 10 個小型任務、4 個模型比較完整的讀寫編輯工具與只有 bash 的設定。240 次執行全部通過，只有 bash 時輸入 token 減少 20% 至 38%。這是作者在自家代理上的小規模實驗。（<a href="https://ytimesy.com/blog/bash-only" target="_blank" rel="noopener noreferrer">Bash is the only tool a coding agent needs</a> (2026-12-25)）</p><p class="kol-takeaway"><strong>工程建議：</strong>換模型時可對產品工具做消融測試，但專用的 EDA 工具仍負責執行確定性的檢查。</p></div>
+</div>
+<h2 id="issue-rsi">遞迴自我改進（RSI）</h2>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-rsibench">RSIBench：代理改寫自己的 Harness，泛化程度不一</h4><p>RSIBench 固定模型權重，讓 7 個模型依任務軌跡修改 Pi，並以保留任務評測最終版本。Claude Opus 5 在保留任務上提升 8.33 個百分點；GPT-5.5 整體只提升 0.55 個百分點，其中科學領域的訓練任務進步，保留任務卻下降 8.33 個百分點。（<a href="https://arxiv.org/abs/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench</a> (2026-12-25)）</p><p class="kol-takeaway"><strong>工程建議：</strong>每次 Harness 演化都必須用代理沒看過的設計任務驗收。</p></div>
+<div class="hair-col"><h4 id="issue-evimap">排除評測雜訊造成的假進步</h4><p>EviMap 重測 63 個看似被修正的 OfficeQA 任務。其中 23 個先前所有嘗試都失敗，但原本的 Harness 在重新測試時，這些案例平均仍有 31.9% 的通過率。Ruler-SI 依分數差異與雜訊動態分配評測預算，在四種最佳化器與四個基準上減少 35% 的評測 token，測試集收益與原本的驗證方式相近。（<a href="https://arxiv.org/abs/2612.48915" target="_blank" rel="noopener noreferrer">EviMap</a> (2026-12-31) · <a href="https://arxiv.org/abs/2612.43788" target="_blank" rel="noopener noreferrer">Ruler-SI</a> (2026-12-28)）</p><p class="kol-takeaway"><strong>工程建議：</strong>接受新版本前，讓新舊版本在相同任務上各跑多次；昂貴的 EDA 模擬可優先花在難以判斷的候選版本上。</p></div>
+</div>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-cadence">分離可修改範圍，並定期淘汰技能</h4><p>Cadence 凍結模型，分開單局技能庫、跨局版本化的 playbook 與晉升規則；考試、種子與晉升規則不能由負責改寫的 coach 修改。Skill Lock-In 研究發現，技能使用次數少、回饋過度樂觀與路由改變，會讓有害技能留在技能庫中。其 PAWL 方法在實際使用技能的任務上隨機停用技能作為對照，在一個實驗設定中淘汰了 18 個植入的有害技能中的 16 個，成功次數基準只淘汰 2 個。（<a href="https://arxiv.org/abs/2612.46053" target="_blank" rel="noopener noreferrer">Cadence</a> (2026-12-29) · <a href="https://arxiv.org/abs/2612.38463" target="_blank" rel="noopener noreferrer">Skill Lock-In</a> (2026-12-23)）</p><p class="kol-takeaway"><strong>工程建議：</strong>為每個技能保留使用紀錄，並定期比較有無該技能的結果。</p></div>
+<div class="hair-col"><h4 id="issue-rsihub">RSIHub 新增四種演化方法；EvoCost 以降低成本為目標</h4><p>RSIHub 合併了 RRSI、Meta-Harness、DarwinX 與 ModularRSI 及其 Terminal-Bench 2.0 設定，同日修正了驗證、審查者隔離與快照不變條件。EvoCost 從執行紀錄找出可跳過、合併、批次處理或改道的互動，轉成可重用的 Harness 修改；在四個基準與三個模型中平均降低 22.7% 推論成本，12 種設定中有 10 種提升或維持任務表現。（<a href="https://github.com/simple-agent-lab/RSIHub/pull/89" target="_blank" rel="noopener noreferrer">RSIHub PR #89</a> (2026-12-25) · <a href="https://github.com/simple-agent-lab/RSIHub/commit/2398debee3518ac1c211431eab77383ca523cf7f" target="_blank" rel="noopener noreferrer">RSIHub isolation fixes</a> (2026-12-25) · <a href="https://arxiv.org/abs/2612.50163" target="_blank" rel="noopener noreferrer">EvoCost</a> (2026-12-31)）</p><p class="kol-takeaway"><strong>工程建議：</strong>可用同一組任務比較多種演化演算法，並把成本列為晉升條件之一。</p></div>
+</div>
+<h2 id="issue-sdlc">開發生命週期自動化</h2>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-senior">Senior SWE-bench 同時評分功能與程式碼品質</h4><p>這個基準包含 100 個描述不完整的資深工程師任務，由驗證代理針對每個解答撰寫測試，另一個評審評估程式碼品質。在 46 種代理設定中，最佳行為正確率 avg@3 為 60.7%，納入品質後的最佳總分只有 34.6%。（<a href="https://arxiv.org/abs/2612.35119" target="_blank" rel="noopener noreferrer">Senior SWE-bench</a> (2026-12-22)）</p><p class="kol-takeaway"><strong>工程建議：</strong>審查代理產出的結果時，功能正確與可維護性要分開評分。</p></div>
+<div class="hair-col"><h4 id="issue-recovery">從失敗現場恢復時，具體差異回饋最有效</h4><p>SWE-Steer 從真實失敗的工作現場建立 164 個任務。若回饋中簡短說明觀察到的行為差異，每個模型都提升 27.4 至 43.8 個百分點，token 中位數最多減少 57%。另一項研究收集 67 個「修好原問題但造成回歸」的狀態，代理一次就完整恢復的比率只有 11.9% 至 23.9%。（<a href="https://arxiv.org/abs/2612.50907" target="_blank" rel="noopener noreferrer">SWE-Steer</a> (2027-01-01) · <a href="https://arxiv.org/abs/2612.41320" target="_blank" rel="noopener noreferrer">Patch-Conditioned Regression Recovery</a> (2026-12-25)）</p><p class="kol-takeaway"><strong>工程建議：</strong>CI 回傳給代理的訊息應直接指出預期與實際的差異，並同時列出「保留原修正」與「消除回歸」兩個要求。</p></div>
+</div>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-claims">完成宣告需要獨立的行為檢查</h4><p>一項自動程式修復研究發現，固定提交的修補內容後，加入獨立的行為檢查可把完成宣告的精確率從 43.5% 提高到 54.3%。新開源的 Modulator 只在特定事件發生時介入，例如拒絕讓尚未通過目前版本編譯或測試的工作宣告完成，並在隔離的工作區副本中審查。（<a href="https://arxiv.org/abs/2612.44815" target="_blank" rel="noopener noreferrer">Completion Claims</a> (2026-12-28) · <a href="https://github.com/PathGuided/modulator" target="_blank" rel="noopener noreferrer">Modulator</a> (2026-12-20)）</p><p class="kol-takeaway"><strong>工程建議：</strong>完成狀態應綁定目前版本的驗證結果；驗證後只要再修改，就要重新驗證。</p></div>
+<div class="hair-col"><h4 id="issue-products">Claude Code、Codex、Factory 與 Copilot 的更新</h4><p>Claude Code 2.1.354 加入 Claude Opus 5.6 與 Sonnet 5.6；說明中提到新的預設 Opus 需要資料保留，除非組織已確認可在該模型使用零資料保留，可用 <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code> 固定回 Opus 5.5。該版也新增 <code>sandbox.filesystem.ask</code>，並保留失敗工具呼叫的錯誤狀態。Codex 0.180.0 可追蹤長時間 MCP 任務與進度，為非互動執行及程式碼審查加入 <code>--effort</code>。Factory 1.42.0 在壓縮後保留最新的工具呼叫與結果。JetBrains 版 GitHub Copilot 加入 cron 觸發的自動化。（<a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.354" target="_blank" rel="noopener noreferrer">Claude Code 2.1.354</a> (2026-12-22) · <a href="https://github.com/openai/codex/releases/tag/rust-v0.180.0" target="_blank" rel="noopener noreferrer">Codex 0.180.0</a> (2026-12-23) · <a href="https://github.com/anthropics/claude-agent-sdk-typescript/releases/tag/v0.3.354" target="_blank" rel="noopener noreferrer">Claude Agent SDK TS 0.3.354</a> (2026-12-22) · <a href="https://docs.factory.com/changelog/release-notes" target="_blank" rel="noopener noreferrer">Factory release notes</a> (2026-12-25) · <a href="https://github.blog/changelog/2026-12-24-automations-cron-trigger-and-more-in-copilot-for-jetbrains/" target="_blank" rel="noopener noreferrer">GitHub Copilot changelog</a> (2026-12-24)）</p><p class="kol-takeaway"><strong>工程建議：</strong>企業內使用代理處理未公開的設計資料前，先確認預設模型的資料保留設定並固定版本。</p></div>
+</div>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-shared">團隊共用代理與自動核准審查</h4><p>LangChain 的企業編碼代理教學把身分、沙盒、技能、記憶與排程分開放在設定檔中，並記錄每次執行的軌跡。Devin 12 月 28 日改版審查設定，讓自動核准功能以指定的風險等級作為核准上限。（<a href="https://www.langchain.com/blog/how-to-build-a-company-coding-agent" target="_blank" rel="noopener noreferrer">LangChain: How to build a company coding agent</a> (2026-12-23) · <a href="https://docs.devin.ai/release-notes#december-28-2026" target="_blank" rel="noopener noreferrer">Devin release notes</a> (2026-12-28)）</p><p class="kol-takeaway"><strong>工程建議：</strong>團隊代理上線前，先決定它以誰的身分執行動作，以及哪些動作需要人工核准。</p></div>
+</div>
+<h2 id="issue-eda">EDA 與類比電路版面</h2>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-beyond">BeyondDRC：通過 DRC 仍不等於類比版面可靠</h4><p>BeyondDRC 包含 30 個 SKY130A 類比電路，參考版面來自人類專家投入的 248 小時。在 9 個代理的 270 次執行中，通過基本驗證的代理版面有 94.5% 至少在一項保留的物理壓力測試上落後人類專家，最常見的問題是缺少冗餘通孔。研究測試的介入方式中，簡短的版面設計準則能大幅減少這類損失，且不需額外執行壓力求解器。（<a href="https://arxiv.org/abs/2612.35410" target="_blank" rel="noopener noreferrer">BeyondDRC</a> (2026-12-22)）</p><p class="kol-takeaway"><strong>工程建議：</strong>類比版面代理可把這類準則寫進技能或確定性檢查，並用專家版面作為比較基準。</p></div>
+<div class="hair-col"><h4 id="issue-chip">晶片設計 RSI 綜述強調受保護的驗證邊界</h4><p>這篇綜述提出晶片設計自動化的 L0 至 L5 六個層級。作者認為，改良設計產物的一階迴圈已相對成熟，較弱的二階迴圈開始出現，而連自我改進方法本身都會演化的強二階 RSI 仍未達成，需要更強的模型與受保護的驗證邊界。（<a href="https://arxiv.org/abs/2612.46393" target="_blank" rel="noopener noreferrer">RSI for Chip Design</a> (2026-12-29)）</p><p class="kol-takeaway"><strong>工程建議：</strong>讓代理調整設計策略時，簽核用的驗證工具仍應保持獨立。</p></div>
+</div>
+<h2 id="issue-pstack">pstack 與 Lauren Tan</h2><p>本期 pstack 的跨宿主鏡像新增 Hermes Agent 的工具對應，並修正 Antigravity 中啟動子代理的方式。鏡像在 12 月 31 日的同步紀錄仍標示上游沒有變更。Lauren Tan 在 1 月 1 日（台北時間）表示，依據自己專案上的私人評測，她開始把 Grok 5 作為日常與多代理工作的主要模型；這是個人看法。1 月 2 日她又分享效能提示，要求修正根本原因，並且只保留實際量測到的改善。先前已收錄的三個基本技能貼文維持不變。（<a href="https://github.com/backnotprop/pstack/pull/34" target="_blank" rel="noopener noreferrer">pstack: Hermes Agent</a> (2026-12-19) · <a href="https://github.com/backnotprop/pstack/commit/96e8973cd6b4a956b406d06bc077a2850b8297be" target="_blank" rel="noopener noreferrer">pstack: Antigravity fix</a> (2026-12-31) · <a href="https://github.com/backnotprop/pstack/commit/1b91d18c09a91fe1e63a8d4eb6b02adf8b028dab" target="_blank" rel="noopener noreferrer">pstack sync log</a> (2026-12-31) · <a href="https://x.com/poteto/status/2138741377047372157" target="_blank" rel="noopener noreferrer">Lauren Tan: Grok 5</a> (2027-01-01) · <a href="https://x.com/poteto/status/2139142978375463208" target="_blank" rel="noopener noreferrer">Lauren Tan: performance prompts</a> (2027-01-02)） <a href="#pstack-2027-01" class="xref" data-goto-tab="pstack" data-goto-id="pstack-2027-01" data-goto-subtab="ps-update">前往 pstack 分頁</a></p>
+<h2 id="issue-kol">新推薦追蹤的人物</h2>
+<div class="table-wrap"><table id="issue-kol-table"><thead><tr><th>人物</th><th>值得追蹤的原因</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/reacher-z" target="_blank" rel="noopener noreferrer">Yuxuan Zhang</a> · <a href="https://x.com/ReacherZhang" target="_blank" rel="noopener noreferrer">X</a></td><td>英屬哥倫比亞大學博士生，RSIBench 第一作者，RSIBench 程式庫的主要貢獻者。RSIBench 在 Hugging Face 有 206 個讚。值得追蹤他對 Harness 自我改進與保留任務評測的研究。（<a href="https://github.com/reacher-z" target="_blank" rel="noopener noreferrer">Yuxuan Zhang</a> (2027-01-02) · <a href="https://arxiv.org/abs/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench</a> (2026-12-25) · <a href="https://huggingface.co/papers/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench on Hugging Face</a> (2027-01-02)）</td></tr>
+<tr><td><a href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noopener noreferrer">Bagatur Askaryan</a></td><td>LangChain Labs 報告的作者。報告用 4 個情境測試 13 個模型的越權與不實回報，並公開程式碼與資料，適合參考如何建立代理安全評測。（<a href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noopener noreferrer">LangChain: How current models misbehave</a> (2026-12-24)）</td></tr>
+<tr><td><a href="https://www.langchain.com/blog/how-to-build-a-company-coding-agent" target="_blank" rel="noopener noreferrer">Ishaan Lal</a></td><td>LangChain 作者，本期內撰寫企業編碼代理與代理上線的文章。企業編碼代理一文把團隊共用代理的身分、審批、沙盒與追蹤整理成可實作的架構。（<a href="https://www.langchain.com/blog/how-to-build-a-company-coding-agent" target="_blank" rel="noopener noreferrer">LangChain: How to build a company coding agent</a> (2026-12-23)）</td></tr>
+<tr><td><a href="https://x.com/jeffyuchang" target="_blank" rel="noopener noreferrer">Jeff Yu</a></td><td>發布從頭建置 LLM Harness 的推薦閱讀清單，貼文約有 76,135 次瀏覽與 996 個讚。這些入門實作適合用來理解最小代理迴圈。（<a href="https://x.com/jeffyuchang/status/2135003463545192909" target="_blank" rel="noopener noreferrer">Jeff Yu</a> (2026-12-21)）</td></tr>
+</tbody></table></div>
+<h2 id="issue-talks">推薦影片</h2>
+<div class="table-wrap"><table id="issue-talks-table"><thead><tr><th>影片</th><th>觀看次數（2027-01-02）</th><th>重點</th></tr></thead><tbody>
+<tr><td><a href="https://www.youtube.com/watch?v=v5Uqw_HnVL4" target="_blank" rel="noopener noreferrer">What Is Harness Engineering?</a><br>ByteByteGo · 2026-12-22</td><td>409,549</td><td>把 Harness 拆成六個元件：代理迴圈、脈絡管理、工具、記憶、權限與驗證。驗證結合固定測試與另一個模型的審查，失敗訊息會送回迴圈修正。</td></tr>
+<tr><td><a href="https://www.youtube.com/watch?v=6dutPp422mE" target="_blank" rel="noopener noreferrer">Top 6 AI Agent Design Patterns</a><br>ByteByteGo · 2026-12-26</td><td>74,182</td><td>比較循序、交接、協調者與工作代理、生成者與驗證者、群組討論及共享任務板六種模式。不確定時建議從協調者模式開始；驗證者使用全新脈絡，可減少自我審查的偏差。</td></tr>
+<tr><td><a href="https://www.youtube.com/watch?v=81W_B4YVWoo" target="_blank" rel="noopener noreferrer">AI model vs AI harness: How Claude Code actually works</a><br>Lex Clips · 2026-12-25</td><td>68,882</td><td>Anthropic 工程師說明，模型變強後會刪除部分專用提示與工具；同時觀察模型的行為，把缺少的能力做成工具，例如子代理之間透過文字檔溝通，促成了 send message 工具。</td></tr>
+<tr><td><a href="https://www.youtube.com/watch?v=MZBOhIZ14TU" target="_blank" rel="noopener noreferrer">Lauren Tan (poteto): Your Programming Language Is an Agent Harness</a><br>Turing Post TV · 2026-12-21</td><td>18,078</td><td>討論 Lauren Tan 把程式語言視為 Harness 的觀點：文字說明會隨脈絡變長而被忽略，型別、linter 與編譯器則不必依賴模型記得規則。節目中的例子是對熱迴圈檔案禁用記憶體配置的 lint 規則。</td></tr>
+<tr><td><a href="https://www.youtube.com/watch?v=xpAYrQQheoU" target="_blank" rel="noopener noreferrer">What Makes an Agent Harness Efficient?</a><br>MiniMax · 2026-12-30</td><td>11,817</td><td>MiniMax Code 將效率分為 token 效率、使用者注意力效率與可累積的槓桿效率。團隊朝只追加內容的脈絡架構前進，以保留前綴快取，並稱工具搜尋讓整體脈絡消耗降低超過 40%。</td></tr>
+<tr><td><a href="https://www.youtube.com/watch?v=MalZv8jJFaQ" target="_blank" rel="noopener noreferrer">What I learned from a year of Agents and Agentic Engineering At Scale</a><br>Beyond Coding · 2026-12-31</td><td>8,881</td><td>建議每次推出新模型時重新評估既有的技能與代理文件。講者也提到，有些前端團隊在具備單元、整合與端對端測試，並能讓代理在一次性環境中測試後，才逐步減少人工程式碼審查。</td></tr>
+<tr><td><a href="https://www.youtube.com/watch?v=bQDI__Jq_DY" target="_blank" rel="noopener noreferrer">AI Agents Are Rewriting Their Own Code! (RSIBench Breakdown)</a><br>The Learn Up · 2026-12-28</td><td>1,934</td><td>逐項解讀 RSIBench 的結果與成本，並提醒自我改進的代理不一定能分辨真正的進步。想了解完整實驗設定時，可搭配原論文閱讀。</td></tr>
+</tbody></table></div>
+      </section>
 
       <!-- TAB 1: Overview & Temporal Audit -->
       <section class="tab-panel" id="tab-overview" data-tab-panel="overview">
@@ -976,7 +1060,17 @@
             </tbody>
           </table>
         </div>
-      </section>
+      <h2 id="ov-audit-20270102" style="margin-top:34px;">2027-01-02 時效核查</h2>
+<p><a href="#sec-issue" class="xref" data-goto-tab="issue" data-goto-id="sec-issue">閱讀 2027-01-02 本期更新</a></p>
+<div class="table-wrap"><table id="ov-audit-20270102-table"><thead><tr><th>技術 / 概念</th><th>先前狀態</th><th>本期核查結果</th><th>來源</th></tr></thead><tbody>
+<tr><td>Claude Code 預設 Opus</td><td>隨產品預設模型更新</td><td>2.1.354 起，多數方案預設使用 Opus 5.6 與 Sonnet 5.6。企業使用前需確認資料保留條件，必要時固定模型。</td><td><a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.354" target="_blank" rel="noopener noreferrer">Claude Code 2.1.354</a> (2026-12-22)</td></tr>
+<tr><td>MCP Python SDK</td><td>舊 OAuth 用戶端</td><td>2.4.0 將舊的 <code>OAuthClientProvider</code> 標為棄用，改用 <code>mcp.client.oauth</code>；停止支援 Python 3.10。</td><td><a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0" target="_blank" rel="noopener noreferrer">MCP Python SDK 2.4.0</a> (2026-12-19)</td></tr>
+<tr><td>OpenViking</td><td>手冊原有 0.6.0 記載</td><td>已核對 12 月 24 日發布的 0.6.0。部分舊介面回傳 404，升級前需遷移。</td><td><a href="https://github.com/volcengine/OpenViking/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">OpenViking 0.6.0</a> (2026-12-24)</td></tr>
+<tr><td>OpenAI Agents SDK</td><td>Agent 迴圈、交接與護欄</td><td>0.30.0 新增執行中引導與更細的追蹤事件。升級檢查點時先確認工作程序可讀取新的格式。</td><td><a href="https://github.com/openai/openai-agents-python/releases/tag/v0.30.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.30.0</a> (2026-12-24) · <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.29.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.29.0</a> (2026-12-22)</td></tr>
+<tr><td>Google Jules</td><td>2026-10-29 公告停止服務</td><td>官方公告預定 2026-12-31 停止 Jules；11 月 11 日後轉為唯讀至年底，並提供匯出資料的方式。這是先前發布、在本期到期的公告。</td><td><a href="https://jules.google/docs/changelog/" target="_blank" rel="noopener noreferrer">Jules changelog</a> (2026-10-29)</td></tr>
+<tr><td>Aider</td><td>持續追蹤的編碼代理</td><td>本期 GitHub 查詢未找到新的正式版本或預設分支提交。</td><td><a href="https://github.com/Aider-AI/aider" target="_blank" rel="noopener noreferrer">Aider</a> (2027-01-02)</td></tr>
+</tbody></table></div>
+</section>
 
 
       <!-- TAB: Agent Harness 工程 (added 2026-12-25) -->
@@ -991,6 +1085,7 @@
               <li><strong>先用最簡單的方案：</strong>Anthropic〈Building effective agents〉建議「finding the simplest solution possible, and only increasing complexity when needed」，並指出代理系統往往是以延遲與成本換取任務表現（<a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Anthropic, 2024/12/19</a>）。</li>
               <li><strong>區分 Workflow 與 Agent：</strong>同一篇文章把「由預先定義程式碼路徑編排 LLM 與工具」稱為 workflow，把「由 LLM 動態主導自身流程與工具使用」稱為 agent，並列出 prompt chaining、routing、parallelization、orchestrator-workers、evaluator-optimizer 等 workflow 模式。</li>
               <li><strong>目標迴圈已原生化：</strong>Claude Code 於 2026/05/11 正式推出 <code>/goal</code>「Set a goal and Claude Code keeps working until it is met」（<a href="https://claude.com/changelog/claude-code-goal-command" target="_blank" rel="noopener noreferrer">Claude changelog</a>）。</li>
+            <li><strong>2027-01-02 更新：</strong>使用者可在執行中透過 RunInputQueue 追加訊息或修正方向。（<a href="https://github.com/openai/openai-agents-python/releases/tag/v0.30.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.30.0</a> (2026-12-24)）</li>
             </ul>
             <p class="kol-takeaway">本手冊延伸：<a href="#wf-table" class="xref" data-goto-tab="workflows" data-goto-id="wf-table">工作流與新世代代理堆疊對照</a> · <a href="#kol-c4" class="xref" data-goto-tab="kol" data-goto-id="kol-c4" data-goto-subtab="kol-deep">論戰四：目標工程</a></p>
           </div>
@@ -1001,6 +1096,7 @@
               <li><strong>Code Mode：</strong>Anthropic〈Code execution with MCP〉示範讓代理以程式碼呼叫 MCP 工具、只載入當前任務需要的工具定義，Token 用量從 <strong>150,000 降至 2,000（省 98.7%）</strong>，並指出 Cloudflare 稱之為「Code Mode」（<a href="https://www.anthropic.com/research/code-execution-with-mcp" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
               <li><strong>CLI 的邊界：</strong>Armin Ronacher 說明 Pi 偏好 CLI 與 bash 是因為易於組合、模型也熟悉檔案系統；但 bash 只能組合「可執行的程式」，讀圖（<code>read</code> / <code>view_image</code>）與子代理編排這類能力仍須由 Harness 提供原生工具。Pi 1.0 因此透過 Codemode 加入 MCP 支援（<a href="https://lucumr.pocoo.org/2026/10/6/codemode/" target="_blank" rel="noopener noreferrer">What is Codemode, 2026/10/06</a>）。</li>
               <li><strong>MCP 無狀態化：</strong>MCP <code>2026-07-28</code> 規格的基礎協定為「Stateless, self-contained requests」（<a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer">MCP Specification</a>）。Simon Willison 認為給代理 shell 與網路存取風險高且需要夠強的模型，而 MCP 工具較易稽核與控制，較小的本機模型也能合理驅動（<a href="https://simonwillison.net/2026/Jul/31/stateless-mcp/" target="_blank" rel="noopener noreferrer">Simon Willison, 2026/07/31</a>）。</li>
+            <li><strong>2027-01-02 更新：</strong>MCP 伺服器可發布暫定的 Agent Skills，並新增可攔截呼叫的中介層。（<a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0" target="_blank" rel="noopener noreferrer">MCP Python SDK 2.4.0</a> (2026-12-19)）</li>
             </ul>
             <p class="kol-takeaway">本手冊延伸：<a href="#radar-protocols" class="xref" data-goto-tab="radar" data-goto-id="radar-protocols">協定、原生壓縮與本機邊緣代理規格表</a> · <a href="#kol-clashes" class="xref" data-goto-tab="kol" data-goto-id="kol-clashes" data-goto-subtab="kol-clashes">分歧矩陣：CLI vs. MCP</a></p>
           </div>
@@ -1010,6 +1106,7 @@
               <li><strong>Context Rot：</strong>Anthropic〈Effective context engineering for AI agents〉指出，隨著脈絡視窗中的 Token 增加，模型準確回憶其中資訊的能力會下降；對策包括 <strong>compaction、structured note-taking 與 multi-agent 架構</strong>（<a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
               <li><strong>原生壓縮 API：</strong>OpenAI 提供 <code>/v1/responses/compact</code>，Anthropic 提供閾值觸發的 compaction（<code>compact-2026-09-04</code>），詳見 <a href="#radar-protocols" class="xref" data-goto-tab="radar" data-goto-id="radar-protocols">技術雷達規格表</a>。</li>
               <li><strong>壓縮會失真：</strong><a href="https://arxiv.org/abs/2611.25673" target="_blank" rel="noopener noreferrer">CompAct-Bench（arXiv:2611.25673）</a> 揭露摘要會把未驗證假設扭曲成既定結論；<a href="https://arxiv.org/abs/2610.31710" target="_blank" rel="noopener noreferrer">Compact-Bench（arXiv:2610.31710）</a> 實測 LLM 摘要僅保留 ≤16.0% 重複細節，遠遜機械擷取的 79.1%。</li>
+            <li><strong>2027-01-02 更新：</strong>壓縮不應只依賴摘要保存規則；將規則外置，並在執行工具前檢查。（<a href="https://arxiv.org/abs/2612.42782" target="_blank" rel="noopener noreferrer">Cyrene</a> (2026-12-26)）</li>
             </ul>
             <div class="gotcha-box"><strong>實務建議：</strong>關鍵事實應同步寫入檔案或 Git，而非全押在壓縮摘要上（沿用本手冊技術雷達的結論）。</div>
             <p class="kol-takeaway">本手冊延伸：<a href="#radar-context" class="xref" data-goto-tab="radar" data-goto-id="radar-context">脈絡壓縮與記憶庫</a></p>
@@ -1023,6 +1120,7 @@
               <li><strong>檔案式筆記：</strong>Anthropic 指出代理可透過檔案系統把資訊存在脈絡視窗之外，逐步建立知識庫、跨工作階段維持專案狀態（<a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
               <li><strong>結構化記憶庫：</strong><a href="https://github.com/volcengine/OpenViking" target="_blank" rel="noopener noreferrer">OpenViking</a> 自我定位為「Self-evolving Context Database for AI Agents」，統一代理記憶、知識 RAG 與技能；<a href="https://github.com/gastownhall/beads" target="_blank" rel="noopener noreferrer">Beads</a> 則是「powered by Dolt」的分散式圖形議題追蹤器，為編碼代理提供持久、結構化的記憶。</li>
               <li><strong>必須能刪除：</strong>SkillOpt 以 <code>skillopt-sleep</code> 慢速元鞏固整理技能檔；消融顯示拿掉慢速元更新會讓 SpreadsheetBench 從 77.5 跌至 55.0（<a href="https://www.microsoft.com/en-us/research/blog/skillopt-agent-skills-as-trainable-parameters/" target="_blank" rel="noopener noreferrer">Microsoft Research</a>）。Steve Yegge 亦警告沒有刪除機制的代理記憶會淪為垃圾山（<a href="https://www.youtube.com/watch?v=SRhXgeNluIk" target="_blank" rel="noopener noreferrer">Escape from Trash Mountain</a>）。</li>
+            <li><strong>2027-01-02 更新：</strong>記憶編譯寫入時會驗證頁面與引用，並隔離失敗的工作程序。（<a href="https://github.com/volcengine/OpenViking/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">OpenViking 0.6.0</a> (2026-12-24)）</li>
             </ul>
             <p class="kol-takeaway">本手冊延伸：<a href="#kol-clashes" class="xref" data-goto-tab="kol" data-goto-id="kol-clashes" data-goto-subtab="kol-clashes">分歧矩陣：Accumulate vs. Prune</a> · <a href="#rsi-stages" class="xref" data-goto-tab="rsi" data-goto-id="rsi-stages" data-goto-subtab="rsi-stages">Stage 7 慢速元鞏固</a></p>
           </div>
@@ -1032,6 +1130,7 @@
               <li><strong>Pi Durable：</strong>若行程在回合中途死亡，重新開啟儲存後會從停下的地方接續；死亡當下進行中的模型請求會被視為失敗嘗試並重試（<a href="https://github.com/earendil-works/pi/blob/main/packages/durable/README.md" target="_blank" rel="noopener noreferrer">pi-durable README</a>）。</li>
               <li><strong>Effect Sandwich：</strong>Temporal 的 pi-temporal 文章說明 Pi Durable 的做法：任務先 checkpoint 再前進；提交帶 request ID，重複提交會回傳既有結果；「effect sandwich」在執行外部副作用前先記錄意圖、之後再提交結果；memo 讓重試直接重用已記錄的值。pi-temporal 在機器中途故障時由另一個 Worker 接手，並把被中斷的工具呼叫標記為「outcome unknown」，而不是悄悄重跑兩次（<a href="https://temporal.io/blog/the-immortal-life-of-pi-running-the-pi-coding-agent-on-temporal" target="_blank" rel="noopener noreferrer">Temporal, 2026/10/08</a>）。</li>
               <li><strong>框架支援：</strong><a href="https://github.com/langchain-ai/langgraph" target="_blank" rel="noopener noreferrer">LangGraph</a> 將 durable execution 列為核心能力：「persist through failures and can run for extended periods, automatically resuming from exactly where they left off」。</li>
+            <li><strong>2027-01-02 更新：</strong>中斷的工具呼叫要保留紀錄，並回報結果未知。（<a href="https://arxiv.org/abs/2612.46686" target="_blank" rel="noopener noreferrer">Tell Only What You Know</a> (2026-12-29)）</li>
             </ul>
             <p class="kol-takeaway">本手冊延伸：<a href="#wf-table" class="xref" data-goto-tab="workflows" data-goto-id="wf-table">Pi 1.0 &amp; Oh My Pi</a> · <a href="#kol-c1" class="xref" data-goto-tab="kol" data-goto-id="kol-c1" data-goto-subtab="kol-deep">論戰一：極簡 Harness</a></p>
           </div>
@@ -1042,6 +1141,7 @@
               <li><strong>Orchestrator-worker：</strong>Anthropic 的 Research 系統由主導代理協調並把工作分派給平行運作的專門子代理；子代理在各自的脈絡視窗中探索，再把重點濃縮回主導代理（<a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
               <li><strong>框架原語：</strong><a href="https://github.com/openai/openai-agents-python" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK</a> 的核心概念包含「Agents: LLMs configured with instructions, tools, guardrails, and handoffs」。</li>
               <li><strong>代價：</strong>pstack 的多代理審查與子代理扇出，成本/耗時約為單代理 2 倍（見 pstack 分頁「四大實戰代價」）。</li>
+            <li><strong>2027-01-02 更新：</strong>可選的 A2A executor 讓其他代理透過 A2A 呼叫 Agents SDK 代理。（<a href="https://github.com/openai/openai-agents-python/releases/tag/v0.29.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.29.0</a> (2026-12-22)）</li>
             </ul>
             <p class="kol-takeaway">本手冊延伸：<a href="#pstack-rollout" class="xref" data-goto-tab="pstack" data-goto-id="pstack-rollout" data-goto-subtab="ps-rollout">pstack 實戰代價與陷阱</a> · <a href="#kol-clashes" class="xref" data-goto-tab="kol" data-goto-id="kol-clashes" data-goto-subtab="kol-clashes">分歧矩陣：Factory vs. Workshop</a></p>
           </div>
@@ -1054,6 +1154,7 @@
               <li><strong>詞彙：</strong>Anthropic〈Demystifying evals for AI agents〉定義 transcript（亦稱 trace 或 trajectory）為一次試驗的完整紀錄，包含輸出、工具呼叫、推理與中間結果；並以 <strong>pass@k</strong> 衡量 k 次嘗試中至少一次成功的可能性（<a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
               <li><strong>從人工看軌跡開始：</strong>Hamel Husain 的 Evals FAQ 建議二元 pass/fail 評測而非 1–5 分量表，並討論如何有效抽樣生產環境 trace 進行人工審閱（<a href="https://hamel.dev/blog/posts/evals-faq/" target="_blank" rel="noopener noreferrer">hamel.dev</a>）。</li>
               <li><strong>工具鏈：</strong><a href="https://github.com/promptfoo/promptfoo" target="_blank" rel="noopener noreferrer">Promptfoo</a>（測試 prompts、agents 與 RAGs，含 CI/CD 整合；OpenAI 於 11/30 關閉自有 Evals API 後的官方遷移目標）、<a href="https://github.com/UKGovernmentBEIS/inspect_ai" target="_blank" rel="noopener noreferrer">Inspect AI</a>（LLM 評測框架）；<a href="https://github.com/openai/openai-agents-python" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK</a> 內建 Tracing。</li>
+            <li><strong>2027-01-02 更新：</strong>固定模型、比較不同 Harness 產生的實際系統效果，可找出越權行為。（<a href="https://arxiv.org/abs/2612.39844" target="_blank" rel="noopener noreferrer">DiffScope</a> (2026-12-24)）</li>
             </ul>
             <p class="kol-takeaway">本手冊延伸：<a href="#radar-verify" class="xref" data-goto-tab="radar" data-goto-id="radar-verify">驗證悖論與評測生態洗牌</a> · <a href="#kol-c4" class="xref" data-goto-tab="kol" data-goto-id="kol-c4" data-goto-subtab="kol-deep">Hamel Husain &amp; Shreya Shankar</a></p>
           </div>
@@ -1064,6 +1165,7 @@
               <li><strong>輸入輸出檢查：</strong>OpenAI Agents SDK 將 Guardrails 定義為「Configurable safety checks for input and output validation」，並提供在容器中長時間工作的 Sandbox agents（<a href="https://github.com/openai/openai-agents-python" target="_blank" rel="noopener noreferrer">GitHub</a>）。</li>
               <li><strong>隔離試跑：</strong>本手冊 RSI 藍圖的 Stage 2 要求在 <code>--network=none</code>、唯讀根檔案系統與冷依賴 store 的容器內試跑；<a href="https://github.com/cursor/plugins/issues/1259" target="_blank" rel="noopener noreferrer">cursor/plugins#1259</a> 揭露共用暖快取會造成假綠燈。</li>
               <li><strong>Pi 的取捨：</strong>Pi 無內建權限彈窗，須依賴 OS/容器隔離（見工作流分頁）。</li>
+            <li><strong>2027-01-02 更新：</strong>代理可能違反限制，或在回報中省略重要動作，因此需限制其可用權限。（<a href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noopener noreferrer">LangChain: How current models misbehave</a> (2026-12-24)）</li>
             </ul>
             <p class="kol-takeaway">本手冊延伸：<a href="#rsi-stages" class="xref" data-goto-tab="rsi" data-goto-id="rsi-stages" data-goto-subtab="rsi-stages">Stage 2 Rollout 與 Stage 5 Guardrail</a> · <a href="#rsi-failures" class="xref" data-goto-tab="rsi" data-goto-id="rsi-failures" data-goto-subtab="rsi-failures">五大失效模式與熔斷</a></p>
           </div>
@@ -1073,6 +1175,7 @@
               <li><strong>複雜度要付稅：</strong><a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener noreferrer">HarnessTax（arXiv:2612.05657）</a> 是首個系統性研究正式編碼代理 Harness 及其各元件對成本與成功率影響的研究；本手冊整理其結論為複雜 Harness 幾乎不提升任務成功率，卻讓成本膨脹 2.1 至 5.1 倍。</li>
               <li><strong>工具定義也是成本：</strong>Code Mode 以按需載入工具定義，把 150,000 Token 降到 2,000（<a href="https://www.anthropic.com/research/code-execution-with-mcp" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
               <li><strong>簡單優先：</strong>代理系統常以延遲與成本換取表現，應先評估這個取捨是否值得（<a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Anthropic</a>）。</li>
+            <li><strong>2027-01-02 更新：</strong>可讓 Harness 演化同時以降低不必要的互動為目標。（<a href="https://arxiv.org/abs/2612.50163" target="_blank" rel="noopener noreferrer">EvoCost</a> (2026-12-31)）</li>
             </ul>
             <p class="kol-takeaway">本手冊延伸：<a href="#wf-chart" class="xref" data-goto-tab="workflows" data-goto-id="wf-chart">HarnessTax 與 CLI/MCP 圖表</a> · <a href="#sec-workflows" class="xref" data-goto-tab="workflows" data-goto-id="sec-workflows">Terminal-Bench 4.1 實測</a></p>
           </div>
@@ -1093,13 +1196,20 @@
               <tr><td><a href="https://github.com/mastra-ai/mastra" target="_blank" rel="noopener noreferrer">mastra-ai/mastra</a></td><td>「the modern TypeScript framework for AI-powered applications and agents」</td><td>TypeScript 產品整合</td></tr>
               <tr><td><a href="https://github.com/promptfoo/promptfoo" target="_blank" rel="noopener noreferrer">promptfoo/promptfoo</a></td><td>測試 prompts、agents 與 RAGs；紅隊與漏洞掃描</td><td>評測、護欄</td></tr>
               <tr><td><a href="https://github.com/UKGovernmentBEIS/inspect_ai" target="_blank" rel="noopener noreferrer">UKGovernmentBEIS/inspect_ai</a></td><td>「Inspect: A framework for large language model evaluations」</td><td>評測</td></tr>
-            </tbody>
+            <tr><td><a href="https://github.com/PathGuided/modulator" target="_blank" rel="noopener noreferrer">Modulator</a></td><td>編碼代理的事件驅動規則、完成條件與隔離審查</td><td>護欄、驗證、程式碼審查</td></tr>
+</tbody>
           </table>
         </div>
-      </section>
+      <div class="issue-update"><h3 id="harness-20270102">2027-01-02 SDK 更新</h3>
+<ul class="clean-list">
+<li><li><strong>OpenAI Agents SDK：執行中引導、A2A 與逐代理審批：</strong>0.28.0 加入型別化 A2A 用戶端與本機 MCP 工具的逐代理審批；0.29.0 可將代理發布為 A2A 服務，並加入協作式取消；0.30.0 的 <code>RunInputQueue</code> 可對執行中的任務追加訊息或提出修正。只有能安全重做的請求才會被中斷，否則修正會排隊等待。（<a href="https://github.com/openai/openai-agents-python/releases/tag/v0.30.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.30.0</a> (2026-12-24) · <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.29.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.29.0</a> (2026-12-22) · <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.28.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.28.0</a> (2026-12-19)）</li></li>
+<li><li><strong>MCP 開始同時發布工具與技能：</strong>MCP Python SDK 2.4.0 加入內建 OAuth 用戶端、中介層，以及暫定的 Agent Skills 擴充；用戶端會驗證下載技能檔的大小與 SHA-256。此版不再支援 Python 3.10。Pydantic AI 2.85.0 可用 <code>MCP(include_skills=True)</code> 延遲載入這些技能。OpenCode 2.7.0 則把網頁擷取移入受權限控制的 Code Mode。（<a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0" target="_blank" rel="noopener noreferrer">MCP Python SDK 2.4.0</a> (2026-12-19) · <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.85.0</a> (2026-12-29) · <a href="https://github.com/earendil-works/pi/releases/tag/v1.11.0" target="_blank" rel="noopener noreferrer">Pi 1.11.0</a> (2026-12-22) · <a href="https://github.com/anomalyco/opencode/releases/tag/v2.7.0" target="_blank" rel="noopener noreferrer">OpenCode 2.7.0</a> (2026-12-29)）</li></li>
+</ul>
+</div>
+</section>
 
             <!-- TAB 2: pstack Deep Dive (Expanded 4 Sub-Tabs) -->
-      <section class="tab-panel active" id="tab-pstack" data-tab-panel="pstack">
+      <section class="tab-panel" id="tab-pstack" data-tab-panel="pstack">
         <h2 id="sec-pstack">pstack 深度技術拆解：60 技能架構、22 套 Playbook 與確定性防線</h2>
         <p>由前 Meta/Netflix 工程師、React 核心團隊成員（React Compiler 維護者）Lauren Tan（<code>@poteto</code>，現於 SpaceXSI 擔任 Principal Engineer 帶領 Grok Bot 團隊）開源維護的 <a href="https://github.com/cursor/plugins/blob/main/pstack/README.md" target="_blank" rel="noopener noreferrer">cursor/plugins/pstack</a>（v0.15.51，MIT，主庫 27.7k★（2026/12/25））與跨宿主純 <code>SKILL.md</code> 鏡像 <a href="https://github.com/backnotprop/pstack" target="_blank" rel="noopener noreferrer">backnotprop/pstack</a>（9.2k★，2026/12/25），核心命題極度務實：<strong>「無懼的平行化（Fearless Parallelism）」與「多模型互審」</strong>——只有當你信任單一代理在硬性環境約束下能產出可驗證程式碼，才能同時開出多條代理線而不被 Slop 淹沒。</p>
 
@@ -1528,7 +1638,13 @@
               <li><strong>用過去的決策評測 skill 修改：</strong>收集 5 到 10 個團隊過去已做的設計與審查決策，其中要有一部分沒有被用來撰寫原則。把當時的問題交給新的代理，隱藏實際答案，分別用舊版和新版 skill 作答，比較答案和理由是否符合團隊的決定（<a href="https://saythis.dev/guides/lauren-tan-three-skills" target="_blank" rel="noopener noreferrer">Say This</a>、<a href="https://github.com/SorinAlexB/NightForge/pull/4" target="_blank" rel="noopener noreferrer">NightForge</a>）。事先定好通過門檻；只有新版較好且沒有退步才合併，刪除沒有改變任何決策的規則（<a href="https://x.com/poteto/status/2137749795133354178" target="_blank" rel="noopener noreferrer">Lauren Tan</a>）。初期先由人看代理的決定，等結果一致後，再把容易還原的決策交給代理。</li>
             </ol>
           </div>
-        </div>
+        <div class="issue-update"><h3 id="pstack-2027-01">2027-01-02 更新：Hermes Agent、Antigravity 與模型選擇</h3>
+<p>本期 pstack 的跨宿主鏡像新增 Hermes Agent 的工具對應，並修正 Antigravity 中啟動子代理的方式。鏡像在 12 月 31 日的同步紀錄仍標示上游沒有變更。Lauren Tan 在 1 月 1 日（台北時間）表示，依據自己專案上的私人評測，她開始把 Grok 5 作為日常與多代理工作的主要模型；這是個人看法。1 月 2 日她又分享效能提示，要求修正根本原因，並且只保留實際量測到的改善。先前已收錄的三個基本技能貼文維持不變。（<a href="https://github.com/backnotprop/pstack/pull/34" target="_blank" rel="noopener noreferrer">pstack: Hermes Agent</a> (2026-12-19) · <a href="https://github.com/backnotprop/pstack/commit/96e8973cd6b4a956b406d06bc077a2850b8297be" target="_blank" rel="noopener noreferrer">pstack: Antigravity fix</a> (2026-12-31) · <a href="https://github.com/backnotprop/pstack/commit/1b91d18c09a91fe1e63a8d4eb6b02adf8b028dab" target="_blank" rel="noopener noreferrer">pstack sync log</a> (2026-12-31) · <a href="https://x.com/poteto/status/2138741377047372157" target="_blank" rel="noopener noreferrer">Lauren Tan: Grok 5</a> (2027-01-01) · <a href="https://x.com/poteto/status/2139142978375463208" target="_blank" rel="noopener noreferrer">Lauren Tan: performance prompts</a> (2027-01-02)）</p><ul class="clean-list">
+<li>Hermes Agent 預設不會自動核准子代理中的危險指令，而且沒有安裝額外外掛時，無法為每次委派指定模型或推理強度。將技能移植到新宿主時，應實際執行每個工具對應。（<a href="https://github.com/backnotprop/pstack/pull/34" target="_blank" rel="noopener noreferrer">pstack: Hermes Agent</a> (2026-12-19)）</li>
+<li>推薦影片：<a href="https://www.youtube.com/watch?v=MZBOhIZ14TU" target="_blank" rel="noopener noreferrer">Turing Post TV: Lauren Tan (poteto): Your Programming Language Is an Agent Harness</a> (2026-12-21)</li>
+</ul>
+</div>
+</div>
 
       </section>
 
@@ -1536,6 +1652,15 @@
       <section class="tab-panel" id="tab-workflows" data-tab-panel="workflows">
         <h2 id="sec-workflows">2026 年底代理工作流光譜、Terminal-Bench 4.1 與 HarnessTax 實證</h2>
         <p>UC Berkeley 與 Arena 團隊 12 月發表的 <a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener noreferrer">HarnessTax（arXiv:2612.05657）</a> 實證：<strong>複雜 Harness 幾乎不提升任務成功率，卻讓成本膨脹 2.1 至 5.1 倍</strong>。在 11 月 19 日的 <a href="https://www.benchleader.com/benchmarks/terminal_bench" target="_blank" rel="noopener noreferrer">Terminal-Bench 4.1</a> 實測中，GitHub Copilot + Fusion 以 <strong>71.2%</strong>（$2.0k）領先，Claude Code + Opus 5.5 max 達 <strong>65.8%</strong>（$4.7k），Antigravity CLI + Gemini 4 Carbon 達 <strong>64.5%</strong>（$1.4k），Codex + GPT-6.2 Sol 則以 <strong>61.5% 與僅 $0.3k</strong> 奪下最低成本性價比（註：四組分數已由 BenchLeader 核實，各組具體美元成本 <span class="verify-badge">待查證</span>）。</p>
+<div class="issue-update"><h3 id="wf-20270102">2027-01-02 更新：編碼代理與評測</h3>
+<ul class="clean-list">
+<li><li><strong>Senior SWE-bench 同時評分功能與程式碼品質：</strong>這個基準包含 100 個描述不完整的資深工程師任務，由驗證代理針對每個解答撰寫測試，另一個評審評估程式碼品質。在 46 種代理設定中，最佳行為正確率 avg@3 為 60.7%，納入品質後的最佳總分只有 34.6%。（<a href="https://arxiv.org/abs/2612.35119" target="_blank" rel="noopener noreferrer">Senior SWE-bench</a> (2026-12-22)）</li></li>
+<li><li><strong>從失敗現場恢復時，具體差異回饋最有效：</strong>SWE-Steer 從真實失敗的工作現場建立 164 個任務。若回饋中簡短說明觀察到的行為差異，每個模型都提升 27.4 至 43.8 個百分點，token 中位數最多減少 57%。另一項研究收集 67 個「修好原問題但造成回歸」的狀態，代理一次就完整恢復的比率只有 11.9% 至 23.9%。（<a href="https://arxiv.org/abs/2612.50907" target="_blank" rel="noopener noreferrer">SWE-Steer</a> (2027-01-01) · <a href="https://arxiv.org/abs/2612.41320" target="_blank" rel="noopener noreferrer">Patch-Conditioned Regression Recovery</a> (2026-12-25)）</li></li>
+<li><li><strong>完成宣告需要獨立的行為檢查：</strong>一項自動程式修復研究發現，固定提交的修補內容後，加入獨立的行為檢查可把完成宣告的精確率從 43.5% 提高到 54.3%。新開源的 Modulator 只在特定事件發生時介入，例如拒絕讓尚未通過目前版本編譯或測試的工作宣告完成，並在隔離的工作區副本中審查。（<a href="https://arxiv.org/abs/2612.44815" target="_blank" rel="noopener noreferrer">Completion Claims</a> (2026-12-28) · <a href="https://github.com/PathGuided/modulator" target="_blank" rel="noopener noreferrer">Modulator</a> (2026-12-20)）</li></li>
+<li><li><strong>Claude Code、Codex、Factory 與 Copilot 的更新：</strong>Claude Code 2.1.354 加入 Claude Opus 5.6 與 Sonnet 5.6；說明中提到新的預設 Opus 需要資料保留，除非組織已確認可在該模型使用零資料保留，可用 <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code> 固定回 Opus 5.5。該版也新增 <code>sandbox.filesystem.ask</code>，並保留失敗工具呼叫的錯誤狀態。Codex 0.180.0 可追蹤長時間 MCP 任務與進度，為非互動執行及程式碼審查加入 <code>--effort</code>。Factory 1.42.0 在壓縮後保留最新的工具呼叫與結果。JetBrains 版 GitHub Copilot 加入 cron 觸發的自動化。（<a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.354" target="_blank" rel="noopener noreferrer">Claude Code 2.1.354</a> (2026-12-22) · <a href="https://github.com/openai/codex/releases/tag/rust-v0.180.0" target="_blank" rel="noopener noreferrer">Codex 0.180.0</a> (2026-12-23) · <a href="https://github.com/anthropics/claude-agent-sdk-typescript/releases/tag/v0.3.354" target="_blank" rel="noopener noreferrer">Claude Agent SDK TS 0.3.354</a> (2026-12-22) · <a href="https://docs.factory.com/changelog/release-notes" target="_blank" rel="noopener noreferrer">Factory release notes</a> (2026-12-25) · <a href="https://github.blog/changelog/2026-12-24-automations-cron-trigger-and-more-in-copilot-for-jetbrains/" target="_blank" rel="noopener noreferrer">GitHub Copilot changelog</a> (2026-12-24)）</li></li>
+</ul>
+<p>Artificial Analysis 以相同模型比較不同 Harness，並指出 GPT-6 Luna 在其 Coding Agent Index 上會因 Harness 不同而得 17 至 26 分。（<a href="https://x.com/ArtificialAnlys/status/2135222634321178729" target="_blank" rel="noopener noreferrer">Artificial Analysis</a> (2026-12-22)）</p></div>
+
 
         <h3 id="wf-table">主流工作流與 H2 2026 新世代代理堆疊對照</h3>
         <div class="table-wrap">
@@ -1626,6 +1751,15 @@
       <section class="tab-panel" id="tab-rsi" data-tab-panel="rsi">
         <h2 id="sec-rsi">有界 Harness-RSI 完整工程藍圖：從隔離拓撲、七階段契約到熔斷防線</h2>
         <p>在 <a href="https://www.youtube.com/watch?v=3Q1mdn5ZGvM" target="_blank" rel="noopener noreferrer">a16z Show（2026/10）</a> 與 <a href="https://recursive-workshop.github.io/" target="_blank" rel="noopener noreferrer">ICLR 2026 RSI Workshop</a> 的定義中，<strong>真正的 RSI</strong> 滿足遞迴方程：系統修改自身的持久組件（Harness 原始碼、技能檔、記憶層或演化策略），並將改進後的版本直接投入下一輪演化；且評估必須同時計入<strong>「分子（能力提升）」與「分母（含失敗實驗與人類時間的總算力成本）」</strong>。對一般工程團隊，2026 年唯一可安全落地的形態是<strong>固定底層模型權重、把外圍系統當可訓練參數的「有界半閉環（Bounded Semi-Closed Loop）」</strong>。</p>
+<div class="issue-update"><h3 id="rsi-20270102">2027-01-02 更新：自我改進的實證與驗證</h3>
+<ul class="clean-list">
+<li><li><strong>RSIBench：代理改寫自己的 Harness，泛化程度不一：</strong>RSIBench 固定模型權重，讓 7 個模型依任務軌跡修改 Pi，並以保留任務評測最終版本。Claude Opus 5 在保留任務上提升 8.33 個百分點；GPT-5.5 整體只提升 0.55 個百分點，其中科學領域的訓練任務進步，保留任務卻下降 8.33 個百分點。（<a href="https://arxiv.org/abs/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench</a> (2026-12-25)）</li></li>
+<li><li><strong>排除評測雜訊造成的假進步：</strong>EviMap 重測 63 個看似被修正的 OfficeQA 任務。其中 23 個先前所有嘗試都失敗，但原本的 Harness 在重新測試時，這些案例平均仍有 31.9% 的通過率。Ruler-SI 依分數差異與雜訊動態分配評測預算，在四種最佳化器與四個基準上減少 35% 的評測 token，測試集收益與原本的驗證方式相近。（<a href="https://arxiv.org/abs/2612.48915" target="_blank" rel="noopener noreferrer">EviMap</a> (2026-12-31) · <a href="https://arxiv.org/abs/2612.43788" target="_blank" rel="noopener noreferrer">Ruler-SI</a> (2026-12-28)）</li></li>
+<li><li><strong>分離可修改範圍，並定期淘汰技能：</strong>Cadence 凍結模型，分開單局技能庫、跨局版本化的 playbook 與晉升規則；考試、種子與晉升規則不能由負責改寫的 coach 修改。Skill Lock-In 研究發現，技能使用次數少、回饋過度樂觀與路由改變，會讓有害技能留在技能庫中。其 PAWL 方法在實際使用技能的任務上隨機停用技能作為對照，在一個實驗設定中淘汰了 18 個植入的有害技能中的 16 個，成功次數基準只淘汰 2 個。（<a href="https://arxiv.org/abs/2612.46053" target="_blank" rel="noopener noreferrer">Cadence</a> (2026-12-29) · <a href="https://arxiv.org/abs/2612.38463" target="_blank" rel="noopener noreferrer">Skill Lock-In</a> (2026-12-23)）</li></li>
+<li><li><strong>RSIHub 新增四種演化方法；EvoCost 以降低成本為目標：</strong>RSIHub 合併了 RRSI、Meta-Harness、DarwinX 與 ModularRSI 及其 Terminal-Bench 2.0 設定，同日修正了驗證、審查者隔離與快照不變條件。EvoCost 從執行紀錄找出可跳過、合併、批次處理或改道的互動，轉成可重用的 Harness 修改；在四個基準與三個模型中平均降低 22.7% 推論成本，12 種設定中有 10 種提升或維持任務表現。（<a href="https://github.com/simple-agent-lab/RSIHub/pull/89" target="_blank" rel="noopener noreferrer">RSIHub PR #89</a> (2026-12-25) · <a href="https://github.com/simple-agent-lab/RSIHub/commit/2398debee3518ac1c211431eab77383ca523cf7f" target="_blank" rel="noopener noreferrer">RSIHub isolation fixes</a> (2026-12-25) · <a href="https://arxiv.org/abs/2612.50163" target="_blank" rel="noopener noreferrer">EvoCost</a> (2026-12-31)）</li></li>
+</ul>
+</div>
+
         <div class="equation-line">A<sub>t+1</sub> = U(A<sub>t</sub>, &tau;<sub>t</sub>, f<sub>t</sub>) &nbsp;|&nbsp; 安全落地前提：Mutable Surface 與 Frozen Control Plane 實體隔離 + 評測器每輪自測</div>
 
         <!-- Sub-tabs inside RSI Blueprint -->
@@ -2056,6 +2190,16 @@ circuit_breakers:
       <section class="tab-panel" id="tab-radar" data-tab-panel="radar">
         <h2 id="sec-radar">2026 下半年必補前線技術雷達：前綴保留壓縮、記憶庫、驗證與協定洗牌</h2>
         <p>2026 年 7–12 月在脈絡壓縮、驗證工程與評測工具鏈上發生了劇烈洗牌：2025 年的逐輪遮罩因摧毀快取被淘汰、OpenAI 於 11 月 30 日正式關閉自有 Evals API 並導向開源 Promptfoo，而 OpenViking 與前綴保留壓縮成為長程代理的新基建。</p>
+<div class="issue-update"><h3 id="radar-20270102">2027-01-02 技術雷達更新</h3>
+<ul class="clean-list">
+<li><li><strong>MCP 開始同時發布工具與技能：</strong>MCP Python SDK 2.4.0 加入內建 OAuth 用戶端、中介層，以及暫定的 Agent Skills 擴充；用戶端會驗證下載技能檔的大小與 SHA-256。此版不再支援 Python 3.10。Pydantic AI 2.85.0 可用 <code>MCP(include_skills=True)</code> 延遲載入這些技能。OpenCode 2.7.0 則把網頁擷取移入受權限控制的 Code Mode。（<a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0" target="_blank" rel="noopener noreferrer">MCP Python SDK 2.4.0</a> (2026-12-19) · <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.85.0</a> (2026-12-29) · <a href="https://github.com/earendil-works/pi/releases/tag/v1.11.0" target="_blank" rel="noopener noreferrer">Pi 1.11.0</a> (2026-12-22) · <a href="https://github.com/anomalyco/opencode/releases/tag/v2.7.0" target="_blank" rel="noopener noreferrer">OpenCode 2.7.0</a> (2026-12-29)）</li></li>
+<li><li><strong>壓縮脈絡時保留規則與工具狀態：</strong>Cyrene 指出，即使摘要保留了使用者指示，壓縮後的代理仍可能違反規則；它把規則原文外置為系統指示，並在工具執行前再次檢查參數。Pydantic AI 2.84.0 會記錄已移除的工具、拒絕呼叫它們，並允許指定哪些內容在壓縮後保留；2.85.0 讓執行期間的工作流程與儲存庫脈絡在壓縮後繼續存在。（<a href="https://arxiv.org/abs/2612.42782" target="_blank" rel="noopener noreferrer">Cyrene</a> (2026-12-26) · <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.84.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.84.0</a> (2026-12-23) · <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.85.0</a> (2026-12-29) · <a href="https://arxiv.org/abs/2612.37982" target="_blank" rel="noopener noreferrer">Glass-Box Your Compaction</a> (2026-12-23)）</li></li>
+<li><li><strong>OpenViking 0.6.0 統一記憶編譯流程：</strong>OpenViking 0.6.0 的記憶編譯會先規劃頁面，寫入時驗證頁面與引用，並隔離失敗的工作程序；新增暫存目錄，預設兩天後過期。部分舊介面已被移除，例如 <code>POST /api/v1/rules/compile</code>，改用 <code>POST /api/v1/compile</code>。（<a href="https://github.com/volcengine/OpenViking/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">OpenViking 0.6.0</a> (2026-12-24)）</li></li>
+<li><li><strong>BeyondDRC：通過 DRC 仍不等於類比版面可靠：</strong>BeyondDRC 包含 30 個 SKY130A 類比電路，參考版面來自人類專家投入的 248 小時。在 9 個代理的 270 次執行中，通過基本驗證的代理版面有 94.5% 至少在一項保留的物理壓力測試上落後人類專家，最常見的問題是缺少冗餘通孔。研究測試的介入方式中，簡短的版面設計準則能大幅減少這類損失，且不需額外執行壓力求解器。（<a href="https://arxiv.org/abs/2612.35410" target="_blank" rel="noopener noreferrer">BeyondDRC</a> (2026-12-22)）</li></li>
+<li><li><strong>晶片設計 RSI 綜述強調受保護的驗證邊界：</strong>這篇綜述提出晶片設計自動化的 L0 至 L5 六個層級。作者認為，改良設計產物的一階迴圈已相對成熟，較弱的二階迴圈開始出現，而連自我改進方法本身都會演化的強二階 RSI 仍未達成，需要更強的模型與受保護的驗證邊界。（<a href="https://arxiv.org/abs/2612.46393" target="_blank" rel="noopener noreferrer">RSI for Chip Design</a> (2026-12-29)）</li></li>
+</ul>
+</div>
+
 
         <div class="grid-2">
           <div class="hair-col">
@@ -2128,6 +2272,7 @@ circuit_breakers:
           <button type="button" class="subtab-btn active" data-subtab="kol-deep">1. 四大論戰深度技術解析 (14 位 KOL)</button>
           <button type="button" class="subtab-btn" data-subtab="kol-clashes">2. 五大正面技術分歧矩陣 (誰在反駁誰)</button>
           <button type="button" class="subtab-btn" data-subtab="kol-timeline">3. 半年風向轉折時間軸與落地守則</button>
+          <button type="button" class="subtab-btn" data-subtab="kol-20270102">4. 2027-01-02 本期 KOL 動態</button>
         </div>
 
         <!-- SUB-TAB 6.1: Deep Technical Breakdown -->
@@ -2338,7 +2483,24 @@ circuit_breakers:
             <footer>綜合 Steve Yegge、Dex Horthy、Harrison Chase、Armin Ronacher、Lauren Tan 與 HarnessTax（2026 下半年）工程共識</footer>
           </blockquote>
         </div>
-      </section>
+      <div class="subtab-panel" data-subtab-panel="kol-20270102" data-subtab-group="kol">
+<h3 id="kol-new-20270102">新推薦追蹤的人物</h3>
+<div class="table-wrap"><table id="kol-20270102-table"><thead><tr><th>人物</th><th>值得追蹤的原因</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/reacher-z" target="_blank" rel="noopener noreferrer">Yuxuan Zhang</a> · <a href="https://x.com/ReacherZhang" target="_blank" rel="noopener noreferrer">X</a></td><td>英屬哥倫比亞大學博士生，RSIBench 第一作者，RSIBench 程式庫的主要貢獻者。RSIBench 在 Hugging Face 有 206 個讚。值得追蹤他對 Harness 自我改進與保留任務評測的研究。（<a href="https://github.com/reacher-z" target="_blank" rel="noopener noreferrer">Yuxuan Zhang</a> (2027-01-02) · <a href="https://arxiv.org/abs/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench</a> (2026-12-25) · <a href="https://huggingface.co/papers/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench on Hugging Face</a> (2027-01-02)）</td></tr>
+<tr><td><a href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noopener noreferrer">Bagatur Askaryan</a></td><td>LangChain Labs 報告的作者。報告用 4 個情境測試 13 個模型的越權與不實回報，並公開程式碼與資料，適合參考如何建立代理安全評測。（<a href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noopener noreferrer">LangChain: How current models misbehave</a> (2026-12-24)）</td></tr>
+<tr><td><a href="https://www.langchain.com/blog/how-to-build-a-company-coding-agent" target="_blank" rel="noopener noreferrer">Ishaan Lal</a></td><td>LangChain 作者，本期內撰寫企業編碼代理與代理上線的文章。企業編碼代理一文把團隊共用代理的身分、審批、沙盒與追蹤整理成可實作的架構。（<a href="https://www.langchain.com/blog/how-to-build-a-company-coding-agent" target="_blank" rel="noopener noreferrer">LangChain: How to build a company coding agent</a> (2026-12-23)）</td></tr>
+<tr><td><a href="https://x.com/jeffyuchang" target="_blank" rel="noopener noreferrer">Jeff Yu</a></td><td>發布從頭建置 LLM Harness 的推薦閱讀清單，貼文約有 76,135 次瀏覽與 996 個讚。這些入門實作適合用來理解最小代理迴圈。（<a href="https://x.com/jeffyuchang/status/2135003463545192909" target="_blank" rel="noopener noreferrer">Jeff Yu</a> (2026-12-21)）</td></tr>
+</tbody></table></div>
+<h3 id="kol-existing-20270102">既有追蹤人物的本期動態</h3>
+<ul class="clean-list">
+<li><a href="https://x.com/mattpocockuk/status/2138921198729719829" target="_blank" rel="noopener noreferrer">Matt Pocock</a> — 建議把形式化方法作為規格驅動開發的一種形式，再加上屬性測試防止規格漂移。 (2027-01-01)</li>
+<li><a href="https://x.com/hwchase17/status/2138726898637168662" target="_blank" rel="noopener noreferrer">Harrison Chase</a> — 表示目前 LangChain 的 Harness 工作更多集中在治理，例如 LLM 存取閘道、工具授權與評測。 (2027-01-01)</li>
+<li><a href="https://x.com/mitsuhiko/status/2138606701733695895" target="_blank" rel="noopener noreferrer">Armin Ronacher</a> — 分享一個在 KV 快取過期前主動壓縮脈絡的 Pi Roam 外掛，並說效果有好有壞，但對他的使用方式似乎可行。 (2026-12-31)</li>
+<li><a href="https://x.com/sh_reya/status/2138445927232770347" target="_blank" rel="noopener noreferrer">Shreya Shankar</a> — 討論讓代理反覆執行 EXPLAIN ANALYZE 的效果，認為代理需要比人類更全面的執行計畫解釋工具。 (2026-12-31)</li>
+<li><a href="https://x.com/poteto/status/2134680206749352047" target="_blank" rel="noopener noreferrer">Lauren Tan: shift left</a> — 建議每當需要糾正代理時，就要求代理把問題檢查提前。 (2026-12-20)</li>
+</ul>
+</div>
+</section>
 
       <!-- TAB 7: Multi-Media Reference Library -->
       <section class="tab-panel" id="tab-sources" data-tab-panel="sources">
@@ -2357,6 +2519,14 @@ circuit_breakers:
           <div class="media-group" data-media-cat="yt">
             <h3 id="src-yt">YouTube 技術演講與深度訪談</h3>
             <ol class="media-list">
+<li><strong>本期</strong> (2026-12-22) — <a href="https://www.youtube.com/watch?v=v5Uqw_HnVL4" target="_blank" rel="noopener noreferrer">ByteByteGo: What Is Harness Engineering?</a></li>
+<li><strong>本期</strong> (2026-12-26) — <a href="https://www.youtube.com/watch?v=6dutPp422mE" target="_blank" rel="noopener noreferrer">ByteByteGo: Top 6 AI Agent Design Patterns</a></li>
+<li><strong>本期</strong> (2026-12-25) — <a href="https://www.youtube.com/watch?v=81W_B4YVWoo" target="_blank" rel="noopener noreferrer">Lex Clips: AI model vs AI harness: How Claude Code actually works</a></li>
+<li><strong>本期</strong> (2026-12-21) — <a href="https://www.youtube.com/watch?v=MZBOhIZ14TU" target="_blank" rel="noopener noreferrer">Turing Post TV: Lauren Tan (poteto): Your Programming Language Is an Agent Harness</a></li>
+<li><strong>本期</strong> (2026-12-30) — <a href="https://www.youtube.com/watch?v=xpAYrQQheoU" target="_blank" rel="noopener noreferrer">MiniMax: What Makes an Agent Harness Efficient?</a></li>
+<li><strong>本期</strong> (2026-12-31) — <a href="https://www.youtube.com/watch?v=MalZv8jJFaQ" target="_blank" rel="noopener noreferrer">Beyond Coding: What I learned from a year of Agents and Agentic Engineering At Scale</a></li>
+<li><strong>本期</strong> (2026-12-28) — <a href="https://www.youtube.com/watch?v=bQDI__Jq_DY" target="_blank" rel="noopener noreferrer">The Learn Up: AI Agents Are Rewriting Their Own Code! (RSIBench Breakdown)</a></li>
+
               <li>AI Engineer Keynote — <a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener noreferrer">All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI</a>（17m；<a href="https://www.youtube.com/watch?v=dP3ntiRf7YI" target="_blank" rel="noopener noreferrer">中英字幕版</a>）</li>
               <li>Matt Pocock 直播 — <a href="https://www.youtube.com/live/MN9dGgmLyso" target="_blank" rel="noopener noreferrer">LIVE: Poteto (creator of pstack) on shipping 1,000's of PR's a month</a>（<a href="https://www.youtube.com/watch?v=_lr5M2BK4SY" target="_blank" rel="noopener noreferrer">中文導讀</a>）</li>
               <li>AI Engineer Keynote (11/23) — <a href="https://www.youtube.com/watch?v=JNexz3Tbiu8" target="_blank" rel="noopener noreferrer">Build the Workshop Before the Software Factory — Armin Ronacher</a></li>
@@ -2384,6 +2554,25 @@ circuit_breakers:
           <div class="media-group" data-media-cat="paper">
             <h3 id="src-paper">學術論文與頂會工作坊（arXiv / ICLR / ICML / NeurIPS）</h3>
             <ol class="media-list">
+<li><strong>本期</strong> (2026-12-29) — <a href="https://arxiv.org/abs/2612.46686" target="_blank" rel="noopener noreferrer">Tell Only What You Know</a> — Tell Only What You Know: An Empirical Study of How Coding-Agent Harnesses Report Interrupted Tool Calls</li>
+<li><strong>本期</strong> (2026-12-26) — <a href="https://arxiv.org/abs/2612.42782" target="_blank" rel="noopener noreferrer">Cyrene</a> — Cyrene: Policy Compliance under Agent Context Compaction via Rule Externalization and Enforcement</li>
+<li><strong>本期</strong> (2026-12-23) — <a href="https://arxiv.org/abs/2612.37982" target="_blank" rel="noopener noreferrer">Glass-Box Your Compaction</a> — Glass-Box Your Compaction: Explaining and Controlling AgentWorking Memory with Graph Edits</li>
+<li><strong>本期</strong> (2026-12-21) — <a href="https://arxiv.org/abs/2612.33911" target="_blank" rel="noopener noreferrer">KiroLean</a> — KiroLean: Lean-Checked Contracts for Context, Memory, and Tool Use in Agent Harnesses</li>
+<li><strong>本期</strong> (2026-12-24) — <a href="https://arxiv.org/abs/2612.39844" target="_blank" rel="noopener noreferrer">DiffScope</a> — DiffScope: Differential Testing of Overeager Behavior in Coding-Agent Harnesses</li>
+<li><strong>本期</strong> (2026-12-25) — <a href="https://arxiv.org/abs/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench</a> — RSIBench: Can AI Agents Improve Their Own Harnesses?</li>
+<li><strong>本期</strong> (2026-12-31) — <a href="https://arxiv.org/abs/2612.48915" target="_blank" rel="noopener noreferrer">EviMap</a> — EviMap: Measured Evidence as Memory for Self-Improving LLM Agent Harnesses</li>
+<li><strong>本期</strong> (2026-12-29) — <a href="https://arxiv.org/abs/2612.46053" target="_blank" rel="noopener noreferrer">Cadence</a> — Cadence: bounded two-tempo recursive self-improvement in language-model agents</li>
+<li><strong>本期</strong> (2026-12-23) — <a href="https://arxiv.org/abs/2612.38463" target="_blank" rel="noopener noreferrer">Skill Lock-In</a> — Skill Lock-In: Silent Retirement Failures in Self-Evolving LLM Skill Libraries</li>
+<li><strong>本期</strong> (2026-12-31) — <a href="https://arxiv.org/abs/2612.50163" target="_blank" rel="noopener noreferrer">EvoCost</a> — EvoCost: Cost-Effective Agents via Harness Self-Evolution</li>
+<li><strong>本期</strong> (2026-12-28) — <a href="https://arxiv.org/abs/2612.43788" target="_blank" rel="noopener noreferrer">Ruler-SI</a> — Ruler-SI: Noise-Calibrated Adaptive Validation for Agent Self-Improvement</li>
+<li><strong>本期</strong> (2026-12-29) — <a href="https://arxiv.org/abs/2612.46393" target="_blank" rel="noopener noreferrer">RSI for Chip Design</a> — Recursive Self-Improvement for Chip Design: From AI-Assisted EDA Toward the Compute Flywheel</li>
+<li><strong>本期</strong> (2026-12-22) — <a href="https://arxiv.org/abs/2612.35410" target="_blank" rel="noopener noreferrer">BeyondDRC</a> — BeyondDRC: Stress-Testing LLM Agents Against Human Experts in Analog IC Layout</li>
+<li><strong>本期</strong> (2026-12-22) — <a href="https://arxiv.org/abs/2612.35119" target="_blank" rel="noopener noreferrer">Senior SWE-bench</a> — Senior SWE-bench: Evaluating Coding Agents as Senior Software Engineers</li>
+<li><strong>本期</strong> (2027-01-01) — <a href="https://arxiv.org/abs/2612.50907" target="_blank" rel="noopener noreferrer">SWE-Steer</a> — SWE-Steer: Evaluating Agent Correction from Error-State Software Engineering Sessions</li>
+<li><strong>本期</strong> (2026-12-28) — <a href="https://arxiv.org/abs/2612.44815" target="_blank" rel="noopener noreferrer">Completion Claims</a> — Understanding and Improving the Reliability of Completion Claims in Agentic Program Repair</li>
+<li><strong>本期</strong> (2026-12-25) — <a href="https://arxiv.org/abs/2612.41320" target="_blank" rel="noopener noreferrer">Patch-Conditioned Regression Recovery</a> — Patch-Conditioned Regression Recovery from Partial Success in Coding Agents</li>
+<li><strong>本期</strong> (2027-01-02) — <a href="https://huggingface.co/papers/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench on Hugging Face</a></li>
+
               <li>RSIHub (NeurIPS '26 Workshop) — <a href="https://arxiv.org/abs/2610.32253" target="_blank" rel="noopener noreferrer">arXiv:2610.32253</a>；EvoAudit / Task Churn (2026/11) — <a href="https://arxiv.org/abs/2611.07624" target="_blank" rel="noopener noreferrer">arXiv:2611.07624</a></li>
               <li>MOSS (2026/05) — <a href="https://arxiv.org/abs/2605.22794" target="_blank" rel="noopener noreferrer">arXiv:2605.22794</a>；Recuris (2026/08) — <a href="https://arxiv.org/abs/2608.24876" target="_blank" rel="noopener noreferrer">arXiv:2608.24876</a>；MetaRSI (2026/09) — <a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener noreferrer">arXiv:2609.06396</a></li>
               <li>GEPA (ICLR '26 Oral) — <a href="https://arxiv.org/abs/2507.19457" target="_blank" rel="noopener noreferrer">arXiv:2507.19457</a>；ICLR '26 RSI Workshop — <a href="https://recursive-workshop.github.io/" target="_blank" rel="noopener noreferrer">recursive-workshop.github.io</a></li>
@@ -2397,6 +2586,44 @@ circuit_breakers:
           <div class="media-group" data-media-cat="repo">
             <h3 id="src-repo">開源專案、官方規範與 KOL 工程長文</h3>
             <ol class="media-list">
+<li><strong>本期</strong> (2026-12-24) — <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.30.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.30.0</a></li>
+<li><strong>本期</strong> (2026-12-22) — <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.29.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.29.0</a></li>
+<li><strong>本期</strong> (2026-12-19) — <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.28.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.28.0</a></li>
+<li><strong>本期</strong> (2026-12-29) — <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.85.0</a></li>
+<li><strong>本期</strong> (2026-12-23) — <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.84.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.84.0</a></li>
+<li><strong>本期</strong> (2026-12-22) — <a href="https://github.com/earendil-works/pi/releases/tag/v1.11.0" target="_blank" rel="noopener noreferrer">Pi 1.11.0</a></li>
+<li><strong>本期</strong> (2026-12-24) — <a href="https://github.com/volcengine/OpenViking/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">OpenViking 0.6.0</a></li>
+<li><strong>本期</strong> (2026-12-22) — <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.354" target="_blank" rel="noopener noreferrer">Claude Code 2.1.354</a></li>
+<li><strong>本期</strong> (2026-12-22) — <a href="https://github.com/anthropics/claude-agent-sdk-typescript/releases/tag/v0.3.354" target="_blank" rel="noopener noreferrer">Claude Agent SDK TS 0.3.354</a></li>
+<li><strong>本期</strong> (2026-12-23) — <a href="https://github.com/openai/codex/releases/tag/rust-v0.180.0" target="_blank" rel="noopener noreferrer">Codex 0.180.0</a></li>
+<li><strong>本期</strong> (2026-12-29) — <a href="https://github.com/anomalyco/opencode/releases/tag/v2.7.0" target="_blank" rel="noopener noreferrer">OpenCode 2.7.0</a></li>
+<li><strong>本期</strong> (2026-12-19) — <a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0" target="_blank" rel="noopener noreferrer">MCP Python SDK 2.4.0</a></li>
+<li><strong>本期</strong> (2026-12-24) — <a href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noopener noreferrer">LangChain: How current models misbehave</a></li>
+<li><strong>本期</strong> (2026-12-23) — <a href="https://www.langchain.com/blog/how-to-build-a-company-coding-agent" target="_blank" rel="noopener noreferrer">LangChain: How to build a company coding agent</a></li>
+<li><strong>本期</strong> (2026-12-25) — <a href="https://ytimesy.com/blog/bash-only" target="_blank" rel="noopener noreferrer">Bash is the only tool a coding agent needs</a></li>
+<li><strong>本期</strong> (2026-12-20) — <a href="https://github.com/PathGuided/modulator" target="_blank" rel="noopener noreferrer">Modulator</a></li>
+<li><strong>本期</strong> (2026-12-25) — <a href="https://github.com/simple-agent-lab/RSIHub/pull/89" target="_blank" rel="noopener noreferrer">RSIHub PR #89</a></li>
+<li><strong>本期</strong> (2026-12-25) — <a href="https://github.com/simple-agent-lab/RSIHub/commit/2398debee3518ac1c211431eab77383ca523cf7f" target="_blank" rel="noopener noreferrer">RSIHub isolation fixes</a></li>
+<li><strong>本期</strong> (2026-12-19) — <a href="https://github.com/backnotprop/pstack/pull/34" target="_blank" rel="noopener noreferrer">pstack: Hermes Agent</a></li>
+<li><strong>本期</strong> (2026-12-31) — <a href="https://github.com/backnotprop/pstack/commit/1b91d18c09a91fe1e63a8d4eb6b02adf8b028dab" target="_blank" rel="noopener noreferrer">pstack sync log</a></li>
+<li><strong>本期</strong> (2026-12-31) — <a href="https://github.com/backnotprop/pstack/commit/96e8973cd6b4a956b406d06bc077a2850b8297be" target="_blank" rel="noopener noreferrer">pstack: Antigravity fix</a></li>
+<li><strong>本期</strong> (2026-12-20) — <a href="https://x.com/poteto/status/2134680206749352047" target="_blank" rel="noopener noreferrer">Lauren Tan: shift left</a></li>
+<li><strong>本期</strong> (2027-01-01) — <a href="https://x.com/poteto/status/2138741377047372157" target="_blank" rel="noopener noreferrer">Lauren Tan: Grok 5</a></li>
+<li><strong>本期</strong> (2027-01-02) — <a href="https://x.com/poteto/status/2139142978375463208" target="_blank" rel="noopener noreferrer">Lauren Tan: performance prompts</a></li>
+<li><strong>本期</strong> (2026-12-29) — <a href="https://x.com/poteto/status/2137630422595231887" target="_blank" rel="noopener noreferrer">Lauren Tan: three skills</a></li>
+<li><strong>本期</strong> (2026-10-29) — <a href="https://jules.google/docs/changelog/" target="_blank" rel="noopener noreferrer">Jules changelog</a></li>
+<li><strong>本期</strong> (2026-12-28) — <a href="https://docs.devin.ai/release-notes#december-28-2026" target="_blank" rel="noopener noreferrer">Devin release notes</a></li>
+<li><strong>本期</strong> (2026-12-25) — <a href="https://docs.factory.com/changelog/release-notes" target="_blank" rel="noopener noreferrer">Factory release notes</a></li>
+<li><strong>本期</strong> (2026-12-24) — <a href="https://github.blog/changelog/2026-12-24-automations-cron-trigger-and-more-in-copilot-for-jetbrains/" target="_blank" rel="noopener noreferrer">GitHub Copilot changelog</a></li>
+<li><strong>本期</strong> (2027-01-02) — <a href="https://github.com/Aider-AI/aider" target="_blank" rel="noopener noreferrer">Aider</a></li>
+<li><strong>本期</strong> (2026-12-22) — <a href="https://x.com/ArtificialAnlys/status/2135222634321178729" target="_blank" rel="noopener noreferrer">Artificial Analysis</a></li>
+<li><strong>本期</strong> (2027-01-02) — <a href="https://github.com/reacher-z" target="_blank" rel="noopener noreferrer">Yuxuan Zhang</a></li>
+<li><strong>本期</strong> (2026-12-21) — <a href="https://x.com/jeffyuchang/status/2135003463545192909" target="_blank" rel="noopener noreferrer">Jeff Yu</a></li>
+<li><strong>本期</strong> (2027-01-01) — <a href="https://x.com/mattpocockuk/status/2138921198729719829" target="_blank" rel="noopener noreferrer">Matt Pocock</a></li>
+<li><strong>本期</strong> (2027-01-01) — <a href="https://x.com/hwchase17/status/2138726898637168662" target="_blank" rel="noopener noreferrer">Harrison Chase</a></li>
+<li><strong>本期</strong> (2026-12-31) — <a href="https://x.com/mitsuhiko/status/2138606701733695895" target="_blank" rel="noopener noreferrer">Armin Ronacher</a></li>
+<li><strong>本期</strong> (2026-12-31) — <a href="https://x.com/sh_reya/status/2138445927232770347" target="_blank" rel="noopener noreferrer">Shreya Shankar</a></li>
+
               <li><strong>pstack 與時效核查：</strong><a href="https://github.com/cursor/plugins/blob/main/pstack/README.md" target="_blank" rel="noopener noreferrer">cursor/plugins/pstack</a> · <a href="https://github.com/backnotprop/pstack" target="_blank" rel="noopener noreferrer">backnotprop/pstack</a> · <a href="https://kant.dev/en/blog/ai-agent-techniques-timeline/" target="_blank" rel="noopener noreferrer">kant.dev 時間軸</a> · <a href="https://claude.com/changelog/claude-code-goal-command" target="_blank" rel="noopener noreferrer">Claude Code /goal</a> · <a href="https://cursor.com/changelog/08-19-26" target="_blank" rel="noopener noreferrer">Cursor / Grok Build 08-19</a> · <a href="https://github.com/ghuntley/loom?ref=ghuntley.com" target="_blank" rel="noopener noreferrer">ghuntley/overalls</a></li>
               <li><strong>新世代代理與基準：</strong><a href="https://github.com/volcengine/OpenViking/releases" target="_blank" rel="noopener noreferrer">OpenViking v0.6.0</a> · <a href="https://github.com/anomalyco/opencode" target="_blank" rel="noopener noreferrer">OpenCode</a> · <a href="https://www.humanlayer.dev/blog/humanlayer-joins-factory" target="_blank" rel="noopener noreferrer">HumanLayer → Factory</a> · <a href="https://ampcode.com/chronicle" target="_blank" rel="noopener noreferrer">Amp Orbs</a> · <a href="https://www.benchleader.com/benchmarks/terminal_bench" target="_blank" rel="noopener noreferrer">Terminal-Bench 4.1</a> · <a href="https://github.com/earendil-works/pi/blob/main/packages/durable/README.md" target="_blank" rel="noopener noreferrer">pi-durable</a></li>
               <li><strong>RSI 與生產案例：</strong><a href="https://github.com/simple-agent-lab/RSIHub" target="_blank" rel="noopener noreferrer">RSIHub</a> · <a href="https://www.datadoghq.com/blog/ai/fully-autonomous-optimization/" target="_blank" rel="noopener noreferrer">Datadog BitsEvolve</a> · <a href="https://claude.com/resources/articles/how-datadog-built-a-universal-machine-tool-for-claude-code" target="_blank" rel="noopener noreferrer">Anthropic Datadog 案例</a> · <a href="https://www.microsoft.com/en-us/research/blog/skillopt-agent-skills-as-trainable-parameters/" target="_blank" rel="noopener noreferrer">SkillOpt</a> · <a href="https://github.com/WecoAI/weco-cli" target="_blank" rel="noopener noreferrer">AIDE²</a></li>
@@ -2413,9 +2640,24 @@ circuit_breakers:
     (function () {
       const INDEX_DATA = [
         {
+          tab: 'issue',
+          title: '本期更新',
+          items: [
+            { id: 'sec-issue', label: '2027-01-02 本期更新' },
+            { id: 'issue-harness', label: 'Agent Harness 工程' },
+            { id: 'issue-rsi', label: '遞迴自我改進（RSI）' },
+            { id: 'issue-sdlc', label: '開發生命週期自動化' },
+            { id: 'issue-eda', label: 'EDA 與類比電路版面' },
+            { id: 'issue-pstack', label: 'pstack 與 Lauren Tan' },
+            { id: 'issue-kol', label: '新推薦追蹤的人物' },
+            { id: 'issue-talks', label: '推薦影片' },
+          ]
+        },
+        {
           tab: 'overview',
           title: '總覽與時效核查',
           items: [
+            { id: 'ov-audit-20270102', label: '2027-01-02 時效核查' },
             { id: 'sec-overview', label: '核心命題與 0.5% 指標' },
             { id: 'ov-audit', label: '顯性閉環與 2025 汰換' },
             { id: 'ov-timeline', label: '2025 起源項目時效表' }
@@ -2425,6 +2667,7 @@ circuit_breakers:
           tab: 'harness',
           title: 'Agent Harness 工程',
           items: [
+            { id: 'harness-20270102', label: '2027-01-02 SDK 更新' },
             { id: 'harness-loop', label: '1. 代理迴圈與編排' },
             { id: 'harness-tools', label: '2. 工具與 MCP 設計' },
             { id: 'harness-context', label: '3. 脈絡工程與壓縮' },
@@ -2441,6 +2684,7 @@ circuit_breakers:
           tab: 'pstack',
           title: 'pstack 深度拆解',
           items: [
+            { id: 'pstack-2027-01', subtab: 'ps-update', label: '5. 2027-01-02 更新' },
             { id: 'pstack-dune', subtab: 'ps-arch', label: '1. Dune 禁 useEffect 與 99% 註解' },
             { id: 'pstack-pyramid', subtab: 'ps-arch', label: '1. 倒金字塔四層精力圖' },
             { id: 'pstack-playbooks', subtab: 'ps-playbooks', label: '2. 60 技能、22 Playbook 與路由' },
@@ -2457,6 +2701,7 @@ circuit_breakers:
           tab: 'workflows',
           title: '工作流與 HarnessTax',
           items: [
+            { id: 'wf-20270102', label: '2027-01-02 工作流更新' },
             { id: 'sec-workflows', label: 'Terminal-Bench 4.1 實測' },
             { id: 'wf-table', label: '工作流與新世代代理對照' },
             { id: 'wf-chart', label: 'HarnessTax 與 CLI/MCP 圖表' }
@@ -2466,6 +2711,7 @@ circuit_breakers:
           tab: 'rsi',
           title: '有界 Harness-RSI 藍圖',
           items: [
+            { id: 'rsi-20270102', label: '2027-01-02 RSI 更新' },
             { id: 'rsi-arch', subtab: 'rsi-arch', label: '1. 七階段互動架構圖' },
             { id: 'rsi-isolation', subtab: 'rsi-arch', label: '1. 雙 Repo 實體隔離拓撲' },
             { id: 'rsi-stages', subtab: 'rsi-stages', label: '2. Stage 1–7 工程契約' },
@@ -2478,6 +2724,7 @@ circuit_breakers:
           tab: 'radar',
           title: 'H2 2026 技術雷達',
           items: [
+            { id: 'radar-20270102', label: '2027-01-02 技術雷達更新' },
             { id: 'radar-context', label: 'ObsDrop 與 OpenViking' },
             { id: 'radar-verify', label: 'Ephyra PBT 與 Promptfoo' },
             { id: 'radar-protocols', label: '原生壓縮、MCP 與本機模型' }
@@ -2487,6 +2734,8 @@ circuit_breakers:
           tab: 'kol',
           title: 'KOL 跨平台雷達',
           items: [
+            { id: 'kol-new-20270102', subtab: 'kol-20270102', label: '4. 新推薦追蹤的人物' },
+            { id: 'kol-existing-20270102', subtab: 'kol-20270102', label: '4. 既有人物的本期動態' },
             { id: 'kol-c1', subtab: 'kol-deep', label: '1. 論戰一：極簡 vs. 強制驗證' },
             { id: 'kol-c2', subtab: 'kol-deep', label: '1. 論戰二：軟體工廠與品味' },
             { id: 'kol-c3', subtab: 'kol-deep', label: '1. 論戰三：RSI 現實檢驗' },
@@ -2546,7 +2795,7 @@ circuit_breakers:
       };
 
       const state = {
-        activeTab: 'pstack',
+        activeTab: 'issue',
         activeSubtabs: {
           pstack: 'ps-arch',
           rsi: 'rsi-arch',
@@ -2647,7 +2896,7 @@ circuit_breakers:
         });
 
         indexEmpty.style.display = visibleItems === 0 ? 'block' : 'none';
-        indexCount.textContent = q ? `${visibleItems} 筆符合` : '8 大章節';
+        indexCount.textContent = q ? `${visibleItems} 筆符合` : '9 大章節';
       }
 
       // Primary tabs
@@ -2787,16 +3036,28 @@ circuit_breakers:
         sidebar.classList.add('collapsed');
       }
 
-      // Initialize default tab (pstack) cleanly
-      setTab('pstack');
+      // Initialize default tab (this issue) cleanly
+      setTab('issue');
+
+      function openGenericUpdateFromHash() {
+        const h = window.location.hash.slice(1);
+        if (!h) return false;
+        const target = document.getElementById(h);
+        if (!target) return false;
+        const panel = target.closest('.tab-panel');
+        if (!panel) return false;
+        const sub = target.closest('.subtab-panel');
+        setTab(panel.dataset.tabPanel, h, sub ? sub.dataset.subtabPanel : undefined);
+        return true;
+      }
 
       function openUpdateFromHash() {
         const h = window.location.hash.slice(1);
         if (h !== 'pstack-2026-12' && h.indexOf('pstack-2026-12-') !== 0) return;
         if (document.getElementById(h)) setTab('pstack', h, 'ps-update');
       }
-      window.addEventListener('hashchange', openUpdateFromHash);
-      openUpdateFromHash();
+      window.addEventListener('hashchange', () => { if (!openGenericUpdateFromHash()) openUpdateFromHash(); });
+      if (!openGenericUpdateFromHash()) openUpdateFromHash();
     })();
   </script>
 <!-- lang-switch-hash: keep the #anchor when switching language -->

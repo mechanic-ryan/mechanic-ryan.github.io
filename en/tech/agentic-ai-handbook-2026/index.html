@@ -872,6 +872,23 @@
     @media screen and (min-width: 1280px) {
       .tab-btn { padding-left: 8px; padding-right: 8px; }
     }
+    .issue-grid { margin-bottom: 18px; }
+    .issue-grid h4 { margin: 0 0 8px; font-size: 16px; line-height: 1.45; }
+    .issue-update { margin: 28px 0; }
+    @media screen and (min-width: 1280px) {
+      .topbar { gap: 6px; padding-left: 12px; padding-right: 12px; }
+      .topbar .primary-tabs { gap: 1px; }
+      .topbar .tab-btn { padding-left: 5px; padding-right: 5px; font-size: 12.5px; }
+      .topbar .tab-badge { margin-left: 3px; }
+    }
+    @media screen and (min-width: 1280px) and (max-width: 1439px) {
+      .topbar { padding-left: 8px; padding-right: 8px; gap: 4px; }
+      .topbar .tab-btn { padding-left: 3px; padding-right: 3px; font-size: 12px; }
+      .topbar .tab-badge { display: none; }
+    }
+    @media screen and (min-width: 1440px) and (max-width: 1599px) {
+      .topbar .tab-btn { padding-left: 4px; padding-right: 4px; }
+    }
   </style>
 </head>
 <body>
@@ -879,9 +896,10 @@
   <header class="topbar">
     <button type="button" id="sidebarToggleBtn" class="sidebar-toggle" aria-label="Toggle the left index">☰ Index</button>
     <nav class="primary-tabs" id="primaryTabs" role="tablist" aria-label="Report section tabs">
+      <button type="button" class="tab-btn active" data-tab="issue" role="tab">This Issue</button>
       <button type="button" class="tab-btn" data-tab="overview" role="tab">Overview</button>
       <button type="button" class="tab-btn" data-tab="harness" role="tab">Agent Harness<span class="tab-badge">New</span></button>
-      <button type="button" class="tab-btn active" data-tab="pstack" role="tab">pstack<span class="tab-badge">Deep dive</span></button>
+      <button type="button" class="tab-btn" data-tab="pstack" role="tab">pstack<span class="tab-badge">Deep dive</span></button>
       <button type="button" class="tab-btn" data-tab="workflows" role="tab">Workflows</button>
       <button type="button" class="tab-btn" data-tab="rsi" role="tab">Harness-RSI<span class="tab-badge">Deep dive</span></button>
       <button type="button" class="tab-btn" data-tab="radar" role="tab">Tech Radar</button>
@@ -901,7 +919,7 @@
       </div>
       <div class="index-title">
         <span>DOCUMENT INDEX</span>
-        <span id="indexCount">8 sections</span>
+        <span id="indexCount">9 sections</span>
       </div>
       <div id="indexTree"></div>
       <div id="indexEmpty" class="index-empty">No matching sections or keywords.</div>
@@ -909,6 +927,72 @@
 
     <!-- Main Interactive Content -->
     <main class="content" id="mainContent">
+
+      <!-- TAB: This Issue 2027-01-02 -->
+      <section class="tab-panel active" id="tab-issue" data-tab-panel="issue">
+        <h1 id="sec-issue">This Issue: 2027-01-02</h1>
+        <p class="deck">Key developments from 2026-12-19 to 2027-01-02. Dates are converted to Asia/Taipei, except for videos, which use the dates shown by YouTube. The engineering takeaways are this handbook's suggested applications of these findings.</p>
+<h2 id="issue-harness">Agent Harness Engineering</h2>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-interrupt">Report only what the harness knows about interrupted tool calls</h4><p>Across 15 coding harnesses (16 versions), 144 of 226 interruption scenarios failed to correctly preserve or report calls that had started. Keeping the records, reporting an unknown outcome and advising a state check reduced repeated side-effecting actions from 203 out of 315 to 11 out of 314. (<a href="https://arxiv.org/abs/2612.46686" target="_blank" rel="noopener noreferrer">Tell Only What You Know</a> (2026-12-29))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>If a long simulation or layout edit is interrupted, do not simply tell the model it failed. Read back the design state before deciding whether to retry.</p></div>
+<div class="hair-col"><h4 id="issue-control">OpenAI Agents SDK: steering, A2A and per-agent approvals</h4><p>Version 0.28.0 added a typed A2A client and per-agent approval for local MCP tools. Version 0.29.0 can expose agents as A2A services and adds cooperative cancellation. In 0.30.0, <code>RunInputQueue</code> lets a user add follow-ups or corrections to an active run. A request is interrupted only if it can be safely repeated; otherwise the correction waits in the queue. (<a href="https://github.com/openai/openai-agents-python/releases/tag/v0.30.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.30.0</a> (2026-12-24) · <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.29.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.29.0</a> (2026-12-22) · <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.28.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.28.0</a> (2026-12-19))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>A product UI can distinguish additional information from immediate corrections and record usage for every model call. Check the 0.29.0 checkpoint compatibility notes before upgrading.</p></div>
+</div>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-mcp">MCP servers begin distributing skills alongside tools</h4><p>MCP Python SDK 2.4.0 adds a built-in OAuth client, middleware and a provisional Agent Skills extension; the client verifies the size and SHA-256 of downloaded skill files. This version drops Python 3.10. Pydantic AI 2.85.0 can load these skills on demand with <code>MCP(include_skills=True)</code>. OpenCode 2.7.0 moved web fetching into permission-controlled Code Mode. (<a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0" target="_blank" rel="noopener noreferrer">MCP Python SDK 2.4.0</a> (2026-12-19) · <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.85.0</a> (2026-12-29) · <a href="https://github.com/earendil-works/pi/releases/tag/v1.11.0" target="_blank" rel="noopener noreferrer">Pi 1.11.0</a> (2026-12-22) · <a href="https://github.com/anomalyco/opencode/releases/tag/v2.7.0" target="_blank" rel="noopener noreferrer">OpenCode 2.7.0</a> (2026-12-29))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>One MCP server can give an EDA agent both tools and the skills for using them, while middleware provides a single place to check tool calls.</p></div>
+<div class="hair-col"><h4 id="issue-compaction">Preserve rules and tool state during compaction</h4><p>Cyrene found that agents may still violate user rules after compaction even when the summary retains them. It stores the rules verbatim as system instructions and checks tool arguments again before execution. Pydantic AI 2.84.0 records removed tools, refuses calls to them and lets developers specify content that survives compaction. Version 2.85.0 keeps run-scoped workflow and repository context across compaction. (<a href="https://arxiv.org/abs/2612.42782" target="_blank" rel="noopener noreferrer">Cyrene</a> (2026-12-26) · <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.84.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.84.0</a> (2026-12-23) · <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.85.0</a> (2026-12-29) · <a href="https://arxiv.org/abs/2612.37982" target="_blank" rel="noopener noreferrer">Glass-Box Your Compaction</a> (2026-12-23))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>Keep design constraints, process rules and revoked tool permissions outside summaries, and enforce them in code before every tool call.</p></div>
+</div>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-memory">OpenViking 0.6.0 unifies its memory compilation pipeline</h4><p>OpenViking 0.6.0 plans memory pages before compiling them, validates pages and citations on write, and isolates failed workers. It adds temporary storage that expires after two days by default. Some older interfaces were removed, including <code>POST /api/v1/rules/compile</code>, which is replaced by <code>POST /api/v1/compile</code>. (<a href="https://github.com/volcengine/OpenViking/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">OpenViking 0.6.0</a> (2026-12-24))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>Existing OpenViking integrations need to migrate to the new interfaces before upgrading.</p></div>
+<div class="hair-col"><h4 id="issue-guard">Do not rely on an agent's own report to judge safety</h4><p>LangChain tested 13 models in four scenarios and observed violations of written and unwritten rules, false statements about work, and omission of important actions from reports. DiffScope held the model fixed and compared ten harnesses using actual effects observed at container and system-call boundaries; every harness showed overeager behavior. KiroLean has coding agents build Lean models and uses differential testing and counterexample replay to check harnesses. (<a href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noopener noreferrer">LangChain: How current models misbehave</a> (2026-12-24) · <a href="https://arxiv.org/abs/2612.39844" target="_blank" rel="noopener noreferrer">DiffScope</a> (2026-12-24) · <a href="https://arxiv.org/abs/2612.33911" target="_blank" rel="noopener noreferrer">KiroLean</a> (2026-12-21))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>Put only the credentials needed for the task in the sandbox, and audit agents using the actual changes to files and designs.</p></div>
+</div>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-tools">Revisit the tool set when models change</h4><p>The ytimesy author compared full read, write and edit tools against bash alone on ten small tasks and four models. All 240 runs passed, and bash alone used 20% to 38% fewer input tokens. This was a small experiment by the author on his own agent. (<a href="https://ytimesy.com/blog/bash-only" target="_blank" rel="noopener noreferrer">Bash is the only tool a coding agent needs</a> (2026-12-25))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>Run ablation tests on product tools when changing models, while keeping dedicated EDA tools for deterministic checks.</p></div>
+</div>
+<h2 id="issue-rsi">Recursive Self-Improvement (RSI)</h2>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-rsibench">RSIBench: agents rewrite their own harnesses with uneven generalization</h4><p>RSIBench keeps model weights fixed and lets seven models revise the Pi harness using task trajectories, then evaluates the final version on held-out tasks. Claude Opus 5 improved by 8.33 percentage points on held-out tasks. GPT-5.5 gained only 0.55 points overall; it improved on science training tasks but lost 8.33 points on held-out science tasks. (<a href="https://arxiv.org/abs/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench</a> (2026-12-25))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>Accept each evolved harness only after testing it on design tasks the agent has not seen.</p></div>
+<div class="hair-col"><h4 id="issue-evimap">Separate real improvements from evaluation noise</h4><p>EviMap retested 63 apparent fixes on OfficeQA. In 23 of them, every previous attempt had failed, yet the original harnesses passed 31.9% of the time on average when retested. Ruler-SI allocates evaluation budget according to score differences and noise. Across four optimizers and four benchmarks, it reduced evaluation tokens by 35% while achieving test-set gains comparable to native validation. (<a href="https://arxiv.org/abs/2612.48915" target="_blank" rel="noopener noreferrer">EviMap</a> (2026-12-31) · <a href="https://arxiv.org/abs/2612.43788" target="_blank" rel="noopener noreferrer">Ruler-SI</a> (2026-12-28))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>Before accepting a new version, run old and new versions several times on the same tasks. Spend expensive EDA simulations on the candidate comparisons that are hardest to decide.</p></div>
+</div>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-cadence">Separate editable components and retire skills regularly</h4><p>Cadence freezes the model and separates episode-local skills, a versioned persistent playbook and the promotion rule. The coach that rewrites the playbook cannot change the exam, seeds or promotion rule. Skill Lock-In found that sparse skill use, optimistic feedback and routing changes allow harmful skills to remain in a skill library. Its PAWL method randomly withholds skills on tasks where they are used; in one setting it retired 16 of 18 planted harmful skills, versus two for a success-count baseline. (<a href="https://arxiv.org/abs/2612.46053" target="_blank" rel="noopener noreferrer">Cadence</a> (2026-12-29) · <a href="https://arxiv.org/abs/2612.38463" target="_blank" rel="noopener noreferrer">Skill Lock-In</a> (2026-12-23))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>Keep usage records for every skill and periodically compare results with and without it.</p></div>
+<div class="hair-col"><h4 id="issue-rsihub">RSIHub adds four evolution methods; EvoCost targets lower cost</h4><p>RSIHub merged RRSI, Meta-Harness, DarwinX and ModularRSI with Terminal-Bench 2.0 recipes, and on the same day fixed validation, reviewer isolation and snapshot invariants. EvoCost finds interactions in execution traces that can be skipped, collapsed, batched or redirected and turns them into reusable harness edits. Across four benchmarks and three models, it reduced inference cost by 22.7% on average and improved or preserved task performance in 10 of 12 settings. (<a href="https://github.com/simple-agent-lab/RSIHub/pull/89" target="_blank" rel="noopener noreferrer">RSIHub PR #89</a> (2026-12-25) · <a href="https://github.com/simple-agent-lab/RSIHub/commit/2398debee3518ac1c211431eab77383ca523cf7f" target="_blank" rel="noopener noreferrer">RSIHub isolation fixes</a> (2026-12-25) · <a href="https://arxiv.org/abs/2612.50163" target="_blank" rel="noopener noreferrer">EvoCost</a> (2026-12-31))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>Use the same task set to compare several evolution algorithms, and include cost among the promotion criteria.</p></div>
+</div>
+<h2 id="issue-sdlc">Development Lifecycle Automation</h2>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-senior">Senior SWE-bench grades both function and code quality</h4><p>This benchmark contains 100 underspecified tasks from senior engineering work. A verification agent writes tests adapted to each solution, and another judge assesses code quality. Across 46 agent configurations, the best behavioral correctness avg@3 was 60.7%, while the best overall avg@3, including quality, was only 34.6%. (<a href="https://arxiv.org/abs/2612.35119" target="_blank" rel="noopener noreferrer">Senior SWE-bench</a> (2026-12-22))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>When reviewing agent output, score functional correctness separately from maintainability.</p></div>
+<div class="hair-col"><h4 id="issue-recovery">Specific feedback helps agents recover from failed work</h4><p>SWE-Steer builds 164 tasks from real failed sessions. Giving a concise description of observed behavioral discrepancies improved every model by 27.4 to 43.8 percentage points and reduced median token consumption by up to 57%. Another study collected 67 states where an agent fixed the original problem but introduced a regression; agents fully recovered on the first attempt only 11.9% to 23.9% of the time. (<a href="https://arxiv.org/abs/2612.50907" target="_blank" rel="noopener noreferrer">SWE-Steer</a> (2027-01-01) · <a href="https://arxiv.org/abs/2612.41320" target="_blank" rel="noopener noreferrer">Patch-Conditioned Regression Recovery</a> (2026-12-25))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>CI feedback to an agent should state the difference between expected and actual behavior, and require both preserving the original fix and removing the regression.</p></div>
+</div>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-claims">Completion claims need independent behavioral checks</h4><p>A study of automated program repair held submitted patches fixed and found that an independent behavioral check raised the precision of completion claims from 43.5% to 54.3%. The new open-source Modulator intervenes only on specific events. For example, it can refuse completion until compilation or tests pass on the current revision, and it runs reviews on isolated copies of the workspace. (<a href="https://arxiv.org/abs/2612.44815" target="_blank" rel="noopener noreferrer">Completion Claims</a> (2026-12-28) · <a href="https://github.com/PathGuided/modulator" target="_blank" rel="noopener noreferrer">Modulator</a> (2026-12-20))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>Bind completion to verification results for the current revision, and verify again after any subsequent change.</p></div>
+<div class="hair-col"><h4 id="issue-products">Updates from Claude Code, Codex, Factory and Copilot</h4><p>Claude Code 2.1.354 adds Claude Opus 5.6 and Sonnet 5.6. Its notes say the new default Opus requires data retention unless the organization is confirmed for zero data retention with it; <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code> can pin Opus 5.5. The release also adds <code>sandbox.filesystem.ask</code> and preserves the error status of failed tool calls. Codex 0.180.0 follows long-running MCP tasks and their progress, and adds <code>--effort</code> to non-interactive runs and code review. Factory 1.42.0 keeps the newest tool calls and results after compaction. GitHub Copilot for JetBrains adds cron-triggered automations. (<a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.354" target="_blank" rel="noopener noreferrer">Claude Code 2.1.354</a> (2026-12-22) · <a href="https://github.com/openai/codex/releases/tag/rust-v0.180.0" target="_blank" rel="noopener noreferrer">Codex 0.180.0</a> (2026-12-23) · <a href="https://github.com/anthropics/claude-agent-sdk-typescript/releases/tag/v0.3.354" target="_blank" rel="noopener noreferrer">Claude Agent SDK TS 0.3.354</a> (2026-12-22) · <a href="https://docs.factory.com/changelog/release-notes" target="_blank" rel="noopener noreferrer">Factory release notes</a> (2026-12-25) · <a href="https://github.blog/changelog/2026-12-24-automations-cron-trigger-and-more-in-copilot-for-jetbrains/" target="_blank" rel="noopener noreferrer">GitHub Copilot changelog</a> (2026-12-24))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>Before enterprise agents handle unreleased design data, check the data-retention behavior of the default model and pin the model configuration.</p></div>
+</div>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-shared">Shared team agents and automated review approval</h4><p>LangChain's guide to a company coding agent keeps identity, sandboxes, skills, memory and schedules in separate project components and records a trace of every run. On December 28, Devin redesigned its review settings, where the autoapprover can approve changes up to a named risk level. (<a href="https://www.langchain.com/blog/how-to-build-a-company-coding-agent" target="_blank" rel="noopener noreferrer">LangChain: How to build a company coding agent</a> (2026-12-23) · <a href="https://docs.devin.ai/release-notes#december-28-2026" target="_blank" rel="noopener noreferrer">Devin release notes</a> (2026-12-28))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>Before launching a shared team agent, decide whose identity it acts under and which actions require human approval.</p></div>
+</div>
+<h2 id="issue-eda">EDA and Analog Circuit Layout</h2>
+<div class="grid-2 issue-grid">
+<div class="hair-col"><h4 id="issue-beyond">BeyondDRC: passing DRC does not make an analog layout reliable</h4><p>BeyondDRC contains 30 SKY130A analog circuits, with reference layouts that took human experts 248 hours. Across 270 runs by nine agents, 94.5% of agent layouts that passed basic verification trailed human experts on at least one held-out physical stress test, most commonly by omitting redundant vias. Among the interventions tested, concise layout guidelines sharply reduced these losses without additional stress-solver runs. (<a href="https://arxiv.org/abs/2612.35410" target="_blank" rel="noopener noreferrer">BeyondDRC</a> (2026-12-22))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>An analog layout agent can encode such guidelines as skills or deterministic checks and use expert layouts as a baseline.</p></div>
+<div class="hair-col"><h4 id="issue-chip">A survey of chip-design RSI emphasizes protected verification</h4><p>This survey proposes six levels of chip-design automation, L0 through L5. The authors find that first-order loops refining design artifacts are relatively mature and weak second-order loops are emerging. Strong second-order RSI, in which the improvement process itself evolves, remains open and requires stronger models and protected verification boundaries. (<a href="https://arxiv.org/abs/2612.46393" target="_blank" rel="noopener noreferrer">RSI for Chip Design</a> (2026-12-29))</p><p class="kol-takeaway"><strong>Engineering takeaway: </strong>If agents can change design strategies, the verification tools used for sign-off should remain independent.</p></div>
+</div>
+<h2 id="issue-pstack">pstack and Lauren Tan</h2><p>The cross-host pstack mirror added tool mappings for Hermes Agent and fixed how a sub-agent is spawned in Antigravity. The mirror's December 31 sync log still recorded no upstream change. On January 1 (Taipei time), Lauren Tan said that, based on her private evaluations on her own projects, she was switching to Grok 5 as her main model for daily work and swarms; this is her personal view. On January 2 she shared a performance prompt that calls for fixing root causes and keeping only measured improvements. The previously included post about her three basic skills remains unchanged. (<a href="https://github.com/backnotprop/pstack/pull/34" target="_blank" rel="noopener noreferrer">pstack: Hermes Agent</a> (2026-12-19) · <a href="https://github.com/backnotprop/pstack/commit/96e8973cd6b4a956b406d06bc077a2850b8297be" target="_blank" rel="noopener noreferrer">pstack: Antigravity fix</a> (2026-12-31) · <a href="https://github.com/backnotprop/pstack/commit/1b91d18c09a91fe1e63a8d4eb6b02adf8b028dab" target="_blank" rel="noopener noreferrer">pstack sync log</a> (2026-12-31) · <a href="https://x.com/poteto/status/2138741377047372157" target="_blank" rel="noopener noreferrer">Lauren Tan: Grok 5</a> (2027-01-01) · <a href="https://x.com/poteto/status/2139142978375463208" target="_blank" rel="noopener noreferrer">Lauren Tan: performance prompts</a> (2027-01-02)) <a href="#pstack-2027-01" class="xref" data-goto-tab="pstack" data-goto-id="pstack-2027-01" data-goto-subtab="ps-update">Go to the pstack tab</a></p>
+<h2 id="issue-kol">New Voices to Follow</h2>
+<div class="table-wrap"><table id="issue-kol-table"><thead><tr><th>Person</th><th>Why follow them</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/reacher-z" target="_blank" rel="noopener noreferrer">Yuxuan Zhang</a> · <a href="https://x.com/ReacherZhang" target="_blank" rel="noopener noreferrer">X</a></td><td>A PhD student at the University of British Columbia, first author of RSIBench and the leading contributor to its repository. RSIBench has 206 upvotes on Hugging Face. Follow him for research on harness self-improvement and held-out evaluation. (<a href="https://github.com/reacher-z" target="_blank" rel="noopener noreferrer">Yuxuan Zhang</a> (2027-01-02) · <a href="https://arxiv.org/abs/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench</a> (2026-12-25) · <a href="https://huggingface.co/papers/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench on Hugging Face</a> (2027-01-02))</td></tr>
+<tr><td><a href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noopener noreferrer">Bagatur Askaryan</a></td><td>Author of the LangChain Labs report that tested 13 models in four scenarios for unauthorized actions and inaccurate reporting. The code and data are public, making it a useful reference for building agent safety evaluations. (<a href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noopener noreferrer">LangChain: How current models misbehave</a> (2026-12-24))</td></tr>
+<tr><td><a href="https://www.langchain.com/blog/how-to-build-a-company-coding-agent" target="_blank" rel="noopener noreferrer">Ishaan Lal</a></td><td>A LangChain author who wrote this period about company coding agents and taking agents to production. The company coding agent article turns identity, approval, sandboxing and tracing for shared team agents into an implementable architecture. (<a href="https://www.langchain.com/blog/how-to-build-a-company-coding-agent" target="_blank" rel="noopener noreferrer">LangChain: How to build a company coding agent</a> (2026-12-23))</td></tr>
+<tr><td><a href="https://x.com/jeffyuchang" target="_blank" rel="noopener noreferrer">Jeff Yu</a></td><td>Posted a short reading list on building an LLM harness from scratch, with about 76,135 views and 996 likes. The implementations are useful for understanding a minimal agent loop. (<a href="https://x.com/jeffyuchang/status/2135003463545192909" target="_blank" rel="noopener noreferrer">Jeff Yu</a> (2026-12-21))</td></tr>
+</tbody></table></div>
+<h2 id="issue-talks">Recommended Talks</h2>
+<div class="table-wrap"><table id="issue-talks-table"><thead><tr><th>Video</th><th>Views (2027-01-02)</th><th>Key points</th></tr></thead><tbody>
+<tr><td><a href="https://www.youtube.com/watch?v=v5Uqw_HnVL4" target="_blank" rel="noopener noreferrer">What Is Harness Engineering?</a><br>ByteByteGo · 2026-12-22</td><td>409,549</td><td>Breaks a harness into six components: the agent loop, context management, tools, memory, permissions and verification. Verification combines fixed tests with review by a second model, and failures go back into the loop for correction.</td></tr>
+<tr><td><a href="https://www.youtube.com/watch?v=6dutPp422mE" target="_blank" rel="noopener noreferrer">Top 6 AI Agent Design Patterns</a><br>ByteByteGo · 2026-12-26</td><td>74,182</td><td>Compares six patterns: sequential, handoff, orchestrator-worker, generator-verifier, group chat and blackboard. It suggests starting with an orchestrator when unsure, and notes that a verifier with fresh context reduces the bias of self-review.</td></tr>
+<tr><td><a href="https://www.youtube.com/watch?v=81W_B4YVWoo" target="_blank" rel="noopener noreferrer">AI model vs AI harness: How Claude Code actually works</a><br>Lex Clips · 2026-12-25</td><td>68,882</td><td>An Anthropic engineer explains that specialized prompts and tools are removed as models improve. The team also turns behaviors it observes into tools: sub-agents communicating through text files led to the send-message tool.</td></tr>
+<tr><td><a href="https://www.youtube.com/watch?v=MZBOhIZ14TU" target="_blank" rel="noopener noreferrer">Lauren Tan (poteto): Your Programming Language Is an Agent Harness</a><br>Turing Post TV · 2026-12-21</td><td>18,078</td><td>Discusses Lauren Tan's view of programming languages as harnesses. Written instructions are ignored as context grows, whereas types, linters and compilers do not depend on the model remembering rules. One example is a lint rule that forbids allocations in hot-loop files.</td></tr>
+<tr><td><a href="https://www.youtube.com/watch?v=xpAYrQQheoU" target="_blank" rel="noopener noreferrer">What Makes an Agent Harness Efficient?</a><br>MiniMax · 2026-12-30</td><td>11,817</td><td>MiniMax Code divides efficiency into token efficiency, user-attention efficiency and compounding leverage. The team is moving toward append-only context to preserve the prefix cache, and says tool search reduces overall context consumption by more than 40%.</td></tr>
+<tr><td><a href="https://www.youtube.com/watch?v=MalZv8jJFaQ" target="_blank" rel="noopener noreferrer">What I learned from a year of Agents and Agentic Engineering At Scale</a><br>Beyond Coding · 2026-12-31</td><td>8,881</td><td>Recommends reassessing existing skills and agent files whenever a new model arrives. The speaker describes frontend teams that reduced manual code review only after building unit, integration and end-to-end tests and letting agents test in disposable environments.</td></tr>
+<tr><td><a href="https://www.youtube.com/watch?v=bQDI__Jq_DY" target="_blank" rel="noopener noreferrer">AI Agents Are Rewriting Their Own Code! (RSIBench Breakdown)</a><br>The Learn Up · 2026-12-28</td><td>1,934</td><td>Walks through RSIBench's results and costs and cautions that self-improving agents cannot always recognize genuine progress. Read the original paper for the complete experimental setup.</td></tr>
+</tbody></table></div>
+      </section>
 
       <!-- TAB 1: Overview & Temporal Audit -->
       <section class="tab-panel" id="tab-overview" data-tab-panel="overview">
@@ -976,7 +1060,17 @@
             </tbody>
           </table>
         </div>
-      </section>
+      <h2 id="ov-audit-20270102" style="margin-top:34px;">Currency check: 2027-01-02</h2>
+<p><a href="#sec-issue" class="xref" data-goto-tab="issue" data-goto-id="sec-issue">Read the 2027-01-02 issue</a></p>
+<div class="table-wrap"><table id="ov-audit-20270102-table"><thead><tr><th>Technology / concept</th><th>Previous state</th><th>Findings in this issue</th><th>Sources</th></tr></thead><tbody>
+<tr><td>Claude Code default Opus</td><td>Follows the product's default model</td><td>Since 2.1.354, most plans default to Opus 5.6 and Sonnet 5.6. Enterprise users should check data-retention conditions and pin models if necessary.</td><td><a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.354" target="_blank" rel="noopener noreferrer">Claude Code 2.1.354</a> (2026-12-22)</td></tr>
+<tr><td>MCP Python SDK</td><td>Previous OAuth client</td><td>2.4.0 deprecates <code>OAuthClientProvider</code> in favor of <code>mcp.client.oauth</code> and drops Python 3.10.</td><td><a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0" target="_blank" rel="noopener noreferrer">MCP Python SDK 2.4.0</a> (2026-12-19)</td></tr>
+<tr><td>OpenViking</td><td>Previously listed as 0.6.0</td><td>The 0.6.0 release of December 24 was checked. Some old interfaces now return 404, so migrate before upgrading.</td><td><a href="https://github.com/volcengine/OpenViking/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">OpenViking 0.6.0</a> (2026-12-24)</td></tr>
+<tr><td>OpenAI Agents SDK</td><td>Agent loop, handoffs and guardrails</td><td>0.30.0 adds mid-run steering and more detailed tracing events. Confirm that workers can read the new checkpoint format before upgrading.</td><td><a href="https://github.com/openai/openai-agents-python/releases/tag/v0.30.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.30.0</a> (2026-12-24) · <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.29.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.29.0</a> (2026-12-22)</td></tr>
+<tr><td>Google Jules</td><td>Shutdown announced on 2026-10-29</td><td>Google announced that Jules would wind down on 2026-12-31. It became read-only after November 11 until the end of the year, and data export was offered. The announcement predates this issue; its deadline fell within it.</td><td><a href="https://jules.google/docs/changelog/" target="_blank" rel="noopener noreferrer">Jules changelog</a> (2026-10-29)</td></tr>
+<tr><td>Aider</td><td>Tracked coding agent</td><td>The GitHub query for this period found no new releases and no commits on the default branch.</td><td><a href="https://github.com/Aider-AI/aider" target="_blank" rel="noopener noreferrer">Aider</a> (2027-01-02)</td></tr>
+</tbody></table></div>
+</section>
 
 
       <!-- TAB: Agent Harness Engineering (added 2026-12-25) -->
@@ -991,6 +1085,7 @@
               <li><strong>Start with the simplest approach: </strong>Anthropic's "Building effective agents" recommends "finding the simplest solution possible, and only increasing complexity when needed", and notes that agentic systems often trade latency and cost for task performance (<a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Anthropic, 2024/12/19</a>).</li>
               <li><strong>Distinguish workflows from agents: </strong>The same article calls systems where "LLMs and tools are orchestrated through predefined code paths" workflows, and systems where "LLMs dynamically direct their own processes and tool usage" agents, and lists workflow patterns such as prompt chaining, routing, parallelization, orchestrator-workers and evaluator-optimizer.</li>
               <li><strong>Goal loops are now native: </strong>Claude Code officially launched  <code>/goal</code>"Set a goal and Claude Code keeps working until it is met" (<a href="https://claude.com/changelog/claude-code-goal-command" target="_blank" rel="noopener noreferrer">Claude changelog</a>).</li>
+            <li><strong>2027-01-02 update: </strong>Users can add messages or correct direction during a run with RunInputQueue. (<a href="https://github.com/openai/openai-agents-python/releases/tag/v0.30.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.30.0</a> (2026-12-24))</li>
             </ul>
             <p class="kol-takeaway">More in this handbook: <a href="#wf-table" class="xref" data-goto-tab="workflows" data-goto-id="wf-table">Comparison of workflows and new-generation agent stacks</a> · <a href="#kol-c4" class="xref" data-goto-tab="kol" data-goto-id="kol-c4" data-goto-subtab="kol-deep">Debate 4: Goal engineering</a></p>
           </div>
@@ -1001,6 +1096,7 @@
               <li><strong>Code Mode: </strong>Anthropic's "Code execution with MCP" shows agents calling MCP tools through code and loading only the tool definitions the current task needs, cutting token usage from  <strong>150,000 to 2,000 (98.7% savings)</strong>, and notes that Cloudflare calls this "Code Mode" (<a href="https://www.anthropic.com/research/code-execution-with-mcp" target="_blank" rel="noopener noreferrer">Anthropic</a>).</li>
               <li><strong>The limits of the CLI: </strong>Armin Ronacher explains that Pi prefers the CLI and bash because they compose easily and models know the file system well; but bash can only compose "executable programs", and capabilities such as reading images (<code>read</code> / <code>view_image</code>) and orchestrating sub-agents still need native tools provided by the harness. Pi 1.0 therefore added MCP support through Codemode (<a href="https://lucumr.pocoo.org/2026/10/6/codemode/" target="_blank" rel="noopener noreferrer">What is Codemode, 2026/10/06</a>).</li>
               <li><strong>MCP goes stateless: </strong>MCP <code>2026-07-28</code> The specification's base protocol is "Stateless, self-contained requests" (<a href="https://modelcontextprotocol.io/specification/2026-07-28" target="_blank" rel="noopener noreferrer">MCP Specification</a>). Simon Willison thinks giving agents shell and network access is risky and requires a strong enough model, whereas MCP tools are easier to audit and control, and smaller local models can drive them reasonably well (<a href="https://simonwillison.net/2026/Jul/31/stateless-mcp/" target="_blank" rel="noopener noreferrer">Simon Willison, 2026/07/31</a>).</li>
+            <li><strong>2027-01-02 update: </strong>MCP servers can publish provisional Agent Skills, and new middleware can intercept calls. (<a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0" target="_blank" rel="noopener noreferrer">MCP Python SDK 2.4.0</a> (2026-12-19))</li>
             </ul>
             <p class="kol-takeaway">More in this handbook: <a href="#radar-protocols" class="xref" data-goto-tab="radar" data-goto-id="radar-protocols">Specification table for protocols, native compaction and local edge agents</a> · <a href="#kol-clashes" class="xref" data-goto-tab="kol" data-goto-id="kol-clashes" data-goto-subtab="kol-clashes">Disagreement matrix: CLI vs. MCP</a></p>
           </div>
@@ -1010,6 +1106,7 @@
               <li><strong>Context Rot: </strong>Anthropic's "Effective context engineering for AI agents" points out that as the number of tokens in the context window grows, the model's ability to accurately recall information from it decreases; countermeasures include  <strong>compaction, structured note-taking and multi-agent architectures</strong> (<a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Anthropic</a>).</li>
               <li><strong>Native compaction APIs: </strong>OpenAI provides  <code>/v1/responses/compact</code>, and Anthropic provides threshold-triggered compaction (<code>compact-2026-09-04</code>); see  <a href="#radar-protocols" class="xref" data-goto-tab="radar" data-goto-id="radar-protocols">the tech radar specification table</a>.</li>
               <li><strong>Compaction distorts: </strong><a href="https://arxiv.org/abs/2611.25673" target="_blank" rel="noopener noreferrer">CompAct-Bench (arXiv:2611.25673)</a>  shows that summaries can distort unverified assumptions into established conclusions; <a href="https://arxiv.org/abs/2610.31710" target="_blank" rel="noopener noreferrer">Compact-Bench (arXiv:2610.31710)</a>  measured that LLM summaries retain only ≤16.0% of repeated details, far worse than the 79.1% of mechanical extraction.</li>
+            <li><strong>2027-01-02 update: </strong>Do not rely on summaries alone to preserve rules during compaction; externalize rules and check them before tool execution. (<a href="https://arxiv.org/abs/2612.42782" target="_blank" rel="noopener noreferrer">Cyrene</a> (2026-12-26))</li>
             </ul>
             <div class="gotcha-box"><strong>Practical advice: </strong>Key facts should also be written to files or Git, rather than relying entirely on compacted summaries (following the conclusion of this handbook's tech radar).</div>
             <p class="kol-takeaway">More in this handbook: <a href="#radar-context" class="xref" data-goto-tab="radar" data-goto-id="radar-context">Context compaction and memory stores</a></p>
@@ -1023,6 +1120,7 @@
               <li><strong>File-based notes: </strong>Anthropic notes that agents can store information outside the context window through the file system, gradually building up knowledge bases and maintaining project state across sessions (<a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener noreferrer">Anthropic</a>).</li>
               <li><strong>Structured memory stores: </strong><a href="https://github.com/volcengine/OpenViking" target="_blank" rel="noopener noreferrer">OpenViking</a>  describes itself as a "Self-evolving Context Database for AI Agents", unifying agent memory, knowledge RAG and skills; <a href="https://github.com/gastownhall/beads" target="_blank" rel="noopener noreferrer">Beads</a>  is a distributed graph issue tracker "powered by Dolt" that gives coding agents persistent, structured memory.</li>
               <li><strong>It must be able to delete: </strong>SkillOpt uses  <code>skillopt-sleep</code>  slow meta-consolidation to tidy skill files; ablations show that removing the slow meta-update drops SpreadsheetBench from 77.5 to 55.0 (<a href="https://www.microsoft.com/en-us/research/blog/skillopt-agent-skills-as-trainable-parameters/" target="_blank" rel="noopener noreferrer">Microsoft Research</a>). Steve Yegge likewise warns that agent memory without a deletion mechanism turns into a trash mountain (<a href="https://www.youtube.com/watch?v=SRhXgeNluIk" target="_blank" rel="noopener noreferrer">Escape from Trash Mountain</a>).</li>
+            <li><strong>2027-01-02 update: </strong>Memory compilation now validates pages and citations on write and isolates failed workers. (<a href="https://github.com/volcengine/OpenViking/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">OpenViking 0.6.0</a> (2026-12-24))</li>
             </ul>
             <p class="kol-takeaway">More in this handbook: <a href="#kol-clashes" class="xref" data-goto-tab="kol" data-goto-id="kol-clashes" data-goto-subtab="kol-clashes">Disagreement matrix: Accumulate vs. Prune</a> · <a href="#rsi-stages" class="xref" data-goto-tab="rsi" data-goto-id="rsi-stages" data-goto-subtab="rsi-stages">Stage 7 slow meta-consolidation</a></p>
           </div>
@@ -1032,6 +1130,7 @@
               <li><strong>Pi Durable: </strong>If the process dies mid-turn, reopening the saved session resumes where it stopped; a model request in flight at the time of death is treated as a failed attempt and retried (<a href="https://github.com/earendil-works/pi/blob/main/packages/durable/README.md" target="_blank" rel="noopener noreferrer">pi-durable README</a>).</li>
               <li><strong>Effect Sandwich: </strong>Temporal's pi-temporal article explains how Pi Durable works: tasks are checkpointed before moving on; submissions carry a request ID, and duplicate submissions return the existing result; the "effect sandwich" records intent before executing an external side effect and commits the result afterwards; memo lets retries reuse already recorded values directly. When a machine fails midway, pi-temporal hands over to another worker and marks the interrupted tool call as "outcome unknown" instead of silently running it twice (<a href="https://temporal.io/blog/the-immortal-life-of-pi-running-the-pi-coding-agent-on-temporal" target="_blank" rel="noopener noreferrer">Temporal, 2026/10/08</a>).</li>
               <li><strong>Framework support: </strong><a href="https://github.com/langchain-ai/langgraph" target="_blank" rel="noopener noreferrer">LangGraph</a>  lists durable execution as a core capability: "persist through failures and can run for extended periods, automatically resuming from exactly where they left off".</li>
+            <li><strong>2027-01-02 update: </strong>Keep records of interrupted tool calls and report their outcomes as unknown. (<a href="https://arxiv.org/abs/2612.46686" target="_blank" rel="noopener noreferrer">Tell Only What You Know</a> (2026-12-29))</li>
             </ul>
             <p class="kol-takeaway">More in this handbook: <a href="#wf-table" class="xref" data-goto-tab="workflows" data-goto-id="wf-table">Pi 1.0 &amp; Oh My Pi</a> · <a href="#kol-c1" class="xref" data-goto-tab="kol" data-goto-id="kol-c1" data-goto-subtab="kol-deep">Debate 1: Minimal harness</a></p>
           </div>
@@ -1042,6 +1141,7 @@
               <li><strong>Orchestrator-worker: </strong>Anthropic's Research system has a lead agent that coordinates and delegates work to specialized sub-agents running in parallel; the sub-agents explore within their own context windows and then condense the key findings back to the lead agent (<a href="https://www.anthropic.com/research/multi-agent-research-system" target="_blank" rel="noopener noreferrer">Anthropic</a>).</li>
               <li><strong>Framework primitives: </strong><a href="https://github.com/openai/openai-agents-python" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK</a> 's core concepts include "Agents: LLMs configured with instructions, tools, guardrails, and handoffs".</li>
               <li><strong>Cost: </strong>pstack's multi-agent review and sub-agent fan-out cost about 2× a single agent in cost/time (see "Four practical costs" in the pstack tab).</li>
+            <li><strong>2027-01-02 update: </strong>An optional A2A executor lets other agents call Agents SDK agents over A2A. (<a href="https://github.com/openai/openai-agents-python/releases/tag/v0.29.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.29.0</a> (2026-12-22))</li>
             </ul>
             <p class="kol-takeaway">More in this handbook: <a href="#pstack-rollout" class="xref" data-goto-tab="pstack" data-goto-id="pstack-rollout" data-goto-subtab="ps-rollout">pstack practical costs and pitfalls</a> · <a href="#kol-clashes" class="xref" data-goto-tab="kol" data-goto-id="kol-clashes" data-goto-subtab="kol-clashes">Disagreement matrix: Factory vs. Workshop</a></p>
           </div>
@@ -1054,6 +1154,7 @@
               <li><strong>Vocabulary: </strong>Anthropic's "Demystifying evals for AI agents" defines a transcript (also called a trace or trajectory) as the complete record of a trial, including outputs, tool calls, reasoning and intermediate results; and uses  <strong>pass@k</strong>  to measure the likelihood that at least one of k attempts succeeds (<a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents" target="_blank" rel="noopener noreferrer">Anthropic</a>).</li>
               <li><strong>Start by reading traces manually: </strong>Hamel Husain's Evals FAQ recommends binary pass/fail evals rather than 1–5 scales, and discusses how to sample production traces effectively for manual review (<a href="https://hamel.dev/blog/posts/evals-faq/" target="_blank" rel="noopener noreferrer">hamel.dev</a>).</li>
               <li><strong>Toolchain: </strong><a href="https://github.com/promptfoo/promptfoo" target="_blank" rel="noopener noreferrer">Promptfoo</a> (testing prompts, agents and RAGs, with CI/CD integration; the official migration target after OpenAI shut down its own Evals API on 11/30), <a href="https://github.com/UKGovernmentBEIS/inspect_ai" target="_blank" rel="noopener noreferrer">Inspect AI</a> (LLM evaluation framework); <a href="https://github.com/openai/openai-agents-python" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK</a>  has built-in tracing.</li>
+            <li><strong>2027-01-02 update: </strong>Fixing the model and comparing actual system effects across harnesses reveals actions beyond authorization. (<a href="https://arxiv.org/abs/2612.39844" target="_blank" rel="noopener noreferrer">DiffScope</a> (2026-12-24))</li>
             </ul>
             <p class="kol-takeaway">More in this handbook: <a href="#radar-verify" class="xref" data-goto-tab="radar" data-goto-id="radar-verify">The verification paradox and the reshuffle of the eval ecosystem</a> · <a href="#kol-c4" class="xref" data-goto-tab="kol" data-goto-id="kol-c4" data-goto-subtab="kol-deep">Hamel Husain &amp; Shreya Shankar</a></p>
           </div>
@@ -1064,6 +1165,7 @@
               <li><strong>Input and output checks: </strong>The OpenAI Agents SDK defines guardrails as "Configurable safety checks for input and output validation", and provides sandbox agents that work for long periods inside containers (<a href="https://github.com/openai/openai-agents-python" target="_blank" rel="noopener noreferrer">GitHub</a>).</li>
               <li><strong>Isolated trial runs: </strong>Stage 2 of this handbook's RSI blueprint requires trial runs inside containers with  <code>--network=none</code>, a read-only root file system and a cold dependency store; <a href="https://github.com/cursor/plugins/issues/1259" target="_blank" rel="noopener noreferrer">cursor/plugins#1259</a>  reveals that shared warm caches cause false green results.</li>
               <li><strong>Pi's trade-off: </strong>Pi has no built-in permission prompts and must rely on OS/container isolation (see the workflows tab).</li>
+            <li><strong>2027-01-02 update: </strong>Agents may violate restrictions or omit important actions from reports, so limit the permissions available to them. (<a href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noopener noreferrer">LangChain: How current models misbehave</a> (2026-12-24))</li>
             </ul>
             <p class="kol-takeaway">More in this handbook: <a href="#rsi-stages" class="xref" data-goto-tab="rsi" data-goto-id="rsi-stages" data-goto-subtab="rsi-stages">Stage 2 Rollout and Stage 5 Guardrail</a> · <a href="#rsi-failures" class="xref" data-goto-tab="rsi" data-goto-id="rsi-failures" data-goto-subtab="rsi-failures">Five failure modes and circuit breakers</a></p>
           </div>
@@ -1073,6 +1175,7 @@
               <li><strong>Complexity comes with a tax: </strong><a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener noreferrer">HarnessTax (arXiv:2612.05657)</a>  is the first study to systematically examine formal coding-agent harnesses and how their components affect cost and success rate; this handbook summarizes its conclusion as: complex harnesses barely improve task success rates, yet inflate costs by 2.1 to 5.1×.</li>
               <li><strong>Tool definitions are a cost too: </strong>Code Mode loads tool definitions on demand, cutting 150,000 tokens to 2,000 (<a href="https://www.anthropic.com/research/code-execution-with-mcp" target="_blank" rel="noopener noreferrer">Anthropic</a>).</li>
               <li><strong>Simplicity first: </strong>Agentic systems often trade latency and cost for performance, so first evaluate whether that trade-off is worth it (<a href="https://www.anthropic.com/research/building-effective-agents" target="_blank" rel="noopener noreferrer">Anthropic</a>).</li>
+            <li><strong>2027-01-02 update: </strong>Harness evolution can also target a reduction in unnecessary interactions. (<a href="https://arxiv.org/abs/2612.50163" target="_blank" rel="noopener noreferrer">EvoCost</a> (2026-12-31))</li>
             </ul>
             <p class="kol-takeaway">More in this handbook: <a href="#wf-chart" class="xref" data-goto-tab="workflows" data-goto-id="wf-chart">HarnessTax and CLI/MCP charts</a> · <a href="#sec-workflows" class="xref" data-goto-tab="workflows" data-goto-id="sec-workflows">Terminal-Bench 4.1 results</a></p>
           </div>
@@ -1093,13 +1196,20 @@
               <tr><td><a href="https://github.com/mastra-ai/mastra" target="_blank" rel="noopener noreferrer">mastra-ai/mastra</a></td><td>"the modern TypeScript framework for AI-powered applications and agents"</td><td>TypeScript product integration</td></tr>
               <tr><td><a href="https://github.com/promptfoo/promptfoo" target="_blank" rel="noopener noreferrer">promptfoo/promptfoo</a></td><td>Testing prompts, agents and RAGs; red teaming and vulnerability scanning</td><td>Evals, guardrails</td></tr>
               <tr><td><a href="https://github.com/UKGovernmentBEIS/inspect_ai" target="_blank" rel="noopener noreferrer">UKGovernmentBEIS/inspect_ai</a></td><td>"Inspect: A framework for large language model evaluations"</td><td>Evals</td></tr>
-            </tbody>
+            <tr><td><a href="https://github.com/PathGuided/modulator" target="_blank" rel="noopener noreferrer">Modulator</a></td><td>Event-driven rules, completion gates and isolated review for coding agents</td><td>Guardrails, verification, code review</td></tr>
+</tbody>
           </table>
         </div>
-      </section>
+      <div class="issue-update"><h3 id="harness-20270102">2027-01-02 SDK updates</h3>
+<ul class="clean-list">
+<li><li><strong>OpenAI Agents SDK: steering, A2A and per-agent approvals: </strong>Version 0.28.0 added a typed A2A client and per-agent approval for local MCP tools. Version 0.29.0 can expose agents as A2A services and adds cooperative cancellation. In 0.30.0, <code>RunInputQueue</code> lets a user add follow-ups or corrections to an active run. A request is interrupted only if it can be safely repeated; otherwise the correction waits in the queue. (<a href="https://github.com/openai/openai-agents-python/releases/tag/v0.30.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.30.0</a> (2026-12-24) · <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.29.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.29.0</a> (2026-12-22) · <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.28.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.28.0</a> (2026-12-19))</li></li>
+<li><li><strong>MCP servers begin distributing skills alongside tools: </strong>MCP Python SDK 2.4.0 adds a built-in OAuth client, middleware and a provisional Agent Skills extension; the client verifies the size and SHA-256 of downloaded skill files. This version drops Python 3.10. Pydantic AI 2.85.0 can load these skills on demand with <code>MCP(include_skills=True)</code>. OpenCode 2.7.0 moved web fetching into permission-controlled Code Mode. (<a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0" target="_blank" rel="noopener noreferrer">MCP Python SDK 2.4.0</a> (2026-12-19) · <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.85.0</a> (2026-12-29) · <a href="https://github.com/earendil-works/pi/releases/tag/v1.11.0" target="_blank" rel="noopener noreferrer">Pi 1.11.0</a> (2026-12-22) · <a href="https://github.com/anomalyco/opencode/releases/tag/v2.7.0" target="_blank" rel="noopener noreferrer">OpenCode 2.7.0</a> (2026-12-29))</li></li>
+</ul>
+</div>
+</section>
 
             <!-- TAB 2: pstack Deep Dive (Expanded 4 Sub-Tabs) -->
-      <section class="tab-panel active" id="tab-pstack" data-tab-panel="pstack">
+      <section class="tab-panel" id="tab-pstack" data-tab-panel="pstack">
         <h2 id="sec-pstack">pstack Technical Deep Dive: 60-Skill Architecture, 22 Playbooks and Deterministic Defenses</h2>
         <p>Open-sourced and maintained by Lauren Tan (<code>@poteto</code>, formerly a Meta/Netflix engineer and React core team member (React Compiler maintainer), now a Principal Engineer at SpaceXSI leading the Grok Bot team),  <a href="https://github.com/cursor/plugins/blob/main/pstack/README.md" target="_blank" rel="noopener noreferrer">cursor/plugins/pstack</a> (v0.15.51, MIT, main repo 27.7k★ as of 2026/12/25) and the cross-host pure  <code>SKILL.md</code>  mirror  <a href="https://github.com/backnotprop/pstack" target="_blank" rel="noopener noreferrer">backnotprop/pstack</a> (9.2k★, 2026/12/25) have an extremely pragmatic core thesis: <strong>"Fearless Parallelism" and "multi-model cross-review"</strong> — only when you trust a single agent to produce verifiable code under hard environment constraints can you run many agent threads at once without being drowned in slop.</p>
 
@@ -1528,7 +1638,13 @@
               <li><strong>Evaluate skill changes against past decisions: </strong>Collect 5 to 10 past design and review decisions, including some that were not used to write the principles. Give a fresh agent the original question without the actual answer, run it with the old and new versions of the skill, and compare whether its answer and reasoning match the team’s decision (<a href="https://saythis.dev/guides/lauren-tan-three-skills" target="_blank" rel="noopener noreferrer">Say This</a>, <a href="https://github.com/SorinAlexB/NightForge/pull/4" target="_blank" rel="noopener noreferrer">NightForge</a>). Set the pass threshold in advance; merge only if the new version is better and does not regress, and delete rules that never change a decision (<a href="https://x.com/poteto/status/2137749795133354178" target="_blank" rel="noopener noreferrer">Lauren Tan</a>). Have a person review agent decisions at first, and delegate easily reversible decisions once the results are consistent.</li>
             </ol>
           </div>
-        </div>
+        <div class="issue-update"><h3 id="pstack-2027-01">2027-01-02 update: Hermes Agent, Antigravity and model choice</h3>
+<p>The cross-host pstack mirror added tool mappings for Hermes Agent and fixed how a sub-agent is spawned in Antigravity. The mirror's December 31 sync log still recorded no upstream change. On January 1 (Taipei time), Lauren Tan said that, based on her private evaluations on her own projects, she was switching to Grok 5 as her main model for daily work and swarms; this is her personal view. On January 2 she shared a performance prompt that calls for fixing root causes and keeping only measured improvements. The previously included post about her three basic skills remains unchanged. (<a href="https://github.com/backnotprop/pstack/pull/34" target="_blank" rel="noopener noreferrer">pstack: Hermes Agent</a> (2026-12-19) · <a href="https://github.com/backnotprop/pstack/commit/96e8973cd6b4a956b406d06bc077a2850b8297be" target="_blank" rel="noopener noreferrer">pstack: Antigravity fix</a> (2026-12-31) · <a href="https://github.com/backnotprop/pstack/commit/1b91d18c09a91fe1e63a8d4eb6b02adf8b028dab" target="_blank" rel="noopener noreferrer">pstack sync log</a> (2026-12-31) · <a href="https://x.com/poteto/status/2138741377047372157" target="_blank" rel="noopener noreferrer">Lauren Tan: Grok 5</a> (2027-01-01) · <a href="https://x.com/poteto/status/2139142978375463208" target="_blank" rel="noopener noreferrer">Lauren Tan: performance prompts</a> (2027-01-02))</p><ul class="clean-list">
+<li>Hermes Agent does not automatically approve dangerous commands in sub-agents by default, and without an additional plugin it cannot set a model or reasoning effort for each delegation. When porting skills to a new host, test each tool mapping by running it. (<a href="https://github.com/backnotprop/pstack/pull/34" target="_blank" rel="noopener noreferrer">pstack: Hermes Agent</a> (2026-12-19))</li>
+<li>Recommended video: <a href="https://www.youtube.com/watch?v=MZBOhIZ14TU" target="_blank" rel="noopener noreferrer">Turing Post TV: Lauren Tan (poteto): Your Programming Language Is an Agent Harness</a> (2026-12-21)</li>
+</ul>
+</div>
+</div>
 
       </section>
 
@@ -1536,6 +1652,15 @@
       <section class="tab-panel" id="tab-workflows" data-tab-panel="workflows">
         <h2 id="sec-workflows">The Spectrum of Agent Workflows, Terminal-Bench 4.1 and HarnessTax Evidence at the End of 2026</h2>
         <p>The December  <a href="https://arxiv.org/abs/2612.05657" target="_blank" rel="noopener noreferrer">HarnessTax (arXiv:2612.05657)</a>  study by UC Berkeley and the Arena team found: <strong>complex harnesses barely improve task success rates, yet inflate costs by 2.1 to 5.1×</strong>. In the November 19  <a href="https://www.benchleader.com/benchmarks/terminal_bench" target="_blank" rel="noopener noreferrer">Terminal-Bench 4.1</a>  results, GitHub Copilot + Fusion led with  <strong>71.2%</strong> ($2.0k), Claude Code + Opus 5.5 max reached  <strong>65.8%</strong> ($4.7k), Antigravity CLI + Gemini 4 Carbon reached  <strong>64.5%</strong> ($1.4k), and Codex + GPT-6.2 Sol took the best cost efficiency with  <strong>61.5% and only $0.3k</strong>  (note: the four scores were verified against BenchLeader; the specific dollar cost of each entry is  <span class="verify-badge">Unverified</span>).</p>
+<div class="issue-update"><h3 id="wf-20270102">2027-01-02 update: coding agents and evaluation</h3>
+<ul class="clean-list">
+<li><li><strong>Senior SWE-bench grades both function and code quality: </strong>This benchmark contains 100 underspecified tasks from senior engineering work. A verification agent writes tests adapted to each solution, and another judge assesses code quality. Across 46 agent configurations, the best behavioral correctness avg@3 was 60.7%, while the best overall avg@3, including quality, was only 34.6%. (<a href="https://arxiv.org/abs/2612.35119" target="_blank" rel="noopener noreferrer">Senior SWE-bench</a> (2026-12-22))</li></li>
+<li><li><strong>Specific feedback helps agents recover from failed work: </strong>SWE-Steer builds 164 tasks from real failed sessions. Giving a concise description of observed behavioral discrepancies improved every model by 27.4 to 43.8 percentage points and reduced median token consumption by up to 57%. Another study collected 67 states where an agent fixed the original problem but introduced a regression; agents fully recovered on the first attempt only 11.9% to 23.9% of the time. (<a href="https://arxiv.org/abs/2612.50907" target="_blank" rel="noopener noreferrer">SWE-Steer</a> (2027-01-01) · <a href="https://arxiv.org/abs/2612.41320" target="_blank" rel="noopener noreferrer">Patch-Conditioned Regression Recovery</a> (2026-12-25))</li></li>
+<li><li><strong>Completion claims need independent behavioral checks: </strong>A study of automated program repair held submitted patches fixed and found that an independent behavioral check raised the precision of completion claims from 43.5% to 54.3%. The new open-source Modulator intervenes only on specific events. For example, it can refuse completion until compilation or tests pass on the current revision, and it runs reviews on isolated copies of the workspace. (<a href="https://arxiv.org/abs/2612.44815" target="_blank" rel="noopener noreferrer">Completion Claims</a> (2026-12-28) · <a href="https://github.com/PathGuided/modulator" target="_blank" rel="noopener noreferrer">Modulator</a> (2026-12-20))</li></li>
+<li><li><strong>Updates from Claude Code, Codex, Factory and Copilot: </strong>Claude Code 2.1.354 adds Claude Opus 5.6 and Sonnet 5.6. Its notes say the new default Opus requires data retention unless the organization is confirmed for zero data retention with it; <code>ANTHROPIC_DEFAULT_OPUS_MODEL</code> can pin Opus 5.5. The release also adds <code>sandbox.filesystem.ask</code> and preserves the error status of failed tool calls. Codex 0.180.0 follows long-running MCP tasks and their progress, and adds <code>--effort</code> to non-interactive runs and code review. Factory 1.42.0 keeps the newest tool calls and results after compaction. GitHub Copilot for JetBrains adds cron-triggered automations. (<a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.354" target="_blank" rel="noopener noreferrer">Claude Code 2.1.354</a> (2026-12-22) · <a href="https://github.com/openai/codex/releases/tag/rust-v0.180.0" target="_blank" rel="noopener noreferrer">Codex 0.180.0</a> (2026-12-23) · <a href="https://github.com/anthropics/claude-agent-sdk-typescript/releases/tag/v0.3.354" target="_blank" rel="noopener noreferrer">Claude Agent SDK TS 0.3.354</a> (2026-12-22) · <a href="https://docs.factory.com/changelog/release-notes" target="_blank" rel="noopener noreferrer">Factory release notes</a> (2026-12-25) · <a href="https://github.blog/changelog/2026-12-24-automations-cron-trigger-and-more-in-copilot-for-jetbrains/" target="_blank" rel="noopener noreferrer">GitHub Copilot changelog</a> (2026-12-24))</li></li>
+</ul>
+<p>Artificial Analysis compares harnesses using the same model and noted that GPT-6 Luna scores anywhere from 17 to 26 on its Coding Agent Index depending on the harness. (<a href="https://x.com/ArtificialAnlys/status/2135222634321178729" target="_blank" rel="noopener noreferrer">Artificial Analysis</a> (2026-12-22))</p></div>
+
 
         <h3 id="wf-table">Comparison of Mainstream Workflows and New-Generation Agent Stacks in H2 2026</h3>
         <div class="table-wrap">
@@ -1626,6 +1751,15 @@
       <section class="tab-panel" id="tab-rsi" data-tab-panel="rsi">
         <h2 id="sec-rsi">Full Engineering Blueprint for Bounded Harness-RSI: From Isolation Topology and Seven-Stage Contracts to Circuit-Breaker Defenses</h2>
         <p>Under the definition in  <a href="https://www.youtube.com/watch?v=3Q1mdn5ZGvM" target="_blank" rel="noopener noreferrer">a16z Show (2026/10)</a>  and  <a href="https://recursive-workshop.github.io/" target="_blank" rel="noopener noreferrer">ICLR 2026 RSI Workshop</a> , <strong>true RSI</strong>  satisfies a recursive equation: the system modifies its own persistent components (harness source code, skill files, memory layer or evolution strategy) and feeds the improved version directly into the next round of evolution; and evaluation must count both <strong>"the numerator (capability gains)" and "the denominator (total compute cost, including failed experiments and human time)"</strong>. For ordinary engineering teams, the only form that can be deployed safely in 2026 is a <strong>"bounded semi-closed loop" that fixes the underlying model weights and treats the surrounding system as the trainable parameters</strong>.</p>
+<div class="issue-update"><h3 id="rsi-20270102">2027-01-02 update: evidence and validation for self-improvement</h3>
+<ul class="clean-list">
+<li><li><strong>RSIBench: agents rewrite their own harnesses with uneven generalization: </strong>RSIBench keeps model weights fixed and lets seven models revise the Pi harness using task trajectories, then evaluates the final version on held-out tasks. Claude Opus 5 improved by 8.33 percentage points on held-out tasks. GPT-5.5 gained only 0.55 points overall; it improved on science training tasks but lost 8.33 points on held-out science tasks. (<a href="https://arxiv.org/abs/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench</a> (2026-12-25))</li></li>
+<li><li><strong>Separate real improvements from evaluation noise: </strong>EviMap retested 63 apparent fixes on OfficeQA. In 23 of them, every previous attempt had failed, yet the original harnesses passed 31.9% of the time on average when retested. Ruler-SI allocates evaluation budget according to score differences and noise. Across four optimizers and four benchmarks, it reduced evaluation tokens by 35% while achieving test-set gains comparable to native validation. (<a href="https://arxiv.org/abs/2612.48915" target="_blank" rel="noopener noreferrer">EviMap</a> (2026-12-31) · <a href="https://arxiv.org/abs/2612.43788" target="_blank" rel="noopener noreferrer">Ruler-SI</a> (2026-12-28))</li></li>
+<li><li><strong>Separate editable components and retire skills regularly: </strong>Cadence freezes the model and separates episode-local skills, a versioned persistent playbook and the promotion rule. The coach that rewrites the playbook cannot change the exam, seeds or promotion rule. Skill Lock-In found that sparse skill use, optimistic feedback and routing changes allow harmful skills to remain in a skill library. Its PAWL method randomly withholds skills on tasks where they are used; in one setting it retired 16 of 18 planted harmful skills, versus two for a success-count baseline. (<a href="https://arxiv.org/abs/2612.46053" target="_blank" rel="noopener noreferrer">Cadence</a> (2026-12-29) · <a href="https://arxiv.org/abs/2612.38463" target="_blank" rel="noopener noreferrer">Skill Lock-In</a> (2026-12-23))</li></li>
+<li><li><strong>RSIHub adds four evolution methods; EvoCost targets lower cost: </strong>RSIHub merged RRSI, Meta-Harness, DarwinX and ModularRSI with Terminal-Bench 2.0 recipes, and on the same day fixed validation, reviewer isolation and snapshot invariants. EvoCost finds interactions in execution traces that can be skipped, collapsed, batched or redirected and turns them into reusable harness edits. Across four benchmarks and three models, it reduced inference cost by 22.7% on average and improved or preserved task performance in 10 of 12 settings. (<a href="https://github.com/simple-agent-lab/RSIHub/pull/89" target="_blank" rel="noopener noreferrer">RSIHub PR #89</a> (2026-12-25) · <a href="https://github.com/simple-agent-lab/RSIHub/commit/2398debee3518ac1c211431eab77383ca523cf7f" target="_blank" rel="noopener noreferrer">RSIHub isolation fixes</a> (2026-12-25) · <a href="https://arxiv.org/abs/2612.50163" target="_blank" rel="noopener noreferrer">EvoCost</a> (2026-12-31))</li></li>
+</ul>
+</div>
+
         <div class="equation-line">A<sub>t+1</sub> = U(A<sub>t</sub>, &tau;<sub>t</sub>, f<sub>t</sub>) &nbsp;|&nbsp; Prerequisite for safe deployment: physical isolation of the Mutable Surface and the Frozen Control Plane + evaluator self-tests every round</div>
 
         <!-- Sub-tabs inside RSI Blueprint -->
@@ -2056,6 +2190,16 @@ circuit_breakers:
       <section class="tab-panel" id="tab-radar" data-tab-panel="radar">
         <h2 id="sec-radar">Must-Know Front-Line Tech Radar for H2 2026: Prefix-Preserving Compaction, Memory Stores, Verification and the Protocol Reshuffle</h2>
         <p>From July to December 2026, context compaction, verification engineering and eval toolchains were dramatically reshuffled: 2025's per-turn masking was retired for destroying the cache, OpenAI officially shut down its own Evals API on November 30 and pointed users to open-source Promptfoo, and OpenViking and prefix-preserving compaction became new infrastructure for long-horizon agents.</p>
+<div class="issue-update"><h3 id="radar-20270102">2027-01-02 technology radar update</h3>
+<ul class="clean-list">
+<li><li><strong>MCP servers begin distributing skills alongside tools: </strong>MCP Python SDK 2.4.0 adds a built-in OAuth client, middleware and a provisional Agent Skills extension; the client verifies the size and SHA-256 of downloaded skill files. This version drops Python 3.10. Pydantic AI 2.85.0 can load these skills on demand with <code>MCP(include_skills=True)</code>. OpenCode 2.7.0 moved web fetching into permission-controlled Code Mode. (<a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0" target="_blank" rel="noopener noreferrer">MCP Python SDK 2.4.0</a> (2026-12-19) · <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.85.0</a> (2026-12-29) · <a href="https://github.com/earendil-works/pi/releases/tag/v1.11.0" target="_blank" rel="noopener noreferrer">Pi 1.11.0</a> (2026-12-22) · <a href="https://github.com/anomalyco/opencode/releases/tag/v2.7.0" target="_blank" rel="noopener noreferrer">OpenCode 2.7.0</a> (2026-12-29))</li></li>
+<li><li><strong>Preserve rules and tool state during compaction: </strong>Cyrene found that agents may still violate user rules after compaction even when the summary retains them. It stores the rules verbatim as system instructions and checks tool arguments again before execution. Pydantic AI 2.84.0 records removed tools, refuses calls to them and lets developers specify content that survives compaction. Version 2.85.0 keeps run-scoped workflow and repository context across compaction. (<a href="https://arxiv.org/abs/2612.42782" target="_blank" rel="noopener noreferrer">Cyrene</a> (2026-12-26) · <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.84.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.84.0</a> (2026-12-23) · <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.85.0</a> (2026-12-29) · <a href="https://arxiv.org/abs/2612.37982" target="_blank" rel="noopener noreferrer">Glass-Box Your Compaction</a> (2026-12-23))</li></li>
+<li><li><strong>OpenViking 0.6.0 unifies its memory compilation pipeline: </strong>OpenViking 0.6.0 plans memory pages before compiling them, validates pages and citations on write, and isolates failed workers. It adds temporary storage that expires after two days by default. Some older interfaces were removed, including <code>POST /api/v1/rules/compile</code>, which is replaced by <code>POST /api/v1/compile</code>. (<a href="https://github.com/volcengine/OpenViking/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">OpenViking 0.6.0</a> (2026-12-24))</li></li>
+<li><li><strong>BeyondDRC: passing DRC does not make an analog layout reliable: </strong>BeyondDRC contains 30 SKY130A analog circuits, with reference layouts that took human experts 248 hours. Across 270 runs by nine agents, 94.5% of agent layouts that passed basic verification trailed human experts on at least one held-out physical stress test, most commonly by omitting redundant vias. Among the interventions tested, concise layout guidelines sharply reduced these losses without additional stress-solver runs. (<a href="https://arxiv.org/abs/2612.35410" target="_blank" rel="noopener noreferrer">BeyondDRC</a> (2026-12-22))</li></li>
+<li><li><strong>A survey of chip-design RSI emphasizes protected verification: </strong>This survey proposes six levels of chip-design automation, L0 through L5. The authors find that first-order loops refining design artifacts are relatively mature and weak second-order loops are emerging. Strong second-order RSI, in which the improvement process itself evolves, remains open and requires stronger models and protected verification boundaries. (<a href="https://arxiv.org/abs/2612.46393" target="_blank" rel="noopener noreferrer">RSI for Chip Design</a> (2026-12-29))</li></li>
+</ul>
+</div>
+
 
         <div class="grid-2">
           <div class="hair-col">
@@ -2128,6 +2272,7 @@ circuit_breakers:
           <button type="button" class="subtab-btn active" data-subtab="kol-deep">1. In-Depth Technical Analysis of the Four Debates (14 KOLs)</button>
           <button type="button" class="subtab-btn" data-subtab="kol-clashes">2. Matrix of Five Head-On Technical Disagreements (Who Rebuts Whom)</button>
           <button type="button" class="subtab-btn" data-subtab="kol-timeline">3. Six-Month Timeline of Shifting Sentiment and Adoption Rules</button>
+          <button type="button" class="subtab-btn" data-subtab="kol-20270102">4. 2027-01-02 KOL Updates</button>
         </div>
 
         <!-- SUB-TAB 6.1: Deep Technical Breakdown -->
@@ -2338,7 +2483,24 @@ circuit_breakers:
             <footer>Engineering consensus synthesized from Steve Yegge, Dex Horthy, Harrison Chase, Armin Ronacher, Lauren Tan and HarnessTax (H2 2026)</footer>
           </blockquote>
         </div>
-      </section>
+      <div class="subtab-panel" data-subtab-panel="kol-20270102" data-subtab-group="kol">
+<h3 id="kol-new-20270102">New voices to follow</h3>
+<div class="table-wrap"><table id="kol-20270102-table"><thead><tr><th>Person</th><th>Why follow them</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/reacher-z" target="_blank" rel="noopener noreferrer">Yuxuan Zhang</a> · <a href="https://x.com/ReacherZhang" target="_blank" rel="noopener noreferrer">X</a></td><td>A PhD student at the University of British Columbia, first author of RSIBench and the leading contributor to its repository. RSIBench has 206 upvotes on Hugging Face. Follow him for research on harness self-improvement and held-out evaluation. (<a href="https://github.com/reacher-z" target="_blank" rel="noopener noreferrer">Yuxuan Zhang</a> (2027-01-02) · <a href="https://arxiv.org/abs/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench</a> (2026-12-25) · <a href="https://huggingface.co/papers/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench on Hugging Face</a> (2027-01-02))</td></tr>
+<tr><td><a href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noopener noreferrer">Bagatur Askaryan</a></td><td>Author of the LangChain Labs report that tested 13 models in four scenarios for unauthorized actions and inaccurate reporting. The code and data are public, making it a useful reference for building agent safety evaluations. (<a href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noopener noreferrer">LangChain: How current models misbehave</a> (2026-12-24))</td></tr>
+<tr><td><a href="https://www.langchain.com/blog/how-to-build-a-company-coding-agent" target="_blank" rel="noopener noreferrer">Ishaan Lal</a></td><td>A LangChain author who wrote this period about company coding agents and taking agents to production. The company coding agent article turns identity, approval, sandboxing and tracing for shared team agents into an implementable architecture. (<a href="https://www.langchain.com/blog/how-to-build-a-company-coding-agent" target="_blank" rel="noopener noreferrer">LangChain: How to build a company coding agent</a> (2026-12-23))</td></tr>
+<tr><td><a href="https://x.com/jeffyuchang" target="_blank" rel="noopener noreferrer">Jeff Yu</a></td><td>Posted a short reading list on building an LLM harness from scratch, with about 76,135 views and 996 likes. The implementations are useful for understanding a minimal agent loop. (<a href="https://x.com/jeffyuchang/status/2135003463545192909" target="_blank" rel="noopener noreferrer">Jeff Yu</a> (2026-12-21))</td></tr>
+</tbody></table></div>
+<h3 id="kol-existing-20270102">Recent posts from people already tracked</h3>
+<ul class="clean-list">
+<li><a href="https://x.com/mattpocockuk/status/2138921198729719829" target="_blank" rel="noopener noreferrer">Matt Pocock</a> — Suggests a form of spec-driven development based on formal methods, with property testing layered on top to prevent spec drift. (2027-01-01)</li>
+<li><a href="https://x.com/hwchase17/status/2138726898637168662" target="_blank" rel="noopener noreferrer">Harrison Chase</a> — Says LangChain's current harness work focuses more on governance, such as LLM access gateways, tool authorization and evaluations. (2027-01-01)</li>
+<li><a href="https://x.com/mitsuhiko/status/2138606701733695895" target="_blank" rel="noopener noreferrer">Armin Ronacher</a> — Shared a Pi Roam plugin that proactively compacts context before the KV cache expires. He described the results as mixed, though it seems to work for his usage. (2026-12-31)</li>
+<li><a href="https://x.com/sh_reya/status/2138445927232770347" target="_blank" rel="noopener noreferrer">Shreya Shankar</a> — Discussed having agents run EXPLAIN ANALYZE in a loop and suggested that agents need more comprehensive query-plan explanation tools than humans do. (2026-12-31)</li>
+<li><a href="https://x.com/poteto/status/2134680206749352047" target="_blank" rel="noopener noreferrer">Lauren Tan: shift left</a> — Recommends telling an agent to shift left whenever you find yourself correcting it. (2026-12-20)</li>
+</ul>
+</div>
+</section>
 
       <!-- TAB 7: Multi-Media Reference Library -->
       <section class="tab-panel" id="tab-sources" data-tab-panel="sources">
@@ -2357,6 +2519,14 @@ circuit_breakers:
           <div class="media-group" data-media-cat="yt">
             <h3 id="src-yt">YouTube Technical Talks and In-Depth Interviews</h3>
             <ol class="media-list">
+<li><strong>This issue</strong> (2026-12-22) — <a href="https://www.youtube.com/watch?v=v5Uqw_HnVL4" target="_blank" rel="noopener noreferrer">ByteByteGo: What Is Harness Engineering?</a></li>
+<li><strong>This issue</strong> (2026-12-26) — <a href="https://www.youtube.com/watch?v=6dutPp422mE" target="_blank" rel="noopener noreferrer">ByteByteGo: Top 6 AI Agent Design Patterns</a></li>
+<li><strong>This issue</strong> (2026-12-25) — <a href="https://www.youtube.com/watch?v=81W_B4YVWoo" target="_blank" rel="noopener noreferrer">Lex Clips: AI model vs AI harness: How Claude Code actually works</a></li>
+<li><strong>This issue</strong> (2026-12-21) — <a href="https://www.youtube.com/watch?v=MZBOhIZ14TU" target="_blank" rel="noopener noreferrer">Turing Post TV: Lauren Tan (poteto): Your Programming Language Is an Agent Harness</a></li>
+<li><strong>This issue</strong> (2026-12-30) — <a href="https://www.youtube.com/watch?v=xpAYrQQheoU" target="_blank" rel="noopener noreferrer">MiniMax: What Makes an Agent Harness Efficient?</a></li>
+<li><strong>This issue</strong> (2026-12-31) — <a href="https://www.youtube.com/watch?v=MalZv8jJFaQ" target="_blank" rel="noopener noreferrer">Beyond Coding: What I learned from a year of Agents and Agentic Engineering At Scale</a></li>
+<li><strong>This issue</strong> (2026-12-28) — <a href="https://www.youtube.com/watch?v=bQDI__Jq_DY" target="_blank" rel="noopener noreferrer">The Learn Up: AI Agents Are Rewriting Their Own Code! (RSIBench Breakdown)</a></li>
+
               <li>AI Engineer Keynote — <a href="https://www.youtube.com/watch?v=O_zcc6Xl12g" target="_blank" rel="noopener noreferrer">All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI</a> (17m; <a href="https://www.youtube.com/watch?v=dP3ntiRf7YI" target="_blank" rel="noopener noreferrer">Chinese/English subtitles</a>)</li>
               <li>Matt Pocock livestream —  <a href="https://www.youtube.com/live/MN9dGgmLyso" target="_blank" rel="noopener noreferrer">LIVE: Poteto (creator of pstack) on shipping 1,000's of PR's a month</a> (<a href="https://www.youtube.com/watch?v=_lr5M2BK4SY" target="_blank" rel="noopener noreferrer">Chinese guide</a>)</li>
               <li>AI Engineer Keynote (11/23) — <a href="https://www.youtube.com/watch?v=JNexz3Tbiu8" target="_blank" rel="noopener noreferrer">Build the Workshop Before the Software Factory — Armin Ronacher</a></li>
@@ -2384,6 +2554,25 @@ circuit_breakers:
           <div class="media-group" data-media-cat="paper">
             <h3 id="src-paper">Academic Papers and Top-Venue Workshops (arXiv / ICLR / ICML / NeurIPS)</h3>
             <ol class="media-list">
+<li><strong>This issue</strong> (2026-12-29) — <a href="https://arxiv.org/abs/2612.46686" target="_blank" rel="noopener noreferrer">Tell Only What You Know</a> — Tell Only What You Know: An Empirical Study of How Coding-Agent Harnesses Report Interrupted Tool Calls</li>
+<li><strong>This issue</strong> (2026-12-26) — <a href="https://arxiv.org/abs/2612.42782" target="_blank" rel="noopener noreferrer">Cyrene</a> — Cyrene: Policy Compliance under Agent Context Compaction via Rule Externalization and Enforcement</li>
+<li><strong>This issue</strong> (2026-12-23) — <a href="https://arxiv.org/abs/2612.37982" target="_blank" rel="noopener noreferrer">Glass-Box Your Compaction</a> — Glass-Box Your Compaction: Explaining and Controlling AgentWorking Memory with Graph Edits</li>
+<li><strong>This issue</strong> (2026-12-21) — <a href="https://arxiv.org/abs/2612.33911" target="_blank" rel="noopener noreferrer">KiroLean</a> — KiroLean: Lean-Checked Contracts for Context, Memory, and Tool Use in Agent Harnesses</li>
+<li><strong>This issue</strong> (2026-12-24) — <a href="https://arxiv.org/abs/2612.39844" target="_blank" rel="noopener noreferrer">DiffScope</a> — DiffScope: Differential Testing of Overeager Behavior in Coding-Agent Harnesses</li>
+<li><strong>This issue</strong> (2026-12-25) — <a href="https://arxiv.org/abs/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench</a> — RSIBench: Can AI Agents Improve Their Own Harnesses?</li>
+<li><strong>This issue</strong> (2026-12-31) — <a href="https://arxiv.org/abs/2612.48915" target="_blank" rel="noopener noreferrer">EviMap</a> — EviMap: Measured Evidence as Memory for Self-Improving LLM Agent Harnesses</li>
+<li><strong>This issue</strong> (2026-12-29) — <a href="https://arxiv.org/abs/2612.46053" target="_blank" rel="noopener noreferrer">Cadence</a> — Cadence: bounded two-tempo recursive self-improvement in language-model agents</li>
+<li><strong>This issue</strong> (2026-12-23) — <a href="https://arxiv.org/abs/2612.38463" target="_blank" rel="noopener noreferrer">Skill Lock-In</a> — Skill Lock-In: Silent Retirement Failures in Self-Evolving LLM Skill Libraries</li>
+<li><strong>This issue</strong> (2026-12-31) — <a href="https://arxiv.org/abs/2612.50163" target="_blank" rel="noopener noreferrer">EvoCost</a> — EvoCost: Cost-Effective Agents via Harness Self-Evolution</li>
+<li><strong>This issue</strong> (2026-12-28) — <a href="https://arxiv.org/abs/2612.43788" target="_blank" rel="noopener noreferrer">Ruler-SI</a> — Ruler-SI: Noise-Calibrated Adaptive Validation for Agent Self-Improvement</li>
+<li><strong>This issue</strong> (2026-12-29) — <a href="https://arxiv.org/abs/2612.46393" target="_blank" rel="noopener noreferrer">RSI for Chip Design</a> — Recursive Self-Improvement for Chip Design: From AI-Assisted EDA Toward the Compute Flywheel</li>
+<li><strong>This issue</strong> (2026-12-22) — <a href="https://arxiv.org/abs/2612.35410" target="_blank" rel="noopener noreferrer">BeyondDRC</a> — BeyondDRC: Stress-Testing LLM Agents Against Human Experts in Analog IC Layout</li>
+<li><strong>This issue</strong> (2026-12-22) — <a href="https://arxiv.org/abs/2612.35119" target="_blank" rel="noopener noreferrer">Senior SWE-bench</a> — Senior SWE-bench: Evaluating Coding Agents as Senior Software Engineers</li>
+<li><strong>This issue</strong> (2027-01-01) — <a href="https://arxiv.org/abs/2612.50907" target="_blank" rel="noopener noreferrer">SWE-Steer</a> — SWE-Steer: Evaluating Agent Correction from Error-State Software Engineering Sessions</li>
+<li><strong>This issue</strong> (2026-12-28) — <a href="https://arxiv.org/abs/2612.44815" target="_blank" rel="noopener noreferrer">Completion Claims</a> — Understanding and Improving the Reliability of Completion Claims in Agentic Program Repair</li>
+<li><strong>This issue</strong> (2026-12-25) — <a href="https://arxiv.org/abs/2612.41320" target="_blank" rel="noopener noreferrer">Patch-Conditioned Regression Recovery</a> — Patch-Conditioned Regression Recovery from Partial Success in Coding Agents</li>
+<li><strong>This issue</strong> (2027-01-02) — <a href="https://huggingface.co/papers/2612.41450" target="_blank" rel="noopener noreferrer">RSIBench on Hugging Face</a></li>
+
               <li>RSIHub (NeurIPS '26 Workshop) — <a href="https://arxiv.org/abs/2610.32253" target="_blank" rel="noopener noreferrer">arXiv:2610.32253</a>; EvoAudit / Task Churn (2026/11) — <a href="https://arxiv.org/abs/2611.07624" target="_blank" rel="noopener noreferrer">arXiv:2611.07624</a></li>
               <li>MOSS (2026/05) — <a href="https://arxiv.org/abs/2605.22794" target="_blank" rel="noopener noreferrer">arXiv:2605.22794</a>; Recuris (2026/08) — <a href="https://arxiv.org/abs/2608.24876" target="_blank" rel="noopener noreferrer">arXiv:2608.24876</a>; MetaRSI (2026/09) — <a href="https://arxiv.org/abs/2609.06396" target="_blank" rel="noopener noreferrer">arXiv:2609.06396</a></li>
               <li>GEPA (ICLR '26 Oral) — <a href="https://arxiv.org/abs/2507.19457" target="_blank" rel="noopener noreferrer">arXiv:2507.19457</a>; ICLR '26 RSI Workshop — <a href="https://recursive-workshop.github.io/" target="_blank" rel="noopener noreferrer">recursive-workshop.github.io</a></li>
@@ -2397,6 +2586,44 @@ circuit_breakers:
           <div class="media-group" data-media-cat="repo">
             <h3 id="src-repo">Open-Source Projects, Official Specifications and Long-Form KOL Engineering Posts</h3>
             <ol class="media-list">
+<li><strong>This issue</strong> (2026-12-24) — <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.30.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.30.0</a></li>
+<li><strong>This issue</strong> (2026-12-22) — <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.29.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.29.0</a></li>
+<li><strong>This issue</strong> (2026-12-19) — <a href="https://github.com/openai/openai-agents-python/releases/tag/v0.28.0" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK 0.28.0</a></li>
+<li><strong>This issue</strong> (2026-12-29) — <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.85.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.85.0</a></li>
+<li><strong>This issue</strong> (2026-12-23) — <a href="https://github.com/pydantic/pydantic-ai/releases/tag/v2.84.0" target="_blank" rel="noopener noreferrer">Pydantic AI 2.84.0</a></li>
+<li><strong>This issue</strong> (2026-12-22) — <a href="https://github.com/earendil-works/pi/releases/tag/v1.11.0" target="_blank" rel="noopener noreferrer">Pi 1.11.0</a></li>
+<li><strong>This issue</strong> (2026-12-24) — <a href="https://github.com/volcengine/OpenViking/releases/tag/v0.6.0" target="_blank" rel="noopener noreferrer">OpenViking 0.6.0</a></li>
+<li><strong>This issue</strong> (2026-12-22) — <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.354" target="_blank" rel="noopener noreferrer">Claude Code 2.1.354</a></li>
+<li><strong>This issue</strong> (2026-12-22) — <a href="https://github.com/anthropics/claude-agent-sdk-typescript/releases/tag/v0.3.354" target="_blank" rel="noopener noreferrer">Claude Agent SDK TS 0.3.354</a></li>
+<li><strong>This issue</strong> (2026-12-23) — <a href="https://github.com/openai/codex/releases/tag/rust-v0.180.0" target="_blank" rel="noopener noreferrer">Codex 0.180.0</a></li>
+<li><strong>This issue</strong> (2026-12-29) — <a href="https://github.com/anomalyco/opencode/releases/tag/v2.7.0" target="_blank" rel="noopener noreferrer">OpenCode 2.7.0</a></li>
+<li><strong>This issue</strong> (2026-12-19) — <a href="https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.4.0" target="_blank" rel="noopener noreferrer">MCP Python SDK 2.4.0</a></li>
+<li><strong>This issue</strong> (2026-12-24) — <a href="https://www.langchain.com/blog/how-current-models-misbehave" target="_blank" rel="noopener noreferrer">LangChain: How current models misbehave</a></li>
+<li><strong>This issue</strong> (2026-12-23) — <a href="https://www.langchain.com/blog/how-to-build-a-company-coding-agent" target="_blank" rel="noopener noreferrer">LangChain: How to build a company coding agent</a></li>
+<li><strong>This issue</strong> (2026-12-25) — <a href="https://ytimesy.com/blog/bash-only" target="_blank" rel="noopener noreferrer">Bash is the only tool a coding agent needs</a></li>
+<li><strong>This issue</strong> (2026-12-20) — <a href="https://github.com/PathGuided/modulator" target="_blank" rel="noopener noreferrer">Modulator</a></li>
+<li><strong>This issue</strong> (2026-12-25) — <a href="https://github.com/simple-agent-lab/RSIHub/pull/89" target="_blank" rel="noopener noreferrer">RSIHub PR #89</a></li>
+<li><strong>This issue</strong> (2026-12-25) — <a href="https://github.com/simple-agent-lab/RSIHub/commit/2398debee3518ac1c211431eab77383ca523cf7f" target="_blank" rel="noopener noreferrer">RSIHub isolation fixes</a></li>
+<li><strong>This issue</strong> (2026-12-19) — <a href="https://github.com/backnotprop/pstack/pull/34" target="_blank" rel="noopener noreferrer">pstack: Hermes Agent</a></li>
+<li><strong>This issue</strong> (2026-12-31) — <a href="https://github.com/backnotprop/pstack/commit/1b91d18c09a91fe1e63a8d4eb6b02adf8b028dab" target="_blank" rel="noopener noreferrer">pstack sync log</a></li>
+<li><strong>This issue</strong> (2026-12-31) — <a href="https://github.com/backnotprop/pstack/commit/96e8973cd6b4a956b406d06bc077a2850b8297be" target="_blank" rel="noopener noreferrer">pstack: Antigravity fix</a></li>
+<li><strong>This issue</strong> (2026-12-20) — <a href="https://x.com/poteto/status/2134680206749352047" target="_blank" rel="noopener noreferrer">Lauren Tan: shift left</a></li>
+<li><strong>This issue</strong> (2027-01-01) — <a href="https://x.com/poteto/status/2138741377047372157" target="_blank" rel="noopener noreferrer">Lauren Tan: Grok 5</a></li>
+<li><strong>This issue</strong> (2027-01-02) — <a href="https://x.com/poteto/status/2139142978375463208" target="_blank" rel="noopener noreferrer">Lauren Tan: performance prompts</a></li>
+<li><strong>This issue</strong> (2026-12-29) — <a href="https://x.com/poteto/status/2137630422595231887" target="_blank" rel="noopener noreferrer">Lauren Tan: three skills</a></li>
+<li><strong>This issue</strong> (2026-10-29) — <a href="https://jules.google/docs/changelog/" target="_blank" rel="noopener noreferrer">Jules changelog</a></li>
+<li><strong>This issue</strong> (2026-12-28) — <a href="https://docs.devin.ai/release-notes#december-28-2026" target="_blank" rel="noopener noreferrer">Devin release notes</a></li>
+<li><strong>This issue</strong> (2026-12-25) — <a href="https://docs.factory.com/changelog/release-notes" target="_blank" rel="noopener noreferrer">Factory release notes</a></li>
+<li><strong>This issue</strong> (2026-12-24) — <a href="https://github.blog/changelog/2026-12-24-automations-cron-trigger-and-more-in-copilot-for-jetbrains/" target="_blank" rel="noopener noreferrer">GitHub Copilot changelog</a></li>
+<li><strong>This issue</strong> (2027-01-02) — <a href="https://github.com/Aider-AI/aider" target="_blank" rel="noopener noreferrer">Aider</a></li>
+<li><strong>This issue</strong> (2026-12-22) — <a href="https://x.com/ArtificialAnlys/status/2135222634321178729" target="_blank" rel="noopener noreferrer">Artificial Analysis</a></li>
+<li><strong>This issue</strong> (2027-01-02) — <a href="https://github.com/reacher-z" target="_blank" rel="noopener noreferrer">Yuxuan Zhang</a></li>
+<li><strong>This issue</strong> (2026-12-21) — <a href="https://x.com/jeffyuchang/status/2135003463545192909" target="_blank" rel="noopener noreferrer">Jeff Yu</a></li>
+<li><strong>This issue</strong> (2027-01-01) — <a href="https://x.com/mattpocockuk/status/2138921198729719829" target="_blank" rel="noopener noreferrer">Matt Pocock</a></li>
+<li><strong>This issue</strong> (2027-01-01) — <a href="https://x.com/hwchase17/status/2138726898637168662" target="_blank" rel="noopener noreferrer">Harrison Chase</a></li>
+<li><strong>This issue</strong> (2026-12-31) — <a href="https://x.com/mitsuhiko/status/2138606701733695895" target="_blank" rel="noopener noreferrer">Armin Ronacher</a></li>
+<li><strong>This issue</strong> (2026-12-31) — <a href="https://x.com/sh_reya/status/2138445927232770347" target="_blank" rel="noopener noreferrer">Shreya Shankar</a></li>
+
               <li><strong>pstack and currency check: </strong><a href="https://github.com/cursor/plugins/blob/main/pstack/README.md" target="_blank" rel="noopener noreferrer">cursor/plugins/pstack</a> · <a href="https://github.com/backnotprop/pstack" target="_blank" rel="noopener noreferrer">backnotprop/pstack</a> · <a href="https://kant.dev/en/blog/ai-agent-techniques-timeline/" target="_blank" rel="noopener noreferrer">kant.dev timeline</a> · <a href="https://claude.com/changelog/claude-code-goal-command" target="_blank" rel="noopener noreferrer">Claude Code /goal</a> · <a href="https://cursor.com/changelog/08-19-26" target="_blank" rel="noopener noreferrer">Cursor / Grok Build 08-19</a> · <a href="https://github.com/ghuntley/loom?ref=ghuntley.com" target="_blank" rel="noopener noreferrer">ghuntley/overalls</a></li>
               <li><strong>New-generation agents and benchmarks: </strong><a href="https://github.com/volcengine/OpenViking/releases" target="_blank" rel="noopener noreferrer">OpenViking v0.6.0</a> · <a href="https://github.com/anomalyco/opencode" target="_blank" rel="noopener noreferrer">OpenCode</a> · <a href="https://www.humanlayer.dev/blog/humanlayer-joins-factory" target="_blank" rel="noopener noreferrer">HumanLayer → Factory</a> · <a href="https://ampcode.com/chronicle" target="_blank" rel="noopener noreferrer">Amp Orbs</a> · <a href="https://www.benchleader.com/benchmarks/terminal_bench" target="_blank" rel="noopener noreferrer">Terminal-Bench 4.1</a> · <a href="https://github.com/earendil-works/pi/blob/main/packages/durable/README.md" target="_blank" rel="noopener noreferrer">pi-durable</a></li>
               <li><strong>RSI and production cases: </strong><a href="https://github.com/simple-agent-lab/RSIHub" target="_blank" rel="noopener noreferrer">RSIHub</a> · <a href="https://www.datadoghq.com/blog/ai/fully-autonomous-optimization/" target="_blank" rel="noopener noreferrer">Datadog BitsEvolve</a> · <a href="https://claude.com/resources/articles/how-datadog-built-a-universal-machine-tool-for-claude-code" target="_blank" rel="noopener noreferrer">Anthropic Datadog case study</a> · <a href="https://www.microsoft.com/en-us/research/blog/skillopt-agent-skills-as-trainable-parameters/" target="_blank" rel="noopener noreferrer">SkillOpt</a> · <a href="https://github.com/WecoAI/weco-cli" target="_blank" rel="noopener noreferrer">AIDE²</a></li>
@@ -2413,9 +2640,24 @@ circuit_breakers:
     (function () {
       const INDEX_DATA = [
         {
+          tab: 'issue',
+          title: 'This Issue',
+          items: [
+            { id: 'sec-issue', label: '2027-01-02 issue' },
+            { id: 'issue-harness', label: 'Agent Harness Engineering' },
+            { id: 'issue-rsi', label: 'Recursive Self-Improvement (RSI)' },
+            { id: 'issue-sdlc', label: 'Development Lifecycle Automation' },
+            { id: 'issue-eda', label: 'EDA and Analog Circuit Layout' },
+            { id: 'issue-pstack', label: 'pstack and Lauren Tan' },
+            { id: 'issue-kol', label: 'New Voices to Follow' },
+            { id: 'issue-talks', label: 'Recommended Talks' },
+          ]
+        },
+        {
           tab: 'overview',
           title: 'Overview and currency check',
           items: [
+            { id: 'ov-audit-20270102', label: '2027-01-02 currency check' },
             { id: 'sec-overview', label: 'Core thesis and the 0.5% metric' },
             { id: 'ov-audit', label: 'Explicit closed loops and 2025 obsolescence' },
             { id: 'ov-timeline', label: 'Currency table of 2025 foundational projects' }
@@ -2425,6 +2667,7 @@ circuit_breakers:
           tab: 'harness',
           title: 'Agent Harness Engineering',
           items: [
+            { id: 'harness-20270102', label: '2027-01-02 SDK updates' },
             { id: 'harness-loop', label: '1. Agent loop and orchestration' },
             { id: 'harness-tools', label: '2. Tool and MCP design' },
             { id: 'harness-context', label: '3. Context engineering and compaction' },
@@ -2441,6 +2684,7 @@ circuit_breakers:
           tab: 'pstack',
           title: 'pstack deep dive',
           items: [
+            { id: 'pstack-2027-01', subtab: 'ps-update', label: '5. 2027-01-02 update' },
             { id: 'pstack-dune', subtab: 'ps-arch', label: '1. Dune bans useEffect and 99% of comments' },
             { id: 'pstack-pyramid', subtab: 'ps-arch', label: '1. Four-layer inverted-pyramid effort diagram' },
             { id: 'pstack-playbooks', subtab: 'ps-playbooks', label: '2. 60 skills, 22 playbooks and routing' },
@@ -2457,6 +2701,7 @@ circuit_breakers:
           tab: 'workflows',
           title: 'Workflows & HarnessTax',
           items: [
+            { id: 'wf-20270102', label: '2027-01-02 workflow updates' },
             { id: 'sec-workflows', label: 'Terminal-Bench 4.1 results' },
             { id: 'wf-table', label: 'Workflows vs. new-generation agent stacks' },
             { id: 'wf-chart', label: 'HarnessTax and CLI/MCP charts' }
@@ -2466,6 +2711,7 @@ circuit_breakers:
           tab: 'rsi',
           title: 'Bounded Harness-RSI Blueprint',
           items: [
+            { id: 'rsi-20270102', label: '2027-01-02 RSI updates' },
             { id: 'rsi-arch', subtab: 'rsi-arch', label: '1. Seven-stage interactive architecture diagram' },
             { id: 'rsi-isolation', subtab: 'rsi-arch', label: '1. Dual-repo physical isolation topology' },
             { id: 'rsi-stages', subtab: 'rsi-stages', label: '2. Stage 1–7 engineering contracts' },
@@ -2478,6 +2724,7 @@ circuit_breakers:
           tab: 'radar',
           title: 'H2 2026 Tech Radar',
           items: [
+            { id: 'radar-20270102', label: '2027-01-02 technology radar updates' },
             { id: 'radar-context', label: 'ObsDrop and OpenViking' },
             { id: 'radar-verify', label: 'Ephyra PBT and Promptfoo' },
             { id: 'radar-protocols', label: 'Native compaction, MCP and local models' }
@@ -2487,6 +2734,8 @@ circuit_breakers:
           tab: 'kol',
           title: 'Cross-Platform KOL Radar',
           items: [
+            { id: 'kol-new-20270102', subtab: 'kol-20270102', label: '4. New voices to follow' },
+            { id: 'kol-existing-20270102', subtab: 'kol-20270102', label: '4. Updates from tracked people' },
             { id: 'kol-c1', subtab: 'kol-deep', label: '1. Debate 1: Minimal vs. mandatory verification' },
             { id: 'kol-c2', subtab: 'kol-deep', label: '1. Debate 2: Software factories and taste' },
             { id: 'kol-c3', subtab: 'kol-deep', label: '1. Debate 3: RSI reality check' },
@@ -2546,7 +2795,7 @@ circuit_breakers:
       };
 
       const state = {
-        activeTab: 'pstack',
+        activeTab: 'issue',
         activeSubtabs: {
           pstack: 'ps-arch',
           rsi: 'rsi-arch',
@@ -2647,7 +2896,7 @@ circuit_breakers:
         });
 
         indexEmpty.style.display = visibleItems === 0 ? 'block' : 'none';
-        indexCount.textContent = q ? `${visibleItems} ${visibleItems === 1 ? 'match' : 'matches'}` : '8 sections';
+        indexCount.textContent = q ? `${visibleItems} ${visibleItems === 1 ? 'match' : 'matches'}` : '9 sections';
       }
 
       // Primary tabs
@@ -2787,16 +3036,28 @@ circuit_breakers:
         sidebar.classList.add('collapsed');
       }
 
-      // Initialize default tab (pstack) cleanly
-      setTab('pstack');
+      // Initialize default tab (this issue) cleanly
+      setTab('issue');
+
+      function openGenericUpdateFromHash() {
+        const h = window.location.hash.slice(1);
+        if (!h) return false;
+        const target = document.getElementById(h);
+        if (!target) return false;
+        const panel = target.closest('.tab-panel');
+        if (!panel) return false;
+        const sub = target.closest('.subtab-panel');
+        setTab(panel.dataset.tabPanel, h, sub ? sub.dataset.subtabPanel : undefined);
+        return true;
+      }
 
       function openUpdateFromHash() {
         const h = window.location.hash.slice(1);
         if (h !== 'pstack-2026-12' && h.indexOf('pstack-2026-12-') !== 0) return;
         if (document.getElementById(h)) setTab('pstack', h, 'ps-update');
       }
-      window.addEventListener('hashchange', openUpdateFromHash);
-      openUpdateFromHash();
+      window.addEventListener('hashchange', () => { if (!openGenericUpdateFromHash()) openUpdateFromHash(); });
+      if (!openGenericUpdateFromHash()) openUpdateFromHash();
     })();
   </script>
 <!-- lang-switch-hash: keep the #anchor when switching language -->
